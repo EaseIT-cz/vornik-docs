@@ -3186,10 +3186,12 @@
 <code>remember</code>), work handed to Vornik (<code>delegate</code>, <code>result</code>), and Vornik's
 working rules in every chat. The key stays in a file only you can read; no
 Cursor config holds it.</p>
-<p><strong>What is measured, and what is not.</strong> The plugin's MCP entry and its session
-hook were run against Vornik's companion endpoint exactly as installed, in
-Vornik's own tests. Cursor itself has not run them yet: what Cursor does with
-the plugin is taken from Cursor's documentation, and this page says where.</p>
+<p><strong>What is measured, and what is not.</strong> On 2026-11-29 Cursor's command-line
+agent (<code>cursor-agent</code> 2026.11.22) ran the plugin exactly as <code>connect</code>
+installs it. It listed and called Vornik's tools, had the rule and the ten
+skills in context, received the session digest, and stored a note under the
+key's repo scope. The Cursor desktop app and cloud agents have not been
+checked; what they do is taken from Cursor's documentation.</p>
 <h2 id="what-you-need">What you need<a class="headerlink" href="#what-you-need" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>vornikctl</code> on the machine where Cursor runs (Linux or macOS).</li>
@@ -3218,6 +3220,8 @@ the stale path. A plugin copied by hand instead needs <code>vornikctl</code> on 
 PATH Cursor starts commands with.</p>
 <p><strong>Check:</strong> <code>vornikctl companion doctor --client cursor</code> passes every line. In
 Cursor, ask: "recall what Vornik knows about this repository".</p>
+<p><code>cursor-agent mcp list</code> does not show the plugin's server: it lists only
+<code>mcp.json</code> files. A chat still has Vornik's tools.</p>
 <h2 id="what-the-plugin-adds">What the plugin adds<a class="headerlink" href="#what-the-plugin-adds" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3229,7 +3233,7 @@ Cursor, ask: "recall what Vornik knows about this repository".</p>
 <tbody>
 <tr>
 <td>MCP server <code>vornik</code></td>
-<td>Runs <code>vornikctl companion mcp-bridge</code>, which reads the key file.</td>
+<td>Runs <code>vornikctl companion mcp-bridge</code>, which reads the key file. Its tools have bare names (<code>recall</code>, <code>delegate</code>); the command-line agent shows them so, and the desktop app has not been checked.</td>
 </tr>
 <tr>
 <td>Rule <code>vornik.mdc</code> (always applied)</td>
@@ -3270,8 +3274,6 @@ minted the key revokes it (<code>vornikctl companion keys</code>).</p>
 <ul>
 <li>The plugin is not in Cursor's marketplace yet; <code>connect</code> installs it
   locally.</li>
-<li>Tool names: Cursor shows Vornik's tools under the <code>vornik</code> server, and
-  the plugin names them bare (<code>recall</code>, <code>delegate</code>).</li>
 </ul>
 
 
