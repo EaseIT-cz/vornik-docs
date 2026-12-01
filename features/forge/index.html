@@ -2264,6 +2264,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#weekly-grooming-comments-release-labels-and-approved-closes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Weekly grooming: comments, release labels and approved closes
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3349,6 +3360,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#weekly-grooming-comments-release-labels-and-approved-closes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Weekly grooming: comments, release labels and approved closes
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3883,6 +3905,66 @@ issue, labels and an explanation hash; it does not store the explanation text.
 The App needs Issues read for reports and Issues write for changes. Boot checks
 warn independently of Contents permissions; grant the required permission and
 reaccept the installation if the warning appears.</p>
+<h3 id="weekly-grooming-comments-release-labels-and-approved-closes">Weekly grooming: comments, release labels and approved closes<a class="headerlink" href="#weekly-grooming-comments-release-labels-and-approved-closes" title="Permanent link">&para;</a></h3>
+<p>A project can groom its tracker weekly without you. It adds missing labels,
+moves issues between release labels, leaves a dated status comment on every
+stale issue, and proposes closes you approve on your phone. The
+<code>housekeeping</code> project template does this for one repository on a Sunday
+evening reminder. Each write is bounded by the daemon, not by the model's
+instructions:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">forge</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">provider</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">github</span>
+<span class="w">  </span><span class="nt">github</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">use_registration</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">          </span><span class="c1"># the App registered on this install</span>
+<span class="w">  </span><span class="nt">issues</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">repos</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">acme/service</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">labels_enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">writes_without_approval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">   </span><span class="c1"># see "Issue writes are unattended"</span>
+<span class="w">    </span><span class="nt">allowed_labels</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">bug</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">enhancement</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">P1</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">P2</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">P3</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"release:current"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"release:next"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">removable_labels</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"release:current"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"release:next"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">evidence_labels</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"release:current"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">max_label_writes_per_run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60</span>
+<span class="w">    </span><span class="nt">comments_enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">max_comments_per_run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">40</span>
+<span class="w">    </span><span class="nt">close_batches_enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">max_close_proposals_per_run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span>
+<span class="w">    </span><span class="nt">dry_run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">                   </span><span class="c1"># write nothing until you have read a run</span>
+</code></pre></div>
+<ul>
+<li><strong>Moving a label.</strong> <code>forge_move_label</code> takes one label off and puts one on.
+  It may take off only a label in <code>removable_labels</code> and put on only one in
+  <code>allowed_labels</code>, and it checks both before it changes anything. A priority,
+  a type or <code>security</code> can never be taken off this way.</li>
+<li><strong>Evidence for a label.</strong> Adding a label listed in <code>evidence_labels</code>, by any
+  tool, needs a <code>sha</code>. Vornik then checks GitHub: the commit must be on the
+  default branch and its message must cite the issue (<code>#N</code>). Otherwise it
+  refuses.</li>
+<li><strong>Status comments.</strong> <code>forge_add_comment</code> posts a comment under Vornik's own
+  first line, "Vornik weekly grooming, <date>:". It escapes every <code>@</code>, so it
+  notifies no one, ends with the AI-disclosure notice, and passes the same
+  safety scan as a close explanation. A task that has read another
+  repository through the forge tools may not comment.</li>
+<li><strong>Caps.</strong> Each run stops at its label-write and comment caps. A run that
+  cannot read its own write history refuses rather than guess.</li>
+<li><strong>Closes wait for you.</strong> No role gets a close tool. The run writes its close
+  proposals to a file, at most <code>max_close_proposals_per_run</code>. Vornik checks
+  each one: the repo, the reason, the duplicate it names, and a comment of at
+  most 1,000 characters that passes the safety scan. Each then appears in
+  your <code>/inbox</code> as its own approval, with the comment marked as
+  model-written. An issue proposed in the last four weeks is not
+  proposed again. When you approve a line, Vornik reads the issue again and
+  closes it with the comment and the AI-disclosure notice; a line you reject
+  stays open.</li>
+<li><strong>Dry run.</strong> With <code>dry_run: true</code> every write answers what it would have
+  done and changes nothing, and no close is put in your <code>/inbox</code>.</li>
+<li><strong>What it counts.</strong> <code>vornik_forge_grooming_writes_total{project, kind}</code>
+  counts labels added and moved, comments, refusals, dry-run writes and
+  errors.</li>
+</ul>
+<p>Text in an issue can still steer the run. It may pick a wrong allowed label,
+a move between the two release labels, or a badly worded comment. Each stays
+within its cap, visible on the issue and reversible. It cannot close
+anything.</p>
 
 
 
