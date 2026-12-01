@@ -1079,6 +1079,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#install-the-extension-macos-enterprise" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install the extension (macOS, Enterprise)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#connect" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3099,6 +3110,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#install-the-extension-macos-enterprise" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install the extension (macOS, Enterprise)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#connect" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3175,6 +3197,22 @@ Claude's config files.</p>
   network it must be <code>https://</code>; plain <code>http://</code> works only on the same
   machine.</li>
 </ul>
+<h2 id="install-the-extension-macos-enterprise">Install the extension (macOS, Enterprise)<a class="headerlink" href="#install-the-extension-macos-enterprise" title="Permanent link">&para;</a></h2>
+<p>Each Enterprise release attaches <code>vornik-companion-&lt;version&gt;.mcpb</code>, a Claude
+Desktop Extension for macOS. It carries its own <code>vornikctl</code> (Apple silicon
+and Intel), so nothing else needs installing.</p>
+<ol>
+<li>Download the <code>.mcpb</code> from the release page and open it with Claude
+   Desktop.</li>
+<li>Enter Vornik's address and your companion key when Claude Desktop asks.
+   The key is a sensitive setting: Claude Desktop masks it and stores it
+   itself.</li>
+<li>Ask Claude to <code>recall</code> something from your project to check it works.</li>
+</ol>
+<p>Not yet measured on a real Mac: whether macOS lets Claude Desktop run the
+extension's unsigned <code>vornikctl</code>, and where Claude Desktop keeps the key on
+disk. Until a measured install says otherwise, use the command below if the
+extension does not start. Windows is not supported yet.</p>
 <h2 id="connect">Connect<a class="headerlink" href="#connect" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$VORNIK_COMPANION_TOKEN</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>vornikctl<span class="w"> </span>companion<span class="w"> </span>connect<span class="w"> </span>claude-desktop<span class="w"> </span>--key-stdin<span class="w"> </span>--url<span class="w"> </span>https://vornik.example.com
