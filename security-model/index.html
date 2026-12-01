@@ -2876,6 +2876,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-registered-github-app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The registered GitHub App
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#outbound-connections-and-ssrf" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3519,6 +3530,17 @@
     <span class="md-ellipsis">
       
         Forge review publication
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-registered-github-app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The registered GitHub App
       
     </span>
   </a>
@@ -4270,6 +4292,30 @@ reading.
   matches known shapes, so a credential in a shape it does not know can still
   be published.</li>
 </ul>
+<h3 id="the-registered-github-app">The registered GitHub App<a class="headerlink" href="#the-registered-github-app" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>The App's key and webhook secret stay in the daemon.</strong> A project gets
+  the App's installation only through a binding: the review project
+  install-to-onboard writes for a repository, or an issues-only project
+  (such as the weekly grooming) on a bound repository. An issues-only
+  project's token reaches that one repository, only the daemon's forge
+  tools use it, and its agents receive no GitHub token. Pausing a
+  repository stops every project on it at the next call. Only the
+  operator's files and an admin's configuration editor can write such a
+  project; an assistant's own projects cannot.</li>
+<li><strong>Vornik checks the App's installations on GitHub every five minutes,</strong>
+  so a repository whose installation message was lost is still set up. It
+  stops routing a repository only when GitHub's listing was complete and
+  named the installation's repositories; an outage, a rate limit or an
+  empty answer changes nothing.</li>
+<li><strong>Replacing the App takes effect at the next reload.</strong> A forgotten App's
+  secret stops verifying, and its repositories stop being routed; their
+  projects stay.</li>
+<li><strong>What it does not do.</strong> One App serves an install. A public App would
+  let any GitHub account install it, and Vornik would onboard that
+  account's repositories: keep the App private to your account or
+  organisation.</li>
+</ul>
 <h3 id="outbound-connections-and-ssrf">Outbound connections and SSRF<a class="headerlink" href="#outbound-connections-and-ssrf" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Every outbound client has a timeout and a read cap.</li>
@@ -4521,7 +4567,7 @@ reading.
 <h2 id="reporting">Reporting<a class="headerlink" href="#reporting" title="Permanent link">&para;</a></h2>
 <p>See <a href="../security/">Security policy</a> for how to report a vulnerability and
 which versions are supported.</p>
-<!-- summary-reviewed-through: 2026.12.0 -->
+<!-- summary-reviewed-through: 2026.12.1 -->
 
 
 
