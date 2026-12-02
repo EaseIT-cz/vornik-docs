@@ -4229,12 +4229,34 @@ the name.</p>
   had a review project; they now work, with a token limited to that one
   repository.</p>
 </li>
+<li>
+<p><strong>Weekly grooming handles a tracker of about 250 open issues.</strong> It reads
+  short issue excerpts, writes its working files a page at a time, and keeps
+  its label writes and comments within their own per-run caps; a dry run on
+  251 open issues completed on its first attempt.</p>
+</li>
+<li>
+<p><strong>A project with an OAuth-connected MCP server can be saved from the
+  project form.</strong> Saving any field failed with "unsupported patch value
+  type".</p>
+</li>
+<li>
+<p><strong>A step that runs out of budget says so.</strong> It fails as a budget stop
+  instead of a schema error.</p>
+</li>
 </ul>
 <h3 id="known-limits">Known limits<a class="headerlink" href="#known-limits" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>One GitHub App per install.</strong> Registering an organisation's App
+<li>
+<p><strong>One GitHub App per install.</strong> Registering an organisation's App
   replaces your personal account's, whose repositories then stop being
-  reviewed. Several Apps per install are planned for the next release.</li>
+  reviewed. Several Apps per install are planned for the next release.</p>
+</li>
+<li>
+<p><strong>A grooming report's count of label writes can be lower than what was
+  written.</strong> It is the model's own tally; Vornik's audit log has the exact
+  count, and the next release makes the report read it.</p>
+</li>
 </ul>
 <h2 id="2026120-cifa">2026.12.0 — Cifa<a class="headerlink" href="#2026120-cifa" title="Permanent link">&para;</a></h2>
 <p>The first release of the 2026.12 line leads with new users: your coding
