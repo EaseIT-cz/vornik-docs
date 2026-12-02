@@ -1776,6 +1776,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Create the App from the console">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#several-apps-a-personal-account-and-an-organisation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Several Apps: a personal account and an organisation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3063,6 +3080,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Create the App from the console">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#several-apps-a-personal-account-and-an-organisation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Several Apps: a personal account and an organisation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3122,13 +3156,36 @@ CI outcomes, stays a separate grant you add later.</p>
 App's events to <code>&lt;that address&gt;/api/v1/github-app/webhook</code>, so it must be
 reachable from GitHub. The page refuses to start without an <code>https</code> address;
 it cannot check that GitHub can actually reach it.</p>
-<p>What Vornik keeps: the private key as a protected file
-(<code>&lt;config dir&gt;/secrets/github-app.pem</code>, readable only by Vornik's user), the
-webhook secret in the encrypted credential store
-(<code>VORNIK_GITHUB_APP_WEBHOOK_SECRET</code>), and the App's id, name and owner in
-<code>config.yaml</code> (<code>github_app_registration</code>). You never see or paste a key.
-One App per instance: to replace it, press <strong>Forget this App</strong>, which
-removes the three, then delete the App on GitHub yourself.</p>
+<p>What Vornik keeps for each App: its private key as a protected file,
+readable only by Vornik's user; its webhook secret in the encrypted
+credential store; and its id, name and owner in <code>config.yaml</code>. You never
+see or paste a key.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>First App</th>
+<th>Each further App</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Key file</td>
+<td><code>&lt;config dir&gt;/secrets/github-app.pem</code></td>
+<td><code>&lt;config dir&gt;/secrets/github-app-&lt;app id&gt;.pem</code></td>
+</tr>
+<tr>
+<td>Webhook secret credential</td>
+<td><code>VORNIK_GITHUB_APP_WEBHOOK_SECRET</code></td>
+<td><code>VORNIK_GITHUB_APP_WEBHOOK_SECRET_&lt;app id&gt;</code></td>
+</tr>
+<tr>
+<td><code>config.yaml</code> entry</td>
+<td><code>github_app_registration</code></td>
+<td>an item of <code>github_app_registrations</code></td>
+</tr>
+</tbody>
+</table>
 <p>Installing sets up review: each repository you install the App on gets a
 review project of its own (<code>gh-&lt;owner&gt;-&lt;name&gt;</code>) within seconds, with no
 YAML. The GitHub page lists the repositories, with <strong>Pause</strong> and
@@ -3137,6 +3194,21 @@ and history, and it stops being reviewed. One event sets up at most 50
 repositories; the rest wait on the page with <strong>Provision</strong>. These projects
 review pull requests and record CI outcomes; they do not answer
 <code>@mentions</code>.</p>
+<h3 id="several-apps-a-personal-account-and-an-organisation">Several Apps: a personal account and an organisation<a class="headerlink" href="#several-apps-a-personal-account-and-an-organisation" title="Permanent link">&para;</a></h3>
+<p>A private GitHub App installs only on its owner's account. To review your
+own repositories and an organisation's, create one App for each: once one
+App is registered, the page offers <strong>Create another GitHub App</strong>. GitHub
+asks for the new App's name, and each App needs its own. Every App on an
+instance must be on the same GitHub: github.com, or one GitHub Enterprise
+server.</p>
+<p>All Apps share the one webhook address. GitHub names the App in each
+delivery, and Vornik checks the signature with that App's secret. A
+delivery from one App can act only on that App's repositories.</p>
+<p><strong>Forget this App</strong> removes one App's key file, secret and <code>config.yaml</code>
+entry; the other Apps keep working. A key file placed by hand outside
+<code>&lt;config dir&gt;/secrets/</code> is left where it is. Its repositories stop being reviewed and
+their projects stay. Delete the App on GitHub yourself. A new or forgotten
+App takes effect at once, with no restart.</p>
 <h2 id="connect-an-app-you-created-yourself">Connect an App you created yourself<a class="headerlink" href="#connect-an-app-you-created-yourself" title="Permanent link">&para;</a></h2>
 <p>This integration is <strong>project-scope</strong>: it connects one project. If your
 account is scoped to a single project, the hub picks it for you. Create the
