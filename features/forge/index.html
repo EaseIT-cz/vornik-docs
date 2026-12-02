@@ -3962,6 +3962,10 @@ instructions:</p>
 <li><strong>What it counts.</strong> <code>vornik_forge_grooming_writes_total{project, kind}</code>
   counts labels added and moved, comments, refusals, dry-run writes and
   errors.</li>
+<li><strong>The report's numbers.</strong> The report takes its counts of label writes and
+  comments from <code>forge_run_counts</code>, which reads Vornik's own record of the
+  run's writes, by operation and answer. It does not use the model's tally,
+  which can miss writes in a long run.</li>
 </ul>
 <p>Text in an issue can still steer the run. It may pick a wrong allowed label,
 a move between the two release labels, or a badly worded comment. Each stays
