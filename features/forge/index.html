@@ -3944,8 +3944,10 @@ instructions:</p>
   notifies no one, ends with the AI-disclosure notice, and passes the same
   safety scan as a close explanation. A task that has read another
   repository through the forge tools may not comment.</li>
-<li><strong>Caps.</strong> Each run stops at its label-write and comment caps. A run that
-  cannot read its own write history refuses rather than guess.</li>
+<li><strong>Caps.</strong> Each run stops at its label-write and comment caps. Those writes
+  count against their caps, not against the task's budget of 100 forge reads,
+  so a run on a large tracker can finish its comments. A run that cannot read
+  its own write history refuses rather than guess.</li>
 <li><strong>Closes wait for you.</strong> No role gets a close tool. The run writes its close
   proposals to a file, at most <code>max_close_proposals_per_run</code>. Vornik checks
   each one: the repo, the reason, the duplicate it names, and a comment of at
