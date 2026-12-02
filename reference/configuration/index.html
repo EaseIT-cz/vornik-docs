@@ -637,6 +637,8 @@
       
         
       
+        
+      
     
     
     
@@ -1098,6 +1100,34 @@
     
   
     Use Vornik from opencode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/model-endpoint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use Vornik as the model endpoint for Claude Code or Codex
   
 
     
@@ -7095,6 +7125,12 @@
 <td><code>github_app_registration.webhook_secret_credential</code></td>
 <td>string</td>
 <td>The operator credential holding this App's webhook secret (default VORNIK_GITHUB_APP_WEBHOOK_SECRET for the single block, VORNIK_GITHUB_APP_WEBHOOK_SECRET_<app_id> for a list item).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>github_app_registration.allowed_accounts</code></td>
+<td>list</td>
+<td>GitHub logins (users or organisations) whose installations of this App are onboarded; empty means the App's owner only.</td>
 <td>—</td>
 </tr>
 </tbody>

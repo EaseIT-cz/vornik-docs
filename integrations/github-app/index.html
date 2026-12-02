@@ -637,6 +637,8 @@
       
         
       
+        
+      
     
     
     
@@ -1098,6 +1100,34 @@
     
   
     Use Vornik from opencode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/model-endpoint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use Vornik as the model endpoint for Claude Code or Codex
   
 
     
@@ -3201,6 +3231,11 @@ App is registered, the page offers <strong>Create another GitHub App</strong>. G
 asks for the new App's name, and each App needs its own. Every App on an
 instance must be on the same GitHub: github.com, or one GitHub Enterprise
 server.</p>
+<p>Only the App's owner may install it and have repositories set up: an
+install by any other account binds nothing. To let another account, such
+as a second organisation on a public App, list it under <code>allowed_accounts</code>
+in that App's entry in <code>config.yaml</code>. Removing an account from the list
+stops reviewing its repositories within five minutes; their projects stay.</p>
 <p>All Apps share the one webhook address. GitHub names the App in each
 delivery, and Vornik checks the signature with that App's secret. A
 delivery from one App can act only on that App's repositories.</p>
