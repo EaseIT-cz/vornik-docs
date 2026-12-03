@@ -3249,9 +3249,11 @@ or Codex session against a running daemon has not been measured yet.</p>
   <code>top_p</code>, <code>top_k</code> and other fields Vornik does not act on. Each is logged
   once per daemon. An agent that relies on a stop sequence will not see the
   model stop at it.</li>
-<li><strong>Server tools are refused.</strong> A Messages tool with a server type (web
-  search, for example) or a Responses tool other than a function tool is
-  refused with 400 naming it: Vornik runs no server tools.</li>
+<li><strong>Server tools are dropped.</strong> A Messages tool with a server type (web
+  search, for example) and a Responses tool other than a function tool
+  (Codex's sub-agent tools, hosted web search) are left out of the request
+  and logged once: Vornik runs no server tools. Codex and Claude Code still
+  work; those features are not available through Vornik.</li>
 <li><strong>Responses are stateless.</strong> <code>previous_response_id</code> is refused with 400;
   send the whole input on every request, as Codex does.</li>
 <li><strong>Images are inline only.</strong> An image or document must be base64 or a
