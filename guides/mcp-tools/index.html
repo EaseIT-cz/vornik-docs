@@ -3588,7 +3588,8 @@ instance):</p>
   with no restart. Remove or replace a value on the same page. On a hosted
   instance the owner opens it from the same Admin menu, which shows them only
   My account and Keys &amp; access.</li>
-<li><strong>From a shell</strong>: <code>printf '%s' "$TOKEN" | vornikctl credential set NAME</code>
+<li><strong>From a shell</strong> (Enterprise Edition, as is the credential store):
+  <code>printf '%s' "$TOKEN" | vornikctl credential set NAME</code>
   with an admin-class key (<code>VORNIK_API_KEY</code>); <code>vornikctl credential list</code> and
   <code>remove NAME</code> do the rest. The value is read from standard input only, and
   every change is audited as on the page.</li>

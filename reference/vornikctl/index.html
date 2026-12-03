@@ -8528,7 +8528,7 @@ that disagree — a batched pass is one experiment or it is not a pass.</p>
 <tr>
 <td><code>--published-task-set</code></td>
 <td><code>false</code></td>
-<td>run a release gate on a published task set (outside tasksets/unreleased/); the journal records it</td>
+<td>deprecated, does nothing: every task set is published, and a gate run records that itself</td>
 </tr>
 <tr>
 <td><code>--repeat-offset</code></td>
@@ -9610,11 +9610,13 @@ resolved row the same way changes nothing.</p>
 <div class="highlight"><pre><span></span><code>vornikctl control-plane show &lt;proposal-id&gt;
 </code></pre></div>
 <h2 id="vornikctl-credential">vornikctl credential<a class="headerlink" href="#vornikctl-credential" title="Permanent link">&para;</a></h2>
-<p>List, set and remove operator credentials (the console's Credentials page, from a shell)</p>
+<p>List, set and remove operator credentials (Enterprise Edition; the console's Credentials page, from a shell)</p>
 <p>Operator credentials are values stored encrypted in the daemon's credential
-store and referenced from config as secret://NAME. These verbs call the admin
-API with an admin-class key (VORNIK_API_KEY); every write is audited and never
-records the value. On a managed instance, use the operations address.</p>
+store and referenced from config as secret://NAME. The credential store is an
+Enterprise Edition feature: a Community daemon refuses these verbs, and its
+secrets stay in the env files. These verbs call the admin API with an
+admin-class key (VORNIK_API_KEY); every write is audited and never records the
+value. On a managed instance, use the operations address.</p>
 <h2 id="vornikctl-credential-import-env">vornikctl credential import-env<a class="headerlink" href="#vornikctl-credential-import-env" title="Permanent link">&para;</a></h2>
 <p>Move the secrets your configuration uses from env files into the credential store</p>
 <p>Reads the daemon's env files (vornik.env, secrets/env, secrets/*.env) and lists

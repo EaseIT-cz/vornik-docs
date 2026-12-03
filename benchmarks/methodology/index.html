@@ -2627,10 +2627,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#release-gate-pass-fail-or-refused" class="md-nav__link">
+  <a href="#comparing-two-runs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Release gate: PASS, FAIL or REFUSED
+        Comparing two runs
       
     </span>
   </a>
@@ -3140,10 +3140,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#release-gate-pass-fail-or-refused" class="md-nav__link">
+  <a href="#comparing-two-runs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Release gate: PASS, FAIL or REFUSED
+        Comparing two runs
       
     </span>
   </a>
@@ -3233,28 +3233,29 @@ own work. A score the system under test authors is refused as a gate metric.</p>
    shows as a worse next row. <code>make lint</code> fails a change that edits or
    removes a published row of <a href="../results/">results.md</a>.</li>
 </ol>
-<h2 id="release-gate-pass-fail-or-refused">Release gate: PASS, FAIL or REFUSED<a class="headerlink" href="#release-gate-pass-fail-or-refused" title="Permanent link">&para;</a></h2>
-<p>Before a release, the candidate arm is compared with the baseline under a
-pre-registered gate policy. Two artifacts come first:</p>
+<h2 id="comparing-two-runs">Comparing two runs<a class="headerlink" href="#comparing-two-runs" title="Permanent link">&para;</a></h2>
+<p><code>bench agent compare</code> sets two arms side by side and refuses a pair that
+differs in more than the axis you pre-registered: a refusal says the runs
+measured different things. Two tools help you judge a difference:</p>
 <ul>
-<li><strong>Calibration</strong> (<code>bench agent calibrate</code>), from a repeated run: every gate
-  task must pass on some repeats and fail on others. A task that passes every
-  repeat is saturated: it cannot show a regression. It moves to the
-  tripwire tier, or it gets harder. A tripwire task must always pass: any
-  failure alarms, and it never enters a score.</li>
+<li><strong>Calibration</strong> (<code>bench agent calibrate</code>), from a repeated run: a task that
+  passes every repeat is saturated and cannot show a difference; a tripwire
+  task must always pass, and any failure alarms.</li>
 <li><strong>Noise floor</strong> (<code>bench agent noise-floor</code>), from two arms with the same
   configuration: the difference two identical runs show by chance.</li>
 </ul>
-<p><code>bench agent gate</code> then answers <strong>PASS</strong>, <strong>FAIL</strong> or <strong>REFUSED</strong>. REFUSED
-means the evidence cannot decide (too few runs, a saturated task, an
-incomparable arm), and it is reported as such, never as a pass.</p>
+<p><code>bench agent gate</code> answers <strong>PASS</strong>, <strong>FAIL</strong> or <strong>REFUSED</strong> against a
+pre-registered policy, for anyone who wants a yes or no. REFUSED means the
+evidence cannot decide (too few runs, a saturated task, an incomparable arm),
+never a pass. Vornik does not gate its own releases on this benchmark: its
+tests and CI lanes do that.</p>
 <h2 id="the-task-sets-and-contamination">The task sets and contamination<a class="headerlink" href="#the-task-sets-and-contamination" title="Permanent link">&para;</a></h2>
 <p>A published task set can be trained against, so a model released after it
-may have seen it. The sets in the repository are published. A new set is cut
-each year, or at a major release, and kept out of the open repository until
-its first use in a release gate. It is published then. Newer agent rows
-name the task set they came from: the 2026-10-31 rows ran <code>dev-swarm-tasks-v1</code>.
-The 2026.9.0 row predates that rule and does not name its set's version. The native memory gold set
+may have seen it. Every task set and its acceptance suites are published the
+day the set is cut; none is kept private. Each result names its task set, so
+you can compare the set's publication date with a model's training cutoff
+(a vendor's stated cutoff cannot be checked). Prefer the newest set for a
+decision. The native memory gold set
 is not published: it is built from private design documents. The public
 memory benchmarks are LongMemEval and LoCoMo.</p>
 <h2 id="what-these-numbers-do-not-tell-you">What these numbers do not tell you<a class="headerlink" href="#what-these-numbers-do-not-tell-you" title="Permanent link">&para;</a></h2>

@@ -3218,8 +3218,9 @@ comparable. How the benchmark works and what it does not measure:
 <a href="../../benchmarks/methodology/">How the agent benchmark works</a>.</p>
 <p>A full pass is long. The <a href="../../benchmarks/results/">published agent results</a>
 ran 30 tasks × 3 repeats in about 10 hours per arm on one GPU (a median of
-about 5 minutes per run). A release gate needs 10 repeats per task, so plan
-for days, not hours. Start with <code>--smoke</code>.</p>
+about 5 minutes per run). A difference you can trust needs 10 repeats per
+task (fewer gives no usable σ), so plan for days, not hours. Start with
+<code>--smoke</code>.</p>
 <h2 id="1-a-bench-daemon-not-your-production-one">1. A bench daemon, not your production one<a class="headerlink" href="#1-a-bench-daemon-not-your-production-one" title="Permanent link">&para;</a></h2>
 <p>Work from a checkout of the repository and build the CLI from it:
 <code>go build -o /tmp/vornikctl ./cmd/vornikctl</code> (the script says so if the
@@ -3245,8 +3246,8 @@ daemon writes.</p>
 repository's <code>internal</code> directory. Edit it before
 you run anything: the two arms, the metric, the difference worth detecting
 (δ) and the repeats it needs. The harness records its hash in every journal,
-and the release gate's <code>calibrate</code> and <code>noise-floor</code> refuse a journal whose
-pre-registration was edited after the run.</p>
+and <code>calibrate</code> and <code>noise-floor</code> refuse a journal whose pre-registration was
+edited after the run.</p>
 <h2 id="4-run-both-arms">4. Run both arms<a class="headerlink" href="#4-run-both-arms" title="Permanent link">&para;</a></h2>
 <p>Configure the bench daemon's agent model for the first arm, then run it;
 change the model, restart the bench daemon, run the second. Each run writes

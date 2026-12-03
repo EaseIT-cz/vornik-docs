@@ -4290,7 +4290,7 @@ reading.
 <li>Credentials an assistant provides are sealed at rest with a key file the
   operator must back up; the doctor checks that the key opens them.</li>
 <li>Operator credentials (values the configuration references as
-  <code>secret://NAME</code>) are sealed the same way. They are written from the
+  <code>secret://NAME</code>, Enterprise Edition only) are sealed the same way. They are written from the
   console's Credentials page, the MCP form, or <code>vornikctl credential</code> through
   the admin API, which takes an admin-class API key only and refuses when API
   authentication is off. The value is read once and never logged, echoed or
