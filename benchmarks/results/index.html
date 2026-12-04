@@ -2456,6 +2456,8 @@
       
         
       
+        
+      
     
     
     
@@ -2649,6 +2651,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#community-submissions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Community submissions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#releases-with-no-row-and-why" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2683,6 +2696,34 @@
     
   
     How the agent benchmark works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../submit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Submit a benchmark result
   
 
     
@@ -3211,6 +3252,17 @@
     <span class="md-ellipsis">
       
         LongMemEval — the six-item warm axis (closed)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#community-submissions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Community submissions
       
     </span>
   </a>
@@ -4097,6 +4149,37 @@ scripts/bench-reproduce.sh<span class="w"> </span>--dataset-path<span class="w">
 <p>Today this command produces a cold result: with the reranker off it
 reproduces the figures above exactly (measured 2026-08-27, sd 0.0000 on all
 three metrics); with it on, MRR varies between runs.</p>
+<h2 id="community-submissions">Community submissions<a class="headerlink" href="#community-submissions" title="Permanent link">&para;</a></h2>
+<p>Anyone can submit an agent benchmark run; <a href="../submit/">Submit a result</a> says
+how. Each submission is checked automatically and, for a higher level,
+reproduced on a sample by someone else. The table is generated from the
+submissions at each docs build.</p>
+<p><strong>What no check proves.</strong></p>
+<ul>
+<li>The checks prove that the claimed verdicts are what the hidden tests give
+  on the submitted files, and that the scores follow from the journal. They
+  cannot prove which model wrote the files: a submitter could run a stronger
+  model and name a weaker one. A reproduction tests that, statistically.</li>
+<li>They cannot prove the journal was the submitter's only run: someone could
+  run many times and keep the best. The submission states how many runs were
+  made; that is a declaration, not a proof.</li>
+<li>Two GitHub accounts can belong to one person. Requiring a different
+  account for a reproduction raises the cost of a fake one; it does not rule
+  one out.</li>
+<li>A hosted model's training cutoff is what its vendor says. The cut date
+  shows when a task set became public, not whether a model saw it.</li>
+<li>Until the checks run in CI, a maintainer runs them and commits the
+  results to Vornik's own repository; the <strong>Verified by</strong> column names who.</li>
+</ul>
+<p>Levels: <strong>checked</strong> (every check passed), <strong>reproduced</strong>, <strong>not
+reproduced</strong> or <strong>inconclusive</strong> (from the newest reproduction by another
+account), and <strong>unverified</strong> (no passing check, or the submission changed
+after it). The scaffold column keeps a single-agent baseline apart from a
+swarm run; the two are not comparable.</p>
+<!-- submissions:start -->
+<p>No community submissions yet.</p>
+<!-- submissions:end -->
+
 <h2 id="releases-with-no-row-and-why">Releases with no row, and why<a class="headerlink" href="#releases-with-no-row-and-why" title="Permanent link">&para;</a></h2>
 <p>The policy in <code>RELEASE.md</code> requires a row per release from <code>2026.8.4</code>. It was not
 followed. Rather than leave the gaps silent — which reads as "nothing regressed" —

@@ -2724,10 +2724,54 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-reproduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent reproduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-reproduction-compare" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent reproduction compare
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-reproduction-draw" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent reproduction draw
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vornikctl-bench-agent-rescore" class="md-nav__link">
     <span class="md-ellipsis">
       
         vornikctl bench agent rescore
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-results-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent results-table
       
     </span>
   </a>
@@ -4846,6 +4890,8 @@
       
         
       
+        
+      
     
     
     
@@ -4943,6 +4989,34 @@
     
   
     How the agent benchmark works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/submit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Submit a benchmark result
   
 
     
@@ -5659,10 +5733,54 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-reproduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent reproduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-reproduction-compare" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent reproduction compare
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-reproduction-draw" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent reproduction draw
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vornikctl-bench-agent-rescore" class="md-nav__link">
     <span class="md-ellipsis">
       
         vornikctl bench agent rescore
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-results-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent results-table
       
     </span>
   </a>
@@ -8576,6 +8694,73 @@ from VORNIK_BENCH_MODEL_API_KEY, as bench agent bare reads it.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="vornikctl-bench-agent-reproduction">vornikctl bench agent reproduction<a class="headerlink" href="#vornikctl-bench-agent-reproduction" title="Permanent link">&para;</a></h2>
+<p>Draw a checked submission's reproduction sample, or compare a reproduction with it</p>
+<h2 id="vornikctl-bench-agent-reproduction-compare">vornikctl bench agent reproduction compare<a class="headerlink" href="#vornikctl-bench-agent-reproduction-compare" title="Permanent link">&para;</a></h2>
+<p>Compare a reproduction's journals with a checked submission on its sample; writes <results>/reproductions/<login>-<date>.json</p>
+<div class="highlight"><pre><span></span><code>vornikctl bench agent reproduction compare &lt;submission-dir&gt; [flags]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--compared-by</code></td>
+<td></td>
+<td>who ran the comparison: a maintainer's GitHub login, or ci (required)</td>
+</tr>
+<tr>
+<td><code>--journals</code></td>
+<td><code>[]</code></td>
+<td>the reproduction's journal files (required)</td>
+</tr>
+<tr>
+<td><code>--reproducer</code></td>
+<td></td>
+<td>the GitHub login that opened the reproduction's pull request (required)</td>
+</tr>
+<tr>
+<td><code>--results</code></td>
+<td></td>
+<td>the submission's results directory in this repo (required)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="vornikctl-bench-agent-reproduction-draw">vornikctl bench agent reproduction draw<a class="headerlink" href="#vornikctl-bench-agent-reproduction-draw" title="Permanent link">&para;</a></h2>
+<p>Draw the reproduction sample of a checked submission (seed from crypto/rand) into <results>/reproduction.json</p>
+<div class="highlight"><pre><span></span><code>vornikctl bench agent reproduction draw &lt;submission-dir&gt; [flags]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--drawn-by</code></td>
+<td></td>
+<td>who drew it: a maintainer's GitHub login, or ci (required)</td>
+</tr>
+<tr>
+<td><code>--results</code></td>
+<td></td>
+<td>the submission's results directory in this repo (required)</td>
+</tr>
+<tr>
+<td><code>--tasks</code></td>
+<td></td>
+<td>the published task set the submission ran (required)</td>
+</tr>
+</tbody>
+</table>
 <h2 id="vornikctl-bench-agent-rescore">vornikctl bench agent rescore<a class="headerlink" href="#vornikctl-bench-agent-rescore" title="Permanent link">&para;</a></h2>
 <p>Re-score a completed journal under the current contract, without re-running</p>
 <p>Re-score a completed journal under the CURRENT scoring contract.</p>
@@ -8616,6 +8801,31 @@ re-scoring changes what a number MEANS, not what happened.</p>
 <td><code>--tasks</code></td>
 <td></td>
 <td>the task set whose scoring policies the journal's TASK SCORES were computed under. Required when the journal carries task scores: a score's policy (producer step, verifier step, kind) lives in the task spec, not in the journal, so without it the release metric could only be copied forward unverified under a new harness stamp</td>
+</tr>
+</tbody>
+</table>
+<h2 id="vornikctl-bench-agent-results-table">vornikctl bench agent results-table<a class="headerlink" href="#vornikctl-bench-agent-results-table" title="Permanent link">&para;</a></h2>
+<p>Print the results table of every submission under a root, with results from --results, or write it into a page between its markers</p>
+<div class="highlight"><pre><span></span><code>vornikctl bench agent results-table &lt;submissions-root&gt; [flags]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--into</code></td>
+<td></td>
+<td>write the table into this page between <!-- submissions:start --> and <!-- submissions:end --></td>
+</tr>
+<tr>
+<td><code>--results</code></td>
+<td></td>
+<td>the root of the results directories in this repo, one per submission (required)</td>
 </tr>
 </tbody>
 </table>
@@ -8835,6 +9045,16 @@ count, and the evidence's hashes. Exit 0 checked, 1 refused, 2 not verified (no 
 <td>pull the agent image by digest and check its id (CI always passes it)</td>
 </tr>
 <tr>
+<td><code>--results</code></td>
+<td></td>
+<td>with --write: the submission's results directory in this repo, never the submission itself</td>
+</tr>
+<tr>
+<td><code>--submitter</code></td>
+<td></td>
+<td>with --write: the GitHub login that opened the submission's pull request</td>
+</tr>
+<tr>
 <td><code>--tasks</code></td>
 <td></td>
 <td>the published task set the submission ran (required)</td>
@@ -8843,6 +9063,16 @@ count, and the evidence's hashes. Exit 0 checked, 1 refused, 2 not verified (no 
 <td><code>--timeout</code></td>
 <td><code>4h0m0s</code></td>
 <td>the longest a verification runs; past it the verdict is unchecked</td>
+</tr>
+<tr>
+<td><code>--verified-by</code></td>
+<td></td>
+<td>with --write: who ran this verification (a maintainer's GitHub login, or ci)</td>
+</tr>
+<tr>
+<td><code>--write</code></td>
+<td><code>false</code></td>
+<td>write verification.json into --results (needs --verified-by and --submitter)</td>
 </tr>
 </tbody>
 </table>
