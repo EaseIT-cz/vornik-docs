@@ -2603,6 +2603,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-comparison-preregistration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent comparison-preregistration
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vornikctl-bench-agent-freeze" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2662,6 +2673,28 @@
     <span class="md-ellipsis">
       
         vornikctl bench agent noise-floor
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-pin-swarm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent pin-swarm
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-probe-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent probe-model
       
     </span>
   </a>
@@ -5494,6 +5527,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-comparison-preregistration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent comparison-preregistration
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vornikctl-bench-agent-freeze" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5553,6 +5597,28 @@
     <span class="md-ellipsis">
       
         vornikctl bench agent noise-floor
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-pin-swarm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent pin-swarm
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-probe-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent probe-model
       
     </span>
   </a>
@@ -8065,7 +8131,10 @@ VORNIK_BENCH_MODEL_API_KEY.</p>
 </table>
 <h2 id="vornikctl-bench-agent-compare">vornikctl bench agent compare<a class="headerlink" href="#vornikctl-bench-agent-compare" title="Permanent link">&para;</a></h2>
 <p>Diff two runs, refusing incomparable arms</p>
-<div class="highlight"><pre><span></span><code>vornikctl bench agent compare &lt;journal-a&gt; &lt;journal-b&gt; [flags]
+<p>Each argument is one journal, or a directory of one arm's batch journals,
+which are merged first (refusing batches of different arms). A journal that
+records a pinned model is refused when a role was served another model.</p>
+<div class="highlight"><pre><span></span><code>vornikctl bench agent compare &lt;journal-or-dir-a&gt; &lt;journal-or-dir-b&gt; [flags]
 </code></pre></div>
 <table>
 <thead>
@@ -8080,6 +8149,60 @@ VORNIK_BENCH_MODEL_API_KEY.</p>
 <td><code>--json</code></td>
 <td><code>false</code></td>
 <td>emit JSON instead of a table</td>
+</tr>
+</tbody>
+</table>
+<h2 id="vornikctl-bench-agent-comparison-preregistration">vornikctl bench agent comparison-preregistration<a class="headerlink" href="#vornikctl-bench-agent-comparison-preregistration" title="Permanent link">&para;</a></h2>
+<p>Write the pre-registration for a two-model comparison</p>
+<p>Writes a comparison pre-registration for two arms that differ only in their
+model: metric acceptance_pass_rate, axis models, the pairs needed for
+--target-delta. Without --sigma-d and --sigma-n it inherits the noise of the
+v10 calibration on the v3 measured set and says so in its rationale.</p>
+<div class="highlight"><pre><span></span><code>vornikctl bench agent comparison-preregistration [flags]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--arms</code></td>
+<td><code>[]</code></td>
+<td>the two arm names, comma-separated</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td><code>prereg.json</code></td>
+<td>where to write it</td>
+</tr>
+<tr>
+<td><code>--repeats</code></td>
+<td><code>1</code></td>
+<td>runs per task in each arm</td>
+</tr>
+<tr>
+<td><code>--sigma-d</code></td>
+<td><code>0</code></td>
+<td>your measured paired noise (0: inherit, see help)</td>
+</tr>
+<tr>
+<td><code>--sigma-n</code></td>
+<td><code>0</code></td>
+<td>the pairs sigma-d was measured over</td>
+</tr>
+<tr>
+<td><code>--target-delta</code></td>
+<td><code>0.1</code></td>
+<td>the difference in pass rate worth detecting</td>
+</tr>
+<tr>
+<td><code>--tasks</code></td>
+<td></td>
+<td>the task set the arms run</td>
 </tr>
 </tbody>
 </table>
@@ -8296,6 +8419,76 @@ recorded a path, because a task that passed once was measurable.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="vornikctl-bench-agent-pin-swarm">vornikctl bench agent pin-swarm<a class="headerlink" href="#vornikctl-bench-agent-pin-swarm" title="Permanent link">&para;</a></h2>
+<p>Pin every role of a swarm file to one model, or restore the original</p>
+<p>Writes the swarm file with every role's model set to --model and its
+modelFallback and modelTier removed, so a comparison arm runs exactly one
+model. The original is kept at --keep; --restore writes it back.</p>
+<p>It is stateless: it refuses a swarm file that is neither the kept original
+nor the pin it would write, so a hand edit or another arm's pin is never
+overwritten. It prints the pinned file's sha256.</p>
+<div class="highlight"><pre><span></span><code>vornikctl bench agent pin-swarm [flags]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--keep</code></td>
+<td></td>
+<td>where the original is kept (required)</td>
+</tr>
+<tr>
+<td><code>--model</code></td>
+<td></td>
+<td>the model every role is pinned to</td>
+</tr>
+<tr>
+<td><code>--restore</code></td>
+<td><code>false</code></td>
+<td>write the kept original back and remove it</td>
+</tr>
+<tr>
+<td><code>--swarm-file</code></td>
+<td></td>
+<td>the bench swarm file to pin (required)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="vornikctl-bench-agent-probe-model">vornikctl bench agent probe-model<a class="headerlink" href="#vornikctl-bench-agent-probe-model" title="Permanent link">&para;</a></h2>
+<p>Check that an OpenAI-compatible endpoint lists and serves a model</p>
+<p>GET <endpoint>/models must list --model, and one short completion must
+answer under that id: a router that lists a model it cannot serve now
+fails here, before a comparison arm spends hours on it. The key is read
+from VORNIK_BENCH_MODEL_API_KEY, as bench agent bare reads it.</p>
+<div class="highlight"><pre><span></span><code>vornikctl bench agent probe-model [flags]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--endpoint</code></td>
+<td></td>
+<td>OpenAI-compatible endpoint (…/v1)</td>
+</tr>
+<tr>
+<td><code>--model</code></td>
+<td></td>
+<td>the model id to probe</td>
+</tr>
+</tbody>
+</table>
 <h2 id="vornikctl-bench-agent-release-preregistration">vornikctl bench agent release-preregistration<a class="headerlink" href="#vornikctl-bench-agent-release-preregistration" title="Permanent link">&para;</a></h2>
 <p>Derive the shared release pre-registration from reviewed gate artifacts</p>
 <div class="highlight"><pre><span></span><code>vornikctl bench agent release-preregistration [flags]
@@ -8409,7 +8602,7 @@ re-scoring changes what a number MEANS, not what happened.</p>
 <p>Print the customer figures for one run, or for several batches of one run.</p>
 <p>Several journals are merged before rolling up, and merging REFUSES arms
 that disagree — a batched pass is one experiment or it is not a pass.</p>
-<div class="highlight"><pre><span></span><code>vornikctl bench agent rollup &lt;journal&gt;... [flags]
+<div class="highlight"><pre><span></span><code>vornikctl bench agent rollup &lt;journal-or-dir&gt;... [flags]
 </code></pre></div>
 <table>
 <thead>
@@ -8481,6 +8674,11 @@ that disagree — a batched pass is one experiment or it is not a pass.</p>
 <td>target database</td>
 </tr>
 <tr>
+<td><code>--expect-model</code></td>
+<td></td>
+<td>the model every role is pinned to: recorded in the journal, and the run fails after writing it when a role was served another model</td>
+</tr>
+<tr>
 <td><code>--gate-policy</code></td>
 <td></td>
 <td>release gate policy pinned by the pre-registration</td>
@@ -8514,6 +8712,11 @@ that disagree — a batched pass is one experiment or it is not a pass.</p>
 <td><code>--phase</code></td>
 <td></td>
 <td>"warmup" for a learning study's warm-up pass: journaled, and refused by every scoring reader unless --include-warmup</td>
+</tr>
+<tr>
+<td><code>--pinned-swarm-sha256</code></td>
+<td></td>
+<td>the pinned swarm file's sha256 (from bench agent pin-swarm), recorded in the journal</td>
 </tr>
 <tr>
 <td><code>--preregistration</code></td>

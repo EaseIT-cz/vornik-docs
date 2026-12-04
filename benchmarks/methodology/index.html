@@ -2627,6 +2627,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#an-endpoint-outage-is-not-the-models-failure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An endpoint outage is not the model's failure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#comparing-two-runs" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3140,6 +3151,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#an-endpoint-outage-is-not-the-models-failure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An endpoint outage is not the model's failure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#comparing-two-runs" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3233,6 +3255,18 @@ own work. A score the system under test authors is refused as a gate metric.</p>
    shows as a worse next row. <code>make lint</code> fails a change that edits or
    removes a published row of <a href="../results/">results.md</a>.</li>
 </ol>
+<h2 id="an-endpoint-outage-is-not-the-models-failure">An endpoint outage is not the model's failure<a class="headerlink" href="#an-endpoint-outage-is-not-the-models-failure" title="Permanent link">&para;</a></h2>
+<p>A run whose model calls hit a rate limit, a provider error or an open
+circuit breaker is recorded with those failures, by code, from the daemon's
+own record of each failed call; nothing a provider wrote is stored. The
+reproduce script re-runs a measured batch that hit one, up to
+<code>--upstream-retries</code> times (2 by default), and keeps the set-aside journal
+beside the batch as evidence. A batch still affected after that is kept in
+the result and flagged, never dropped, because dropping it would favour the
+tasks the endpoint served easily. A warm-up batch is never re-run. <code>rollup</code>
+and <code>compare</code> print how many task runs hit upstream errors, or that a run
+was made on a daemon too old to record them. Name this rule in your
+pre-registration, so a re-run is decided before the result.</p>
 <h2 id="comparing-two-runs">Comparing two runs<a class="headerlink" href="#comparing-two-runs" title="Permanent link">&para;</a></h2>
 <p><code>bench agent compare</code> sets two arms side by side and refuses a pair that
 differs in more than the axis you pre-registered: a refusal says the runs
