@@ -2768,6 +2768,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-verify-submission" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent verify-submission
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vornikctl-bench-memory" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5685,6 +5696,17 @@
     <span class="md-ellipsis">
       
         vornikctl bench agent taskset-hash
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-verify-submission" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent verify-submission
       
     </span>
   </a>
@@ -8674,6 +8696,11 @@ that disagree — a batched pass is one experiment or it is not a pass.</p>
 <td>target database</td>
 </tr>
 <tr>
+<td><code>--evidence-dir</code></td>
+<td></td>
+<td>write each graded repeat's produced files under <dir>/<task>-r<repeat>/ (the evidence a benchmark submission carries)</td>
+</tr>
+<tr>
 <td><code>--expect-model</code></td>
 <td></td>
 <td>the model every role is pinned to: recorded in the journal, and the run fails after writing it when a role was served another model</td>
@@ -8778,6 +8805,47 @@ against, so it must be computed the same way the harness computes it —
 order-independent and length-prefixed, not a sha256 of the file.</p>
 <div class="highlight"><pre><span></span><code>vornikctl bench agent taskset-hash &lt;tasks.json&gt;
 </code></pre></div>
+<h2 id="vornikctl-bench-agent-verify-submission">vornikctl bench agent verify-submission<a class="headerlink" href="#vornikctl-bench-agent-verify-submission" title="Permanent link">&para;</a></h2>
+<p>Check a benchmark submission: journals, pre-registration, evidence, and a re-grade of every graded repeat</p>
+<p>Checks a submission directory (journals/*.json, prereg.json, evidence/, submission.json)
+against the published task set named by --tasks: harness version and build, the agent
+image by digest, the published set and the unedited pre-registration, a re-grade of every
+graded repeat with the run's own grader, completeness against the pre-registered repeat
+count, and the evidence's hashes. Exit 0 checked, 1 refused, 2 not verified (no --pull),
+3 unchecked (over --max-bytes or past --timeout).</p>
+<div class="highlight"><pre><span></span><code>vornikctl bench agent verify-submission &lt;dir&gt; [flags]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--max-bytes</code></td>
+<td><code>209715200</code></td>
+<td>the largest submission checked; above it the verdict is unchecked</td>
+</tr>
+<tr>
+<td><code>--pull</code></td>
+<td><code>false</code></td>
+<td>pull the agent image by digest and check its id (CI always passes it)</td>
+</tr>
+<tr>
+<td><code>--tasks</code></td>
+<td></td>
+<td>the published task set the submission ran (required)</td>
+</tr>
+<tr>
+<td><code>--timeout</code></td>
+<td><code>4h0m0s</code></td>
+<td>the longest a verification runs; past it the verdict is unchecked</td>
+</tr>
+</tbody>
+</table>
 <h2 id="vornikctl-bench-memory">vornikctl bench memory<a class="headerlink" href="#vornikctl-bench-memory" title="Permanent link">&para;</a></h2>
 <p>Score memory retrieval quality on a labelled dataset</p>
 <p>Score memory retrieval quality on a labelled dataset.</p>
