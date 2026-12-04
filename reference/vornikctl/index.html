@@ -8584,6 +8584,11 @@ overwritten. It prints the pinned file's sha256.</p>
 <td>where the original is kept (required)</td>
 </tr>
 <tr>
+<td><code>--min-role-max-tokens</code></td>
+<td><code>0</code></td>
+<td>raise every role's maxTokens below this to it, in the same pin (a reasoning model's room)</td>
+</tr>
+<tr>
 <td><code>--model</code></td>
 <td></td>
 <td>the model every role is pinned to</td>
@@ -8961,6 +8966,11 @@ that disagree — a batched pass is one experiment or it is not a pass.</p>
 <td>REQUIRED: committed manifest stating the run kind, arms, metric, intended delta and computed n. A comparison (the default) names two or more arms; a calibration or noise_floor pass names one and declares no sigma. --arm must be a declared arm</td>
 </tr>
 <tr>
+<td><code>--pricing</code></td>
+<td></td>
+<td>the bench daemon's pricing.yaml: the journal records which observed models it does not list, priced at its default rate</td>
+</tr>
+<tr>
 <td><code>--project</code></td>
 <td></td>
 <td>project to run in</td>
@@ -8981,9 +8991,19 @@ that disagree — a batched pass is one experiment or it is not a pass.</p>
 <td>runs per task; repeats shrink a task's contribution to sigma_d but add no pairs</td>
 </tr>
 <tr>
+<td><code>--role-max-tokens</code></td>
+<td><code>0</code></td>
+<td>the floor pin-swarm raised role reply caps to: the run records each role's cap from --swarm-file, whose sha256 must equal --pinned-swarm-sha256</td>
+</tr>
+<tr>
 <td><code>--run-id</code></td>
 <td></td>
 <td>identifier for this run</td>
+</tr>
+<tr>
+<td><code>--swarm-file</code></td>
+<td></td>
+<td>with --role-max-tokens: the pinned swarm file the daemon runs</td>
 </tr>
 <tr>
 <td><code>--swarm</code></td>

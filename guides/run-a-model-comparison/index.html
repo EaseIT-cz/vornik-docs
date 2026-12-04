@@ -3245,92 +3245,143 @@
 <p>Compare two models on Vornik's agent benchmark: the same tasks, the same
 harness, two arms, and a scoreboard that refuses to compare what is not
 comparable. How the benchmark works and what it does not measure:
-<a href="../../benchmarks/methodology/">How the agent benchmark works</a>.</p>
-<p>A full pass is long. The <a href="../../benchmarks/results/">published agent results</a>
-ran 30 tasks × 3 repeats in about 10 hours per arm on one GPU (a median of
-about 5 minutes per run). A difference you can trust needs 10 repeats per
-task (fewer gives no usable σ), so plan for days, not hours. Start with
-<code>--smoke</code>.</p>
+<a href="../../benchmarks/methodology/">How the agent benchmark works</a>. To publish your
+result: <a href="../../benchmarks/submit/">Submit a result</a>.</p>
+<p>A full pass is long. On one GPU a measured run takes 3 to 8 minutes, so 137
+tasks × 3 repeats is about two days per arm. A difference you can trust
+needs enough tasks and repeats for the δ you pre-register (step 3 sizes it).
+Start with <code>--smoke</code>.</p>
+<p><em>This guide was revised in December 2026 after a community contribution: a
+first model comparison run end to end from it, which reported each step
+that was unclear or blocking.</em></p>
 <h2 id="1-a-bench-daemon-not-your-production-one">1. A bench daemon, not your production one<a class="headerlink" href="#1-a-bench-daemon-not-your-production-one" title="Permanent link">&para;</a></h2>
-<p>Work from a checkout of the repository and build the CLI from it:
-<code>go build -o /tmp/vornikctl ./cmd/vornikctl</code> (the script says so if the
-<code>vornikctl</code> it finds lacks <code>bench agent</code>).</p>
-<p>The harness writes tasks, workspaces and memory. Run a second Vornik daemon
-for it, with its own database, listener and config tree holding only
-autonomy-off projects. The script's defaults expect that daemon on port 8090
-with its config in <code>~/.config/vornik-bench/</code>; <code>--daemon-config</code>,
-<code>--daemon-binary</code> and <code>--workspace</code> point it elsewhere.</p>
+<p>The harness writes tasks, workspaces and memory, so it needs a second
+Vornik daemon of its own. Set it up once:</p>
+<ol>
+<li><strong>Build from a plain clone</strong>, not a <code>git worktree</code>: Go stamps
+   <code>vcs.revision</code> only in a plain clone, and the preflight refuses a binary
+   without it. <code>make build</code> only compiles; build the two binaries
+   explicitly:</li>
+</ol>
+<div class="highlight"><pre><span></span><code>go<span class="w"> </span>build<span class="w"> </span>-o<span class="w"> </span>~/.local/bin/vornik-bench<span class="w"> </span>./cmd/vornik
+go<span class="w"> </span>build<span class="w"> </span>-o<span class="w"> </span>~/.local/bin/vornikctl<span class="w">    </span>./cmd/vornikctl
+</code></pre></div>
+<ol>
+<li><strong>A PostgreSQL database</strong> whose name starts with <code>agentbench_</code>, used by
+   nothing else.</li>
+<li><strong>A config tree</strong> (the script expects <code>~/.config/vornik-bench/config.yaml</code>;
+   <code>--daemon-config</code> points elsewhere) with:</li>
+<li>its own listener (the script expects port 8090) and API keys;</li>
+<li><code>bench.instance: true</code> (required, with the <code>agentbench_</code> database,
+     before any <code>bench.learning</code> key is accepted);</li>
+<li><code>runtime.agent_llm</code> pointed at the model endpoint the arms use;</li>
+<li>a project <code>agentbench</code> on the <code>dev-swarm</code> swarm, autonomy off.</li>
+<li><strong>Run it</strong> as a unit or a process of its own, and point the script at it:</li>
+</ol>
 <div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">VORNIK_URL</span><span class="o">=</span>http://127.0.0.1:8090<span class="w">        </span><span class="c1"># the bench daemon</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">VORNIK_API_URL</span><span class="o">=</span><span class="s2">"</span><span class="nv">$VORNIK_URL</span><span class="s2">"</span><span class="w">            </span><span class="c1"># vornikctl reads this one</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">VORNIK_COMPANION_TOKEN</span><span class="o">=</span>&lt;a<span class="w"> </span>key<span class="w"> </span>from:<span class="w"> </span>vornikctl<span class="w"> </span>companion<span class="w"> </span>grant<span class="w"> </span>-p<span class="w"> </span>agentbench<span class="w"> </span>--client<span class="w"> </span>claude-code<span class="w"> </span>...&gt;
-<span class="nb">export</span><span class="w"> </span><span class="nv">VORNIK_BENCH_DSN</span><span class="o">=</span><span class="s2">"host=... dbname=... user=... password=... sslmode=disable"</span><span class="w">   </span><span class="c1"># the bench database</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">VORNIK_BENCH_DSN</span><span class="o">=</span><span class="s2">"host=... dbname=agentbench_... user=... password=... sslmode=disable"</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">VORNIK_BENCH_BINARY</span><span class="o">=</span>~/.local/bin/vornik-bench<span class="w">   </span><span class="c1"># the daemon binary the arm records</span>
 </code></pre></div>
-<p>The script refuses to run against a database other than the one the bench
-daemon writes.</p>
+<p>The script refuses a database other than the one the bench daemon writes.</p>
+<p><strong>What the script builds for you.</strong>
+- <strong>The scorer:</strong> it builds <code>vornikctl</code> from the checkout it runs in, unless
+  <code>VORNIK_CTL</code> names one to use instead.
+- <strong>The agent image:</strong> it builds and pins <code>ghcr.io/easeit-cz/vornik-agent:bench</code>
+  from the checkout and refuses swarm roles that name another image, so
+  the bench swarm's <code>image:</code> lines must name that tag.
+  <code>VORNIK_BENCH_AGENT_IMAGE</code> names another image, and
+  <code>VORNIK_BENCH_SKIP_IMAGE_BUILD=1</code> measures an image you already built.</p>
 <h2 id="2-prove-the-pipeline">2. Prove the pipeline<a class="headerlink" href="#2-prove-the-pipeline" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>scripts/agentbench-reproduce.sh<span class="w"> </span>--smoke
 </code></pre></div>
 <p>One task, one run. Fix whatever it reports before spending a full pass.</p>
 <h2 id="3-write-a-pre-registration">3. Write a pre-registration<a class="headerlink" href="#3-write-a-pre-registration" title="Permanent link">&para;</a></h2>
-<p>Copy one from <code>preregistrations/</code> in the <code>agentbench</code> package of the
-repository's <code>internal</code> directory. Edit it before
-you run anything: the two arms, the metric, the difference worth detecting
-(δ) and the repeats it needs. The harness records its hash in every journal,
-and <code>calibrate</code> and <code>noise-floor</code> refuse a journal whose pre-registration was
-edited after the run.</p>
+<p>For a comparison of two models, let the harness write it:</p>
+<div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>bench<span class="w"> </span>agent<span class="w"> </span>comparison-preregistration<span class="w"> </span>--arms<span class="w"> </span>model-a,model-b<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--tasks<span class="w"> </span>&lt;task<span class="w"> </span>set&gt;<span class="w"> </span>--repeats<span class="w"> </span><span class="m">3</span><span class="w"> </span>--target-delta<span class="w"> </span><span class="m">0</span>.10<span class="w"> </span>--out<span class="w"> </span>prereg.json
+</code></pre></div>
+<p>It sets the metric (<code>acceptance_pass_rate</code>), the independent axis
+(<code>models</code>) and the pairs the δ needs. Without <code>--sigma-d</code> and <code>--sigma-n</code>
+from your own noise floor it borrows the noise measured on the v3 set, and
+its rationale says so. The harness records the pre-registration's hash in
+every journal and refuses one edited after the run.</p>
+<p>The axes a pre-registration may declare are <code>harness_version</code>, <code>models</code>,
+<code>agent_images</code>, <code>context_policy</code>, <code>probes</code>, <code>scaffold</code>, <code>learning</code> and
+<code>role_max_tokens</code>.</p>
 <h2 id="4-run-both-arms">4. Run both arms<a class="headerlink" href="#4-run-both-arms" title="Permanent link">&para;</a></h2>
 <p><strong>One command, when one endpoint serves both models.</strong> When the bench
-daemon's agent endpoint (<code>VORNIK_BENCH_MODEL_ENDPOINT</code>, …/v1) serves both
-models, as a LiteLLM proxy or another gateway does, one command runs both
-arms and compares them:</p>
+daemon's agent endpoint serves both models, as a LiteLLM proxy or another
+gateway does:</p>
 <div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">VORNIK_BENCH_MODEL_ENDPOINT</span><span class="o">=</span>http://&lt;gateway&gt;/v1
 <span class="nb">export</span><span class="w"> </span><span class="nv">VORNIK_BENCH_MODEL_API_KEY</span><span class="o">=</span>&lt;key,<span class="w"> </span><span class="k">if</span><span class="w"> </span>the<span class="w"> </span>endpoint<span class="w"> </span>needs<span class="w"> </span>one&gt;
 scripts/agentbench-reproduce.sh<span class="w"> </span>--compare-models<span class="w"> </span>&lt;model-a&gt;<span class="w"> </span>&lt;model-b&gt;<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--tasks<span class="w"> </span>&lt;the<span class="w"> </span>task<span class="w"> </span>set,<span class="w"> </span>e.g.<span class="w"> </span>polyglot-go-python-v3-measure.json&gt;<span class="w"> </span>--repeats<span class="w"> </span><span class="m">10</span><span class="w"> </span>--out<span class="w"> </span>runs/compare
+<span class="w">    </span>--tasks<span class="w"> </span>&lt;task<span class="w"> </span>set&gt;<span class="w"> </span>--repeats<span class="w"> </span><span class="m">3</span><span class="w"> </span>--out<span class="w"> </span>runs/compare
 </code></pre></div>
 <p>It checks that the endpoint serves both models, then, for each arm, pins
-every role of the bench swarm to that model, reloads the bench daemon,
-runs the arm, and restores the swarm file. After every batch it checks
-that the endpoint really served the pinned model, and stops if not. When
-both arms finish it runs <code>compare</code> and saves the result as <code>compare.txt</code>.
-Without <code>--preregistration</code> it writes one, sized from <code>--target-delta</code>
-(default 0.10). Unless you give <code>--sigma-d</code> and <code>--sigma-n</code> from your own
-noise floor, it borrows the noise measured on the v3 set and says so. To
-resume after an interruption, run the same command again with the same
-<code>--out</code>: finished batches are kept. After a hard kill, the swarm file is still pinned; restore it
-before other work:</p>
+every role of the bench swarm to that model, reloads the bench daemon, runs
+the arm, and restores the swarm file. After every batch it checks the
+endpoint served the pinned model, and stops if not. When both arms finish it
+runs <code>compare</code> and saves <code>compare.txt</code>. To resume, run the same command with
+the same <code>--out</code>: finished batches are kept. After a hard kill the swarm
+file is still pinned; restore it before other work:</p>
 <div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>bench<span class="w"> </span>agent<span class="w"> </span>pin-swarm<span class="w"> </span>--swarm-file<span class="w"> </span>&lt;bench<span class="w"> </span>config&gt;/configs/swarms/dev-swarm.md<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--keep<span class="w"> </span>&lt;out<span class="w"> </span>dir&gt;/swarm.orig.md<span class="w"> </span>--restore
 vornikctl<span class="w"> </span>config<span class="w"> </span>reload
 </code></pre></div>
-<p><strong>By hand, when a server holds one model at a time.</strong> Configure the bench
-daemon's agent model for the first arm and run it; change the model,
-restart the bench daemon (or the model server), and run the second. Each
-run writes its journals under <code>./agentbench-runs</code> (<code>--out</code> moves it):</p>
-<div class="highlight"><pre><span></span><code>scripts/agentbench-reproduce.sh<span class="w"> </span>--arm<span class="w"> </span>baseline<span class="w">  </span>--preregistration<span class="w"> </span>my-prereg.json<span class="w"> </span>--repeats<span class="w"> </span><span class="m">10</span><span class="w"> </span>--out<span class="w"> </span>runs/baseline
-scripts/agentbench-reproduce.sh<span class="w"> </span>--arm<span class="w"> </span>candidate<span class="w"> </span>--preregistration<span class="w"> </span>my-prereg.json<span class="w"> </span>--repeats<span class="w"> </span><span class="m">10</span><span class="w"> </span>--out<span class="w"> </span>runs/candidate
+<p><strong>A reasoning model needs room.</strong> Each role's reply cap is <code>maxTokens</code> in
+the swarm file (2048 to 16384 in <code>dev-swarm</code>). A reasoning model spends part
+of it on hidden reasoning and can hit it often. <code>--role-max-tokens N</code> raises
+every role below N to N, for both arms, so they keep identical caps;
+<code>compare</code> prints them. <code>runtime.agent_llm.model_limits.&lt;model&gt;.reasoning</code>
+is sent as <code>reasoning_effort</code>, which some gateway routes ignore: check your
+provider.</p>
+<p><strong>By hand, or in parallel on two daemons.</strong> When a server holds one model
+at a time, or you want both arms at once, give each arm its own bench
+daemon. Two daemons need distinct ports, databases, config trees and
+workspaces; one agent image can serve both. What may differ between the two
+configs is the serving layer: <code>chat.provider</code>, <code>chat.endpoint</code>, <code>chat.model</code>,
+<code>chat.router</code> and <code>runtime.agent_llm</code>'s endpoint, key, model, tiers and
+<code>model_limits</code>. Keep every other setting equal, or <code>compare</code> refuses the
+pair on <code>config_sha256</code>:</p>
+<div class="highlight"><pre><span></span><code>scripts/agentbench-reproduce.sh<span class="w"> </span>--arm<span class="w"> </span>model-a<span class="w"> </span>--preregistration<span class="w"> </span>prereg.json<span class="w"> </span>--repeats<span class="w"> </span><span class="m">3</span><span class="w"> </span>--out<span class="w"> </span>runs/model-a
+scripts/agentbench-reproduce.sh<span class="w"> </span>--arm<span class="w"> </span>model-b<span class="w"> </span>--preregistration<span class="w"> </span>prereg.json<span class="w"> </span>--repeats<span class="w"> </span><span class="m">3</span><span class="w"> </span>--out<span class="w"> </span>runs/model-b<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--daemon-config<span class="w"> </span>&lt;second<span class="w"> </span>config&gt;<span class="w"> </span>--daemon-binary<span class="w"> </span>&lt;second<span class="w"> </span>binary&gt;
 </code></pre></div>
-<p><code>--repeat-batch</code> splits a long pass into chunks that journal separately, and
-<code>--budget-tokens</code> caps what a pass may spend against a prepaid provider. The
-script's header lists every option.</p>
+<p><strong>Prices.</strong> A model whose name (as the endpoint reports it, provider prefix
+included) is not in the bench daemon's <code>pricing.yaml</code> is priced at the
+table's default rate. The script finds that table beside the bench config
+(<code>VORNIK_BENCH_PRICING</code> overrides) and the journal records which models it
+does not list, so the report says which costs are not list prices. Add your
+models to <code>pricing.yaml</code> before the run.</p>
+<p><code>--task-batch</code> journals each batch of tasks separately, <code>--repeat-batch</code>
+splits repeats, and <code>--budget-tokens</code> caps what a pass may spend against a
+prepaid provider. The script's header lists every option.</p>
 <h2 id="5-read-the-result">5. Read the result<a class="headerlink" href="#5-read-the-result" title="Permanent link">&para;</a></h2>
-<p>An arm is a directory of batch journals, one per task batch. Every reader
-takes them:</p>
-<div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>bench<span class="w"> </span>agent<span class="w"> </span>report<span class="w">  </span>&lt;journal&gt;<span class="w">                    </span><span class="c1"># one batch's scoreboard</span>
-vornikctl<span class="w"> </span>bench<span class="w"> </span>agent<span class="w"> </span>rollup<span class="w">  </span>runs/baseline<span class="w">               </span><span class="c1"># one arm: cost, efficiency, accuracy, success rate</span>
-vornikctl<span class="w"> </span>bench<span class="w"> </span>agent<span class="w"> </span>compare<span class="w"> </span>runs/baseline<span class="w"> </span>runs/candidate<span class="w"> </span><span class="c1"># the difference, or a refusal</span>
+<p>An arm is a directory of batch journals. Every reader takes them:</p>
+<div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>bench<span class="w"> </span>agent<span class="w"> </span>report<span class="w">  </span>&lt;journal&gt;<span class="w">                  </span><span class="c1"># one batch's scoreboard</span>
+vornikctl<span class="w"> </span>bench<span class="w"> </span>agent<span class="w"> </span>rollup<span class="w">  </span>runs/model-a<span class="w">              </span><span class="c1"># one arm: cost, efficiency, accuracy</span>
+vornikctl<span class="w"> </span>bench<span class="w"> </span>agent<span class="w"> </span>compare<span class="w"> </span>runs/model-a<span class="w"> </span>runs/model-b<span class="w"> </span><span class="c1"># the difference, or a refusal</span>
 </code></pre></div>
-<p><code>compare</code> merges each directory's journals first and refuses two arms that
-differ in more than the axis you pre-registered. A refusal is a result: it
-says the runs measured different things. Metric <code>acceptance_pass_rate</code>
-compares the share of task runs that pass the hidden tests;
-<code>task_success_rate</code> compares runs the workflow finished.</p>
+<p><code>compare</code> merges each directory's journals and refuses two arms that differ
+in more than the axis you pre-registered: a refusal says the runs measured
+different things. It also prints each arm's agent model limits, prices, role
+caps and the hidden-test result. <code>acceptance_pass_rate</code> is the share of task
+runs that pass the hidden tests; <code>task_success_rate</code> is the share the
+workflow finished.</p>
+<p>In <code>rollup</code>, <em>attempted</em> and <em>task success</em> count execution records, not
+tasks: a task whose workflow retried has more than one record. The
+<code>acceptance</code> line counts task runs. The power check sizes the merged run by
+its own tasks.</p>
 <h2 id="what-a-comparison-does-not-tell-you">What a comparison does not tell you<a class="headerlink" href="#what-a-comparison-does-not-tell-you" title="Permanent link">&para;</a></h2>
 <ul>
-<li>It measures these tasks, with this harness, on your machine.</li>
+<li>It measures these tasks, with this harness, on your machine and your
+  endpoints; latency is the endpoint's as much as the model's.</li>
 <li>A task set published before a model was trained may be in its training
-  data; prefer the newest set for a decision.</li>
-<li>Fewer than 10 repeats gives no usable σ; the gate refuses to decide on it.</li>
+  data. Prefer the newest set, and check the cut date <code>report</code> prints.</li>
+<li>An under-sized comparison is inconclusive, not "no difference": the
+  report gives the difference the run could resolve.</li>
 </ul>
 
 
