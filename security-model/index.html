@@ -2968,10 +2968,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#the-registered-github-app" class="md-nav__link">
+  <a href="#the-registered-github-apps" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The registered GitHub App
+        The registered GitHub Apps
       
     </span>
   </a>
@@ -3668,10 +3668,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#the-registered-github-app" class="md-nav__link">
+  <a href="#the-registered-github-apps" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The registered GitHub App
+        The registered GitHub Apps
       
     </span>
   </a>
@@ -3800,7 +3800,7 @@
 
 
 <h1 id="security-model">Security model<a class="headerlink" href="#security-model" title="Permanent link">&para;</a></h1>
-<p><strong>Last reviewed:</strong> 4 December 2026, against <code>main</code>.</p>
+<p><strong>Last reviewed:</strong> 5 December 2026, against <code>main</code>.</p>
 <p><strong>In short:</strong> models run in locked-down containers and only propose. The
 daemon decides what takes effect, holds the credentials, and scans
 everything that leaves a container. Each control below says what it does
@@ -4447,15 +4447,16 @@ reading.
   matches known shapes, so a credential in a shape it does not know can still
   be published.</li>
 </ul>
-<h3 id="the-registered-github-app">The registered GitHub App<a class="headerlink" href="#the-registered-github-app" title="Permanent link">&para;</a></h3>
+<h3 id="the-registered-github-apps">The registered GitHub Apps<a class="headerlink" href="#the-registered-github-apps" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>The App's key and webhook secret stay in the daemon.</strong> A project gets
-  the App's installation only through a binding: the review project
+<li><strong>Each App's key and webhook secret stay in the daemon.</strong> A project gets
+  an App's installation only through a binding: the review project
   install-to-onboard writes for a repository, or an issues-only project
   (such as the weekly grooming) on a bound repository. An issues-only
-  project's token reaches that one repository, only the daemon's forge
-  tools use it, and its agents receive no GitHub token. Pausing a
-  repository stops every project on it at the next call. Only the
+  project's token reaches exactly the repositories its
+  <code>forge.issues.repos</code> names (several are allowed when all are on one App
+  and one installation), only the daemon's forge tools use it, and its agents receive no GitHub token. Pausing a
+  repository stops every project on that repository at the next call. Only the
   operator's files and an admin's configuration editor can write such a
   project; an assistant's own projects cannot.</li>
 <li><strong>Vornik checks the App's installations on GitHub every five minutes,</strong>
@@ -4759,7 +4760,7 @@ reading.
 <h2 id="reporting">Reporting<a class="headerlink" href="#reporting" title="Permanent link">&para;</a></h2>
 <p>See <a href="../security/">Security policy</a> for how to report a vulnerability and
 which versions are supported.</p>
-<!-- summary-reviewed-through: 2026.12.1 -->
+<!-- summary-reviewed-through: 2026.12.2 -->
 
 
 
