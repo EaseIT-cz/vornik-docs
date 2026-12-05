@@ -2456,6 +2456,8 @@
       
         
       
+        
+      
     
     
     
@@ -2525,6 +2527,34 @@
     
   
     Results by release
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarks/results-history/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results history
   
 
     
@@ -4542,7 +4572,7 @@ reading.
 <h3 id="assistants-the-companion-the-broker-and-agent-administration">Assistants: the companion, the broker and agent administration<a class="headerlink" href="#assistants-the-companion-the-broker-and-agent-administration" title="Permanent link">&para;</a></h3>
 <ul>
 <li>A companion key is bound to one project, optionally to a list of
-  workflows and a budget. It may use five routes, each matched by its exact
+  workflows and a budget. It may use seven routes, each matched by its exact
   path, never a prefix:</li>
 <li>the companion endpoint;</li>
 <li>the capability list;</li>
@@ -4550,6 +4580,9 @@ reading.
 <li>the plugin hooks' hint catalogue, for its own project;</li>
 <li>the hooks' hint outcome upload, for its own project. The upload holds
     hint ids and a followed flag only, and refuses any other field.</li>
+<li>the list of apps connected to it over OAuth, and the revocation of one
+    of them, for its own key only: whatever key a request names, the server
+    acts on the caller's own.</li>
 </ul>
 <p>The hint report, which shows each hint's follow rate, is an operator route
   and refuses companion keys.</p>

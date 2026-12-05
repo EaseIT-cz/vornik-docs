@@ -2988,6 +2988,39 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vornikctl-companion-oauth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl companion oauth
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-companion-oauth-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl companion oauth list
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-companion-oauth-revoke" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl companion oauth revoke
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vornikctl-companion-trust-github" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4892,6 +4925,8 @@
       
         
       
+        
+      
     
     
     
@@ -4961,6 +4996,34 @@
     
   
     Results by release
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/results-history/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results history
   
 
     
@@ -6020,6 +6083,39 @@
     <span class="md-ellipsis">
       
         vornikctl companion mcp-bridge
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-companion-oauth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl companion oauth
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-companion-oauth-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl companion oauth list
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-companion-oauth-revoke" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl companion oauth revoke
       
     </span>
   </a>
@@ -9699,6 +9795,75 @@ protocol only; diagnostics go to stderr and never include the key.</p>
 <td><code>--url</code></td>
 <td></td>
 <td>Vornik's URL (default $VORNIK_URL, then $VORNIK_API_URL, then http://localhost:8080)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="vornikctl-companion-oauth">vornikctl companion oauth<a class="headerlink" href="#vornikctl-companion-oauth" title="Permanent link">&para;</a></h2>
+<p>List and revoke the apps connected to a project's companion keys over OAuth</p>
+<h2 id="vornikctl-companion-oauth-list">vornikctl companion oauth list<a class="headerlink" href="#vornikctl-companion-oauth-list" title="Permanent link">&para;</a></h2>
+<p>List the OAuth-connected apps of a project's companion keys</p>
+<p>List each app connected over OAuth to a companion key of the project: the
+app's client id and the name it gave itself, the key's prefix and label, and
+the app's last use. No token is shown. With a companion key, only that key's
+apps are listed.</p>
+<div class="highlight"><pre><span></span><code>vornikctl companion oauth list [flags]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--json</code></td>
+<td><code>false</code></td>
+<td>Emit JSON instead of a table</td>
+</tr>
+<tr>
+<td><code>--key</code></td>
+<td></td>
+<td>Only this companion key: its id, or a prefix that matches one key</td>
+</tr>
+<tr>
+<td><code>-p</code>, <code>--project</code></td>
+<td></td>
+<td>Project ID (required)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="vornikctl-companion-oauth-revoke">vornikctl companion oauth revoke<a class="headerlink" href="#vornikctl-companion-oauth-revoke" title="Permanent link">&para;</a></h2>
+<p>Disconnect one app from one companion key, keeping the key</p>
+<p>Revoke every token one OAuth-connected app holds for one companion key.
+The key and its other apps keep working; revoke the key itself to end every
+app's access.</p>
+<div class="highlight"><pre><span></span><code>vornikctl companion oauth revoke [flags]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--client</code></td>
+<td></td>
+<td>The app's client id, as list shows it (required)</td>
+</tr>
+<tr>
+<td><code>--key</code></td>
+<td></td>
+<td>The companion key: its id, or a prefix that matches one key (required)</td>
+</tr>
+<tr>
+<td><code>-p</code>, <code>--project</code></td>
+<td></td>
+<td>Project ID (required)</td>
 </tr>
 </tbody>
 </table>
