@@ -3942,8 +3942,8 @@ operator decided it needs, and a model sees only what reaches its container.</p>
   listener), the login page, static console assets, the A2A agent cards, and
   the EU AI Act Art 50(2) detection routes. The quickstart configuration
   requires an API key. Credentials are checked by one ordered chain
-  (session, signed webhook, database keys, static keys) that stops at the
-  first refusal. Key comparison is constant-time, and so are the other
+  (session, signed webhook, companion OAuth access token, database keys,
+  static keys) that stops at the first refusal. Key comparison is constant-time, and so are the other
   secret checks (the metrics scrape token, the broker's internal key, admin
   key rotation): they compare fixed-length digests, so timing reveals
   neither a secret's content nor its length.</li>
