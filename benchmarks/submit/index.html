@@ -3327,7 +3327,7 @@ runs the checks and keeps the result files in Vornik's own repository, so
 nobody can add a result to a pull request; a file with a result's name in
 your directory is just a file. Each result records a hash of your
 directory, so a change after the check shows your row as unverified. The
-limit is 200 MB per submission.</p>
+limit is 200 MB and 100,000 files per submission.</p>
 <p>Check it yourself before you open the pull request:</p>
 <div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>bench<span class="w"> </span>agent<span class="w"> </span>verify-submission<span class="w"> </span>&lt;dir&gt;<span class="w"> </span>--tasks<span class="w"> </span>&lt;task-set.json&gt;<span class="w"> </span>--pull
 </code></pre></div>

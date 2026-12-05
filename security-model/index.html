@@ -3976,7 +3976,12 @@ operator decided it needs, and a model sees only what reaches its container.</p>
   authorize and consent pages authenticate the person themselves (the
   console session in Enterprise, a companion key in Community), pin each
   sign-in to the browser that started it, and accept an approval only from
-  their own page (same origin and the double-submit token). The quickstart configuration
+  their own page (same origin and the double-submit token). A connected app
+  is revoked in the console from a person's own account page, for apps on
+  connector keys only they hold (any other key gets the same "not found",
+  and the attempt is audited), or from the project's keys page behind that
+  page's existing admin gate and project check; the instance key inventory
+  lists every connected app read-only. The quickstart configuration
   requires an API key. Credentials are checked by one ordered chain
   (session, signed webhook, companion OAuth access token, database keys,
   static keys) that stops at the first refusal. Key comparison is constant-time, and so are the other
