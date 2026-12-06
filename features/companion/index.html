@@ -639,6 +639,8 @@
       
         
       
+        
+      
     
     
     
@@ -988,6 +990,34 @@
     
   
     Set up Hermes with Vornik
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/connectors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connect AI apps with OAuth sign-in
   
 
     
@@ -3803,8 +3833,8 @@ account (nothing is ever posted automatically).</p>
 - declare an MCP server's transport: streamable HTTP by default, <code>"transport": "sse"</code> for an SSE server, and ask you rather than guess when a server does not answer streamable HTTP;
 - ask which account to use when you have two at one provider, and give each its own connection label and credential name;
 - stay inside its namespace.</p>
-<p>Vornik also serves the same text to such a key directly: in the MCP <code>initialize</code> instructions and as <code>describe_installation</code>'s <code>how_to_work</code>. So an assistant without the bundle, such as Claude Desktop, still gets it. No other key ever sees it.</p>
-<p><strong>Working alongside Vornik.</strong> Every companion connection, except one bound to a broker project, also receives a short set of working rules in its MCP <code>initialize</code> instructions: delegate the user's work to Vornik first (unless doing it yourself is quicker, it depends on what only your session holds, or the user asked you not to), never wait idle and never delegate just to stay busy, never send a secret or personal data to a workflow, check what comes back, recall before delegating, and write side problems and the user's ideas down instead of chasing them. The <code>delegate</code> skill in the Claude Code and Codex bundles opens with the same text, and the Claude Code SessionStart hook plants it again after each compaction. A memory-only key skips the two delegation rules. A broker key gets none of it: a broker serves one request, and the <code>vornik-broker</code> skill already says how.</p>
+<p>Vornik also serves the same text to such a key directly: in the MCP <code>initialize</code> instructions (<code>server/discover</code>, for apps on MCP 2026-07-28) and as <code>describe_installation</code>'s <code>how_to_work</code>. So an assistant without the bundle, such as Claude Desktop, still gets it. No other key ever sees it.</p>
+<p><strong>Working alongside Vornik.</strong> Every companion connection, except one bound to a broker project, also receives a short set of working rules in its MCP <code>initialize</code> instructions (or <code>server/discover</code>, on MCP 2026-07-28): delegate the user's work to Vornik first (unless doing it yourself is quicker, it depends on what only your session holds, or the user asked you not to), never wait idle and never delegate just to stay busy, never send a secret or personal data to a workflow, check what comes back, recall before delegating, and write side problems and the user's ideas down instead of chasing them. The <code>delegate</code> skill in the Claude Code and Codex bundles opens with the same text, and the Claude Code SessionStart hook plants it again after each compaction. A memory-only key skips the two delegation rules. A broker key gets none of it: a broker serves one request, and the <code>vornik-broker</code> skill already says how.</p>
 <h2 id="project-memory-and-repo-scope">Project memory and repo scope<a class="headerlink" href="#project-memory-and-repo-scope" title="Permanent link">&para;</a></h2>
 <p><code>recall</code> and <code>remember</code> operate on the memory of the vornik <strong>project</strong> your key
 is bound to. Because one project can back several repositories, every note
