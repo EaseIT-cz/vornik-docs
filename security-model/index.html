@@ -3970,8 +3970,10 @@ operator decided it needs, and a model sees only what reaches its container.</p>
 <li><strong>Authentication on every route except a short public list:</strong> liveness
   and readiness probes, <code>/metrics</code> (hidden on a managed instance's public
   listener), the login page, static console assets, the A2A agent cards, the
-  EU AI Act Art 50(2) detection routes, and, while <code>companion.oauth</code> is on,
-  the companion OAuth endpoints. Of those, discovery, registration, token and
+  EU AI Act Art 50(2) detection routes, the OAuth and OpenID discovery
+  addresses under <code>/.well-known/</code> (an address Vornik does not serve answers
+  404, so a client probing for discovery is not told to log in), and, while
+  <code>companion.oauth</code> is on, the companion OAuth endpoints. Of those, discovery, registration, token and
   revocation take no credential and each has its own per-address limit; the
   authorize and consent pages authenticate the person themselves (the
   console session in Enterprise, a companion key in Community), pin each
