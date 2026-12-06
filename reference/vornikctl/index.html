@@ -2977,6 +2977,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vornikctl-companion-login" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl companion login
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vornikctl-companion-mcp-bridge" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3014,6 +3025,17 @@
     <span class="md-ellipsis">
       
         vornikctl companion oauth revoke
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-companion-token" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl companion token
       
     </span>
   </a>
@@ -6079,6 +6101,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vornikctl-companion-login" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl companion login
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vornikctl-companion-mcp-bridge" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6116,6 +6149,17 @@
     <span class="md-ellipsis">
       
         vornikctl companion oauth revoke
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-companion-token" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl companion token
       
     </span>
   </a>
@@ -9767,6 +9811,45 @@ file. A missing file is created; a file with unbalanced markers is refused.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="vornikctl-companion-login">vornikctl companion login<a class="headerlink" href="#vornikctl-companion-login" title="Permanent link">&para;</a></h2>
+<p>Sign this machine in to Vornik through the browser (no key to copy)</p>
+<p>Sign this machine in to Vornik's companion endpoint with the OAuth device
+grant: vornikctl prints an address and a short code, you open the address in
+any browser, sign in and approve, and the tokens land in the key file the
+bridge reads (<config dir>/vornik/companion/<name>.key, mode 0600).</p>
+<p>The key file refreshes itself: the bridge and 'vornikctl companion token'
+take a lock on it, reuse the access token while it lasts, and refresh it
+otherwise. A file that holds a companion key is not replaced unless you pass
+--force, since automation may depend on it.</p>
+<p>Vornik must have companion.oauth enabled with a public_url.</p>
+<div class="highlight"><pre><span></span><code>vornikctl companion login [flags]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--force</code></td>
+<td><code>false</code></td>
+<td>Replace a companion key held in the key file</td>
+</tr>
+<tr>
+<td><code>--name</code></td>
+<td><code>default</code></td>
+<td>The key file's name (2 to 16 lowercase letters and digits)</td>
+</tr>
+<tr>
+<td><code>--url</code></td>
+<td></td>
+<td>Vornik's URL (default $VORNIK_URL, then $VORNIK_API_URL, then http://localhost:8080)</td>
+</tr>
+</tbody>
+</table>
 <h2 id="vornikctl-companion-mcp-bridge">vornikctl companion mcp-bridge<a class="headerlink" href="#vornikctl-companion-mcp-bridge" title="Permanent link">&para;</a></h2>
 <p>Relay MCP over stdio to Vornik with a companion key (run by the assistant, not by you)</p>
 <p>Relay newline-delimited MCP JSON-RPC between stdin/stdout and Vornik's
@@ -9864,6 +9947,30 @@ app's access.</p>
 <td><code>-p</code>, <code>--project</code></td>
 <td></td>
 <td>Project ID (required)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="vornikctl-companion-token">vornikctl companion token<a class="headerlink" href="#vornikctl-companion-token" title="Permanent link">&para;</a></h2>
+<p>Print a current companion bearer token for scripts (refreshed when needed)</p>
+<p>Print what to present as the companion bearer: for a signed-in machine a
+current access token (refreshed under the key file's lock when a minute or
+less remains), for a key file the key itself. The token goes to stdout; treat
+it as a secret.</p>
+<div class="highlight"><pre><span></span><code>vornikctl companion token [flags]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--name</code></td>
+<td><code>default</code></td>
+<td>The key file's name (2 to 16 lowercase letters and digits)</td>
 </tr>
 </tbody>
 </table>
