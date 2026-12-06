@@ -3461,7 +3461,7 @@ from users (issue trackers, forums) and can change without notice.</p>
 <tr>
 <td>Cursor</td>
 <td>dynamic registration</td>
-<td><code>allow_loopback_redirects: true</code>; add <code>cursor://anysphere.cursor-mcp/oauth/callback</code> to <code>allowed_redirect_uris</code></td>
+<td><code>allow_loopback_redirects: true</code>; <code>redirect_presets: [cursor]</code></td>
 <td>reported</td>
 </tr>
 </tbody>
@@ -3475,23 +3475,23 @@ from users (issue trackers, forums) and can change without notice.</p>
   <code>http://localhost</code> on any port. It is off by default. The proof-key
   check (PKCE) stays required, so a stolen sign-in code cannot be used
   without the app's own secret.</li>
-<li><strong><code>allowed_redirect_uris</code></strong> is the complete list of other return
-  addresses an app may use. Left empty, it holds Claude's and ChatGPT's
-  callbacks. Setting it <strong>replaces</strong> that list, so keep those two when you
-  add one:</li>
+<li><strong><code>redirect_presets</code></strong> adds a named app's return addresses on top of
+  the defaults, so you list nothing by hand. The one preset today is
+  <code>cursor</code>. Like any app-specific address, it can be claimed by another app
+  on the person's machine, so turn it on only for an app you use.</li>
 </ul>
 <div class="highlight"><pre><span></span><code><span class="nt">companion</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">oauth</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">    </span><span class="nt">public_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://vornik.example.com</span>
 <span class="w">    </span><span class="nt">allow_loopback_redirects</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<span class="w">    </span><span class="nt">allowed_redirect_uris</span><span class="p">:</span><span class="w">       </span><span class="c1"># replaces the default list: keep these three</span>
-<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://claude.ai/api/mcp/auth_callback</span>
-<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://claude.com/api/mcp/auth_callback</span>
-<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://chatgpt.com/connector_platform_oauth_redirect</span>
-<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cursor://anysphere.cursor-mcp/oauth/callback</span>
+<span class="w">    </span><span class="nt">redirect_presets</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">cursor</span><span class="p p-Indicator">]</span>
 </code></pre></div>
 <ul>
+<li><strong><code>allowed_redirect_uris</code></strong> is the list of other return addresses an app
+  may use. Left empty, it holds Claude's and ChatGPT's callbacks. Setting
+  it <strong>replaces</strong> that list, so keep those three addresses when you add
+  your own (presets are added on top either way).</li>
 <li><strong>Metadata documents</strong> (<code>client_metadata_documents</code>, on unless set to
   <code>false</code>) let an app identify itself by the <code>https</code> address of a document
   describing it, instead of registering first. Only the document's return
@@ -3565,9 +3565,14 @@ and lists the requests to run from outside.</p>
 <td>connect it again</td>
 </tr>
 <tr>
+<td>"Connecting apps is not set up on this Vornik yet" (Enterprise)</td>
+<td><code>member_default</code> is not set</td>
+<td>set <code>member_default</code> (see Turn it on)</td>
+</tr>
+<tr>
 <td>"You are not a member of this project, so you cannot connect an app to it." (Enterprise)</td>
-<td><code>member_default</code> is not set, or you are not a member of its project</td>
-<td>set <code>member_default</code>; ask an administrator to add you to the project</td>
+<td>you are not a member of <code>member_default</code>'s project</td>
+<td>ask an administrator to add you to the project</td>
 </tr>
 </tbody>
 </table>
