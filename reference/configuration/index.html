@@ -4627,6 +4627,18 @@
 <td>One of disable, require, verify-ca, verify-full.</td>
 <td><code>VORNIK_DATABASE_SSLMODE</code></td>
 </tr>
+<tr>
+<td><code>database.max_open_conns</code></td>
+<td>int</td>
+<td>Most PostgreSQL connections this daemon opens. 0 means the default, 25 (not unlimited). Several daemons on one server must fit together within its max_connections; vornikctl doctor (db_pool_headroom) checks it.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>database.max_idle_conns</code></td>
+<td>int</td>
+<td>Idle PostgreSQL connections kept open. 0 means the default, 5 (or max_open_conns if smaller). Must not exceed max_open_conns. Both settings apply at the next start.</td>
+<td>—</td>
+</tr>
 </tbody>
 </table>
 <h2 id="storage">storage<a class="headerlink" href="#storage" title="Permanent link">&para;</a></h2>
@@ -5720,6 +5732,12 @@
 <td><code>chat.router.bedrock.model</code></td>
 <td>string</td>
 <td>Bedrock default model.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.bedrock.allow_global_inference_profiles</code></td>
+<td>bool</td>
+<td>Use a global inference profile for a model no regional profile holds. A global profile sends prompts to any AWS region, outside this region's data residency. Default off.</td>
 <td>—</td>
 </tr>
 <tr>
