@@ -3568,6 +3568,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vornikctl-instinct-demote" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl instinct demote
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vornikctl-instinct-export" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6685,6 +6696,17 @@
     <span class="md-ellipsis">
       
         vornikctl instinct
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-instinct-demote" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl instinct demote
       
     </span>
   </a>
@@ -11079,6 +11101,49 @@ as evidence behind their own gates, never auto-applied.</p>
 /api/v1/instincts surface. export / import are the cross-deployment
 sharing primitive — export pulls matching instincts into a portable
 frontmatter file; import parses + validates such a file.</p>
+<h2 id="vornikctl-instinct-demote">vornikctl instinct demote<a class="headerlink" href="#vornikctl-instinct-demote" title="Permanent link">&para;</a></h2>
+<p>Demote every active lesson of one shape to candidate</p>
+<p>Set every active or promoted instinct of one shape to candidate.</p>
+<p>The one shape is retry-resolved: "retrying the step resolved the <class>
+failure". Such a lesson's cases are exactly the retries of its class, so its
+success rate is the plain retry rate and it carries no lesson. New ones are
+never promoted; this command demotes the ones already active, which feed the
+failure playbooks, the architect's recovery priors and auto-apply. Each
+demotion writes an admin audit row. --dry-run lists without changing.
+Needs an admin key.</p>
+<div class="highlight"><pre><span></span><code>vornikctl instinct demote --shape retry-resolved [flags]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--dry-run</code></td>
+<td><code>false</code></td>
+<td>List what would be demoted; change nothing</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td><code>false</code></td>
+<td>Output JSON instead of a table</td>
+</tr>
+<tr>
+<td><code>--project</code></td>
+<td></td>
+<td>Only this project's instincts</td>
+</tr>
+<tr>
+<td><code>--shape</code></td>
+<td></td>
+<td>Lesson shape to demote (retry-resolved)</td>
+</tr>
+</tbody>
+</table>
 <h2 id="vornikctl-instinct-export">vornikctl instinct export<a class="headerlink" href="#vornikctl-instinct-export" title="Permanent link">&para;</a></h2>
 <p>Export matching instincts to a portable frontmatter file</p>
 <p>Export pulls instincts matching the filter out of the running daemon
