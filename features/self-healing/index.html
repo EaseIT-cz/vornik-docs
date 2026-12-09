@@ -3405,8 +3405,26 @@ trigger when a metric regresses past its threshold:</p>
 <td>the average cost per run rises</td>
 <td>+40% relative</td>
 </tr>
+<tr>
+<td><code>chronic_failure</code> (opt-in)</td>
+<td>the failure rate stays high</td>
+<td>30% of executions, absolute</td>
+</tr>
 </tbody>
 </table>
+<p>Both default rules compare two windows, so a workflow that fails at a steady
+rate never fires them. <code>chronic_failure</code> covers that case and is off unless you
+turn it on:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">blackbox</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">chronic_failure</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.30</span><span class="w">   </span><span class="c1"># execution failure rate, over 7 days and over the last 24 hours</span>
+<span class="w">    </span><span class="nt">min_runs</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span><span class="w">      </span><span class="c1"># executions needed in the 7 days</span>
+</code></pre></div>
+<p>It counts executions, so a task retried three times counts three. It opens at
+most one trigger per workflow a week: dismiss it, and it stays quiet for 7 days.
+For this class an override's <code>--threshold-pct 40</code> means an absolute 40% failure
+rate, not a 40% rise.</p>
 <p>Each trigger keeps up to five <strong>evidence executions</strong>, failed runs first, then
 the most expensive. A repair has to prove itself against these runs. Only one
 trigger stays open per project, workflow and class, so a lasting regression

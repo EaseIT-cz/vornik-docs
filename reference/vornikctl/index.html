@@ -2710,6 +2710,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-pilot-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent pilot-check
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vornikctl-bench-agent-pin-swarm" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2824,6 +2835,17 @@
     <span class="md-ellipsis">
       
         vornikctl bench agent run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-stamp-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent stamp-learning
       
     </span>
   </a>
@@ -5845,6 +5867,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-pilot-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent pilot-check
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vornikctl-bench-agent-pin-swarm" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5959,6 +5992,17 @@
     <span class="md-ellipsis">
       
         vornikctl bench agent run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-stamp-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent stamp-learning
       
     </span>
   </a>
@@ -8781,6 +8825,41 @@ recorded a path, because a task that passed once was measurable.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="vornikctl-bench-agent-pilot-check">vornikctl bench agent pilot-check<a class="headerlink" href="#vornikctl-bench-agent-pilot-check" title="Permanent link">&para;</a></h2>
+<p>Judge a learning arm's pilot against the pre-registered learning floor</p>
+<p>Reads the arm's measured journals in name order (warm-up journals skipped)
+and judges the first learningGate.pilotRuns runs whose learning acts were
+examined. An unexamined run is skipped, never read as zero.</p>
+<p>Exit codes (a study driver branches on these, never on the text):
+  0  not yet: fewer examined runs than the pilot needs
+  1  usage error
+  2  journal read error
+  3  below the floor: stop the arm
+  4  not examined: more runs skipped than the pilot size; stop the arm
+  5  passed: stop running the check</p>
+<div class="highlight"><pre><span></span><code>vornikctl bench agent pilot-check &lt;journal-or-dir&gt;... [flags]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--arm</code></td>
+<td></td>
+<td>the learning arm to judge</td>
+</tr>
+<tr>
+<td><code>--preregistration</code></td>
+<td></td>
+<td>the study's pre-registration (with a learningGate)</td>
+</tr>
+</tbody>
+</table>
 <h2 id="vornikctl-bench-agent-pin-swarm">vornikctl bench agent pin-swarm<a class="headerlink" href="#vornikctl-bench-agent-pin-swarm" title="Permanent link">&para;</a></h2>
 <p>Pin every role of a swarm file to one model, or restore the original</p>
 <p>Writes the swarm file with every role's model set to --model and its
@@ -9246,6 +9325,30 @@ that disagree — a batched pass is one experiment or it is not a pass.</p>
 <td><code>--workspace</code></td>
 <td></td>
 <td>the benchmark project's git workspace; each task's declared targets are cleared from it before the task runs, so it starts from a pristine tree (benchmark LLD §12.23)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="vornikctl-bench-agent-stamp-learning">vornikctl bench agent stamp-learning<a class="headerlink" href="#vornikctl-bench-agent-stamp-learning" title="Permanent link">&para;</a></h2>
+<p>Write copies of journals with each run's learning acts read from VORNIK_BENCH_DSN</p>
+<p>Reads each journal, counts what learning did in each task run's executions
+from the bench database (VORNIK_BENCH_DSN), and writes the stamped copy to
+--out under the same file name. The originals are evidence and are never
+rewritten.</p>
+<div class="highlight"><pre><span></span><code>vornikctl bench agent stamp-learning &lt;journal-or-dir&gt;... [flags]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--out</code></td>
+<td></td>
+<td>directory for the stamped copies</td>
 </tr>
 </tbody>
 </table>
