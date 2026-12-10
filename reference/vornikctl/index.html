@@ -2688,6 +2688,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-learn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent learn
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vornikctl-bench-agent-learned-state" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5845,6 +5856,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-learn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent learn
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vornikctl-bench-agent-learned-state" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -8761,6 +8783,38 @@ recorded a path, because a task that passed once was measurable.</p>
 <td><code>--out</code></td>
 <td><code>gold.json</code></td>
 <td>where to write the merged manifest</td>
+</tr>
+</tbody>
+</table>
+<h2 id="vornikctl-bench-agent-learn">vornikctl bench agent learn<a class="headerlink" href="#vornikctl-bench-agent-learn" title="Permanent link">&para;</a></h2>
+<p>Tick the bench daemon's instinct worker every N completed warm-up runs</p>
+<p>Counts the completed warm-up runs in --run-dir's journals and, when --every
+more have completed since the last tick, asks the bench daemon for one
+instinct tick (POST /api/v1/admin/bench/instinct-tick). --every must equal
+the daemon's bench.learning.instinct_every. Journals an intent before the
+call and the result after in <run-dir>/learn.json; an intent left without a
+result by a crash is ticked again at its run count. Stops at the freeze.
+Needs VORNIK_API_URL (the bench daemon) and VORNIK_API_KEY (its admin key).</p>
+<div class="highlight"><pre><span></span><code>vornikctl bench agent learn [flags]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--every</code></td>
+<td><code>0</code></td>
+<td>completed warm-up runs per tick; must equal bench.learning.instinct_every</td>
+</tr>
+<tr>
+<td><code>--run-dir</code></td>
+<td></td>
+<td>the arm's warm-up run directory (journals, learn.json)</td>
 </tr>
 </tbody>
 </table>
