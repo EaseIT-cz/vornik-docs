@@ -2979,6 +2979,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#scraper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        scraper
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#web" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4254,6 +4265,17 @@
     <span class="md-ellipsis">
       
         config_assistant
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scraper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        scraper
       
     </span>
   </a>
@@ -7149,6 +7171,43 @@
 <td><code>config_assistant</code></td>
 <td>struct</td>
 <td>Configuration assistant: natural-language config edits filed as reviewable proposals.</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="scraper">scraper<a class="headerlink" href="#scraper" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Description</th>
+<th>Environment override</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scraper.screenshot.max_edge_px</code></td>
+<td>int</td>
+<td>Ceiling on web_screenshot's longest image edge in pixels. 0 means 4096; at most 4096.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>scraper.screenshot.max_bytes</code></td>
+<td>int</td>
+<td>Ceiling on one web_screenshot image's encoded size in bytes. 0 means 5 MiB; at most 5 MiB.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>scraper.screenshot.max_tiles</code></td>
+<td>int</td>
+<td>Ceiling on web_screenshot full_page tiles per call. 0 means 8; at most 8.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>scraper.screenshot.max_total_bytes</code></td>
+<td>int</td>
+<td>Ceiling on all of one web_screenshot call's images together, in bytes. 0 means 16 MiB; at most 16 MiB (the agent bridge's read limit).</td>
 <td>—</td>
 </tr>
 </tbody>
