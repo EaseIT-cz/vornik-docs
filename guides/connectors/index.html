@@ -3407,6 +3407,21 @@ do; until <code>member_default</code> is set, every sign-in is refused:</p>
 <span class="w">      </span><span class="nt">memory_read</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">      </span><span class="nt">memory_write</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
+<p>To let people connect an app to a project of their own, list it under
+<code>member_projects</code>, each entry shaped like <code>member_default</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">companion</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">oauth</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">member_projects</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">project</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">family-assistant</span><span class="w">   </span><span class="c1"># only its members are offered it</span>
+<span class="w">        </span><span class="nt">memory_read</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">        </span><span class="nt">memory_write</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">        </span><span class="nt">budget_usd</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+</code></pre></div>
+<p>The approval page offers <code>member_default</code> first, then each listed project
+the person belongs to, and the app's key is made in the project they pick.
+<code>member_default</code> stays required. Approving gives the app that project's
+memory and budget, so list a project only with the rights you mean to
+grant.</p>
 <p>Restart the daemon. The connector address apps ask for is the public URL
 followed by <code>/api/v1/mcp/companion</code>, for example
 <code>https://vornik.example.com/api/v1/mcp/companion</code>.</p>
