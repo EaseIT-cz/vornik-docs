@@ -2875,6 +2875,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-stamp-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent stamp-models
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vornikctl-bench-agent-taskset-hash" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6047,6 +6058,17 @@
     <span class="md-ellipsis">
       
         vornikctl bench agent stamp-learning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-bench-agent-stamp-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl bench agent stamp-models
       
     </span>
   </a>
@@ -9468,6 +9490,32 @@ rewritten.</p>
 <td><code>--out</code></td>
 <td></td>
 <td>directory for the stamped copies</td>
+</tr>
+</tbody>
+</table>
+<h2 id="vornikctl-bench-agent-stamp-models">vornikctl bench agent stamp-models<a class="headerlink" href="#vornikctl-bench-agent-stamp-models" title="Permanent link">&para;</a></h2>
+<p>Fill a journal's observed models from the bench ledger; scores unchanged</p>
+<p>Fill a journal's observed models (manifest.arm.models) from the bench
+ledger named by VORNIK_BENCH_DSN, and recompute its arm key.</p>
+<p>For journals whose models the run could not stamp, which left the arm key
+PARTIAL. Records, verdicts, task scores and harnessBuild are not changed:
+the models are what the ledger recorded when the run happened. Writes the
+result to --out; the original stays as it is.</p>
+<div class="highlight"><pre><span></span><code>vornikctl bench agent stamp-models &lt;journal&gt; [flags]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--out</code></td>
+<td></td>
+<td>write the stamped journal here (required; must differ from the input)</td>
 </tr>
 </tbody>
 </table>
