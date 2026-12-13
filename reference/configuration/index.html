@@ -6916,13 +6916,13 @@
 <tr>
 <td><code>hosting.mode</code></td>
 <td>string</td>
-<td>self (default) or managed. Managed hosting adds an operations listener and refuses admin-class credentials on the public listener.</td>
+<td>self (default), managed or marketplace. Managed hosting adds an operations listener and refuses admin-class credentials on the public listener. Marketplace (the self-hosted Marketplace image) is self hosting plus an operations listener on a loopback address only.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>hosting.operations_address</code></td>
 <td>string</td>
-<td>Managed hosting only: host:port of the operations listener, a loopback or private IP literal reachable by the control plane.</td>
+<td>Managed and marketplace hosting only: host:port of the operations listener. Managed: a loopback or private IP literal reachable by the control plane. Marketplace: a loopback IP literal.</td>
 <td>—</td>
 </tr>
 <tr>

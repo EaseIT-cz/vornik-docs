@@ -4164,6 +4164,22 @@ reading.
     the listed model gateway names, which may resolve to private addresses
     but never to loopback or metadata addresses. Every MCP server it dials
     must be a public address, with same-host redirects only.</li>
+<li><strong>The Marketplace image</strong> (<code>hosting.mode: marketplace</code>, the self-hosted
+  AWS Marketplace image, run in the customer's own account) is self hosting
+  plus an operations listener on a loopback address only. The customer is
+  the operator, so administrator keys stay valid on the public listener and
+  none of managed hosting's rules apply: no listener gate, no owner
+  restrictions, no outbound limits, no rotation, export or OAuth router.
+  The loopback listener lets the instance's own upgrade drain, verify and
+  release the daemon. It serves the same routes and the same authentication
+  as the public listener. The mode refuses to start with authentication
+  off, without an administrator key, or with any control-plane setting.</li>
+<li><strong>Image markers.</strong> An image build marks the image (managed or
+  Marketplace) before it installs the package, so the package generates no
+  configuration and no key into the image, and the upgrade knows what it
+  upgrades. A marker counts only when it is a regular file owned by root and
+  writable by no one else; one the service account could have planted is
+  refused, and nothing is generated.</li>
 <li><strong>Binding a managed instance to its customer.</strong> A managed instance gets
   its owner and models from one setup operation on the operations listener,
   never from the public one.</li>
