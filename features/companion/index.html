@@ -4249,6 +4249,12 @@ task finishes or the time runs out, so a chat agent does not have to poll.</p>
 <code>notify: {url, token}</code> to <code>delegate</code> (when the daemon advertises
 <code>companion-push</code>). Vornik then POSTs <code>{task_id, state}</code> when the task ends,
 and <code>{task_id, action_id, action, state}</code> when a proposed write changes state.
+While the task waits on you it also POSTs <code>{task_id, state: "input-required",
+checkpoint_id}</code> once per question it asks, and <code>{task_id, state:
+"approval-required"}</code> when it waits for an approval (approvals stay on the
+paired phone). Two questions have different <code>checkpoint_id</code>s; dedupe on
+<code>(task_id, state, checkpoint_id)</code>, and ignore an <code>input-required</code> for a task
+you have already seen end.
 Pushes carry ids and closed states only, with <code>Authorization: Bearer &lt;token&gt;</code>
 if you gave one; fetch anything else with <code>status</code> or <code>result</code>. A push can
 arrive twice or report only the latest state, so treat it as a prompt to
