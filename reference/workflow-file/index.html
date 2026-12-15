@@ -3425,7 +3425,7 @@
 <tr>
 <td><code>steps[].require_output_glob</code></td>
 <td>string</td>
-<td>Requires an agent step to write at least one file matching this glob during the step, or the step fails with a schema violation and receives one corrective retry before giving up. Globs starting with project/ resolve against the task's worktree or persistent project directory; all others resolve against the step's staging workspace.</td>
+<td>Requires an agent step to write at least one file matching this glob during the step, or the step fails with a schema violation and receives one corrective retry before giving up. Globs starting with project/ resolve against the task's worktree or persistent project directory; all others resolve against the step's staging workspace. The step's role needs a file-writing tool (file_write, file_edit, run_shell or document_render, or no allowedTools list); otherwise the doctor's workflow_swarm_compat check warns.</td>
 </tr>
 <tr>
 <td><code>steps[].require_review_actions</code></td>
@@ -3821,6 +3821,21 @@
 <td><code>broker.schedule.inputs</code></td>
 <td>map</td>
 <td>Fixed inputs for every scheduled run; they must be valid against the workflow's input_schema.</td>
+</tr>
+<tr>
+<td><code>broker.schedule.notify</code></td>
+<td>struct</td>
+<td>Where each scheduled run pushes its state (end, input-required, approval-required, its write actions), as delegate's notify does. Approved with the schedule.</td>
+</tr>
+<tr>
+<td><code>broker.schedule.notify.url</code></td>
+<td>string</td>
+<td>The push URL: http or https, never localhost, loopback or link-local; a private address must also be in the project's companion_push.allowed_cidrs.</td>
+</tr>
+<tr>
+<td><code>broker.schedule.notify.token_from</code></td>
+<td>string</td>
+<td>The bearer token, as a secret:// reference in the workflow's namespace and the project's permissions.secrets. Unset: pushes carry no bearer.</td>
 </tr>
 <tr>
 <td><code>broker.hand_over.workflow</code></td>

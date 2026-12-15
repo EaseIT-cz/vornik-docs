@@ -4264,6 +4264,12 @@ advertises <code>companion-reply</code>): <code>status</code> shows the question
 <code>open_question</code>, and passing its <code>checkpoint_id</code> makes sure you answer the
 question you saw. <code>reply</code> works only on a task your key started, and not on
 a broker task; approvals are given on the paired phone.
+<strong>Scheduled runs push too.</strong> An agent's <code>define_workflow</code> schedule may name
+a push target, <code>notify: {url, credential}</code>, approved on the phone with the
+schedule. Each run it starts then pushes like a delegated task, and the
+body adds <code>schedule</code> (the workflow id). <code>credential</code> names a credential of
+the agent's namespace that holds the bearer token (request it with
+<code>request_credential</code>); until it is set, the pushes carry no bearer.
 Pushes carry ids and closed states only, with <code>Authorization: Bearer &lt;token&gt;</code>
 if you gave one; fetch anything else with <code>status</code> or <code>result</code>. A push can
 arrive twice or report only the latest state, so treat it as a prompt to
