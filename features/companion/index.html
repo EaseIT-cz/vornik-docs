@@ -3752,6 +3752,10 @@ scoped key, so it never needs your admin credentials.</p>
 <td>cancel a task that hasn't finished, including one waiting on its child tasks or for input: stops its running execution, so no further step runs and the project's next task can start. A task awaiting approval is not cancelled here; it is approved or rejected</td>
 </tr>
 <tr>
+<td><code>reply</code></td>
+<td>answer a question your own task asked and resume it (<code>text</code> up to 4,000 characters; pass <code>checkpoint_id</code> to answer the question you saw). Not for approvals, budget or untrusted-content decisions, which the operator answers, nor for broker tasks</td>
+</tr>
+<tr>
 <td><code>list</code></td>
 <td>list recent companion-created tasks for the project; an agent admin key may name another project of its own namespace with <code>project</code> (its slug or full id), or every project it can see with <code>project: "*"</code> (advertised as <code>companion-list-all-projects</code>). Each row carries its <code>task_type</code>. With <code>task_type</code>, <code>list</code> returns only this key's tasks with exactly that <code>task_type</code>, in any project and of any age (at most the newest 1000, with <code>truncated: true</code> when there are more), so an empty answer means no such task: give each run its own <code>task_type</code> to find it again after a lost answer (advertised as <code>companion-list-task-type</code>; not combined with <code>project</code>)</td>
 </tr>
@@ -4255,6 +4259,11 @@ checkpoint_id}</code> once per question it asks, and <code>{task_id, state:
 paired phone). Two questions have different <code>checkpoint_id</code>s; dedupe on
 <code>(task_id, state, checkpoint_id)</code>, and ignore an <code>input-required</code> for a task
 you have already seen end.
+To answer, call <code>reply {task_id, text, checkpoint_id}</code> (when the daemon
+advertises <code>companion-reply</code>): <code>status</code> shows the question as
+<code>open_question</code>, and passing its <code>checkpoint_id</code> makes sure you answer the
+question you saw. <code>reply</code> works only on a task your key started, and not on
+a broker task; approvals are given on the paired phone.
 Pushes carry ids and closed states only, with <code>Authorization: Bearer &lt;token&gt;</code>
 if you gave one; fetch anything else with <code>status</code> or <code>result</code>. A push can
 arrive twice or report only the latest state, so treat it as a prompt to
