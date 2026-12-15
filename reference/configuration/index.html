@@ -14,7 +14,7 @@
         <link rel="prev" href="../reference-architecture/">
       
       
-        <link rel="next" href="../vornikctl/">
+        <link rel="next" href="../project-file/">
       
       
         
@@ -2324,6 +2324,14 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -2671,6 +2679,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ai_disclosure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ai_disclosure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#workspace_ingest" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2792,6 +2811,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#intentjudge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        intentjudge
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#mcp" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2862,6 +2892,17 @@
     <span class="md-ellipsis">
       
         extractors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tool_budget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tool_budget
       
     </span>
   </a>
@@ -3070,6 +3111,118 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../project-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project file
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../swarm-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Swarm file
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workflow-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workflow file
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../environment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -3975,6 +4128,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ai_disclosure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ai_disclosure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#workspace_ingest" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4096,6 +4260,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#intentjudge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        intentjudge
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#mcp" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4166,6 +4341,17 @@
     <span class="md-ellipsis">
       
         extractors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tool_budget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tool_budget
       
     </span>
   </a>
@@ -4431,6 +4617,27 @@
 <td>Fallback chat recipient alerted when an ownerless autonomy task needs steering (channel/session[/address]).</td>
 <td>—</td>
 </tr>
+<tr>
+<td><code>steering_operator_alert.channel</code></td>
+<td>string</td>
+<td>—</td>
+<td>Channel the alert is sent on: "telegram", "slack" or "email".</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>steering_operator_alert.session</code></td>
+<td>string</td>
+<td>—</td>
+<td>The channel's own conversation ID the alert is sent to, for example a chat ID.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>steering_operator_alert.address</code></td>
+<td>string</td>
+<td>—</td>
+<td>Email recipient for the alert. Required only when channel is "email".</td>
+<td>—</td>
+</tr>
 </tbody>
 </table>
 <h2 id="cluster">cluster<a class="headerlink" href="#cluster" title="Permanent link">&para;</a></h2>
@@ -4457,6 +4664,20 @@
 <td>list</td>
 <td>—</td>
 <td>Endpoints the cluster should expose, validated by the cluster monitor and cluster check.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>cluster.expected_endpoints[].name</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>A name for this endpoint, used in the cluster monitor's and the cluster check's reports.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>cluster.expected_endpoints[].url</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>The endpoint's URL, which the cluster monitor and the cluster check probe.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -4697,6 +4918,27 @@
 <td>Per-secret allowlist of env credentials injected into agent containers, scoped by project.</td>
 <td>—</td>
 </tr>
+<tr>
+<td><code>named_secrets[].name</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Environment variable name the agent sees for this secret.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>named_secrets[].value</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>The secret's value. Write ${VAR} to take it from the daemon's environment instead of storing it in the file.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>named_secrets[].allowed_projects</code></td>
+<td>list</td>
+<td>per entry</td>
+<td>Projects whose agents receive this secret. Empty: every project.</td>
+<td>—</td>
+</tr>
 </tbody>
 </table>
 <h2 id="doctor">doctor<a class="headerlink" href="#doctor" title="Permanent link">&para;</a></h2>
@@ -4779,6 +5021,13 @@
 <td>struct</td>
 <td>—</td>
 <td>Anonymous install and project-creation telemetry. Enabled by default; set enabled=false to opt out.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>telemetry.enabled</code></td>
+<td>bool</td>
+<td><code>true</code></td>
+<td>Sends the anonymous install and project-creation telemetry. Default true; false opts out. What is sent is described under Telemetry and privacy.</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -4873,6 +5122,13 @@
 </thead>
 <tbody>
 <tr>
+<td><code>database.driver</code></td>
+<td>string</td>
+<td><code>postgres</code></td>
+<td>Database backend: "postgres" (the default) or "sqlite".</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>database.host</code></td>
 <td>string</td>
 <td><code>localhost</code></td>
@@ -4913,6 +5169,13 @@
 <td><code>disable</code></td>
 <td>One of disable, require, verify-ca, verify-full.</td>
 <td><code>VORNIK_DATABASE_SSLMODE</code></td>
+</tr>
+<tr>
+<td><code>database.path</code></td>
+<td>string</td>
+<td>—</td>
+<td>SQLite database file. Read only when driver is "sqlite".</td>
+<td>—</td>
 </tr>
 <tr>
 <td><code>database.max_open_conns</code></td>
@@ -5111,6 +5374,20 @@
 </thead>
 <tbody>
 <tr>
+<td><code>runtime.userns_mode</code></td>
+<td>string</td>
+<td>—</td>
+<td>Podman user-namespace mode for agent containers, used as given with no fallback. Empty tries the default mode, then keep-id, then host (only when allow_host_userns is on).</td>
+<td><code>VORNIK_RUNTIME_USERNS_MODE</code></td>
+</tr>
+<tr>
+<td><code>runtime.allow_host_userns</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Lets an agent container fall back to the host's user namespace (--userns=host) when the more isolated modes fail. This weakens isolation. Default false.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>runtime.run_as_user</code></td>
 <td>string</td>
 <td>—</td>
@@ -5199,6 +5476,20 @@
 <td>int</td>
 <td>—</td>
 <td>Max bytes of a tool result fed back to the model (0 = agent default 256 KiB).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>runtime.agent_llm.model_limits[].max_tokens</code></td>
+<td>int</td>
+<td>per entry</td>
+<td>Output-token cap per call for this model. 0 sends no cap, so the provider's default applies.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>runtime.agent_llm.model_limits[].context_size</code></td>
+<td>int</td>
+<td>per entry</td>
+<td>This model's context window, in tokens. 0 uses the provider's default.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -5559,10 +5850,45 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>effective_cost.current_window</code></td>
+<td>string</td>
+<td><code>24h</code></td>
+<td>Recent window, as a duration, whose cost per successful task is compared with the baseline. Empty means 24h.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>effective_cost.baseline_window</code></td>
+<td>string</td>
+<td><code>168h</code></td>
+<td>Window, as a duration, whose cost per successful task is the baseline the current window is compared with; make it a multiple of current_window. Empty means 168h (7 days).</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>effective_cost.ratio_threshold</code></td>
 <td>float</td>
 <td><code>2</code></td>
 <td>Current/baseline cost ratio that triggers an alert.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>effective_cost.min_current_spend_usd</code></td>
+<td>float</td>
+<td><code>0.1</code></td>
+<td>Spend, in US dollars, a role-and-model pair must reach in the current window before it can alert, so a single small task is not a signal. 0 means 0.10.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>effective_cost.min_baseline_oks</code></td>
+<td>int</td>
+<td><code>5</code></td>
+<td>Fewest successful tasks the baseline window needs before an alert can fire; with fewer, the ratio is too thin to trust. 0 means 5.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>effective_cost.cooldown</code></td>
+<td>string</td>
+<td><code>12h</code></td>
+<td>How long, as a duration, a role-and-model pair stays quiet after an alert before it can alert again. Empty means 12h.</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -5587,10 +5913,59 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>secrets.patterns.custom[].name</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>The pattern's name, unique across the built-in and custom patterns; a clash stops the daemon at start.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>secrets.patterns.custom[].regex</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Regular expression a secret matches.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>secrets.patterns.custom[].description</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>What this pattern matches, for people reading findings and the pattern list.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>secrets.patterns.disable</code></td>
+<td>list</td>
+<td>—</td>
+<td>Names of built-in patterns to turn off.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>secrets.allowlist</code></td>
 <td>list</td>
 <td>—</td>
 <td>Extra regexes appended to the default allowlist.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>secrets.entropy.disabled</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Turns off the entropy check for random-looking secrets, leaving the named patterns only; for installs with many false positives. Default false.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>secrets.entropy.min_len</code></td>
+<td>int</td>
+<td>—</td>
+<td>Shortest string, in characters, the entropy check considers. 0 means 40.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>secrets.entropy.min_bits</code></td>
+<td>float</td>
+<td>—</td>
+<td>Entropy, in bits per character, a string needs to count as a secret. 0 means 4.5.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -5612,6 +5987,48 @@
 <td>list</td>
 <td>—</td>
 <td>Map a trusted tool to a credential field in its output to capture and surface code-formatted + copyable (strong-pattern values are never captured).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>secrets.tool_credentials[].tool</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Tool-name prefix whose output carries the credential.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>secrets.tool_credentials[].credential_field</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Dotted path, in the tool's JSON result, to the credential. No array indexes; a missing key means nothing is captured.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>secrets.tool_credentials[].artifact_field</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Dotted path, in the tool's JSON result, to the URL the credential unlocks, so the two are shown together.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>secrets.tool_credentials[].credential_pattern</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Regular expression with one capture group that extracts the credential from the tool's text output; used instead of credential_field when both are set. An entry needs this or credential_field.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>secrets.tool_credentials[].artifact_pattern</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Regular expression with one capture group that extracts, from the tool's text output, the URL the credential unlocks.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>secrets.tool_credentials[].label</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>What to call the credential when it is shown, for example "viewing password". Empty means "credential".</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -5678,6 +6095,13 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>retention.chat_audit_days</code></td>
+<td>int</td>
+<td>—</td>
+<td>Days the chat audit log, and the prompt bodies it points to, are kept. 0 means 90. Rows a running task still uses are never pruned.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>retention.tasks_days</code></td>
 <td>int</td>
 <td>—</td>
@@ -5696,6 +6120,55 @@
 <td>int</td>
 <td>—</td>
 <td>Days to keep artifacts.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>retention.task_messages_days</code></td>
+<td>int</td>
+<td>—</td>
+<td>Days task messages are kept, by creation date. 0 (the default): kept until their task is deleted.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>retention.memory_chunks_days</code></td>
+<td>int</td>
+<td>—</td>
+<td>Upper limit, in days, on every memory's age, whatever its class's own limit. 0 (the default): only each class's limit applies.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>retention.graph_quarantine_days</code></td>
+<td>int</td>
+<td>—</td>
+<td>Days knowledge-graph rows set aside by retention are kept before they are deleted. 0 means 30.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>retention.memory_ingest_audit_days</code></td>
+<td>int</td>
+<td>—</td>
+<td>Days the memory ingest audit (companion and agent deposits) is kept. 0 means 90.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>retention.memory_policy_eval_allow_days</code></td>
+<td>int</td>
+<td>—</td>
+<td>Days the memory-policy audit keeps its "allowed" rows. 0 means 30.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>retention.memory_policy_eval_block_days</code></td>
+<td>int</td>
+<td>—</td>
+<td>Days the memory-policy audit keeps its "blocked" rows. 0 means 365.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>retention.memory_eviction_audit_days</code></td>
+<td>int</td>
+<td>—</td>
+<td>Days the records of hard-deleted memories are kept. 0 means 365.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -5752,6 +6225,41 @@
 <td>string</td>
 <td>—</td>
 <td>Directory holding the vornik-upgrade-backup-* directories (empty = the daemon user's home).</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ai_disclosure">ai_disclosure<a class="headerlink" href="#ai_disclosure" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+<th>Environment override</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ai_disclosure.text</code></td>
+<td>string</td>
+<td>—</td>
+<td>Replaces the built-in AI-interaction notice shown in conversations (EU AI Act Art 50(1)). Put %s where the notice URL goes, or the URL is appended. Empty uses the built-in text; a blank text is refused, since the notice cannot be switched off.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>ai_disclosure.publication_text</code></td>
+<td>string</td>
+<td>—</td>
+<td>Replaces the built-in AI notice on content the system publishes rather than converses on, such as a pull-request comment. Put %s where the notice URL goes, or the URL is appended. Empty uses the built-in text; a blank text is refused, since the notice cannot be switched off.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>ai_disclosure.url</code></td>
+<td>string</td>
+<td>—</td>
+<td>The page the AI notice links to. Empty uses https://docs.vornik.io/ai-transparency.</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -5843,6 +6351,13 @@
 <td>bool</td>
 <td><code>false</code></td>
 <td>Require the admin key on the main port metrics endpoint.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>metrics.scrape_token</code></td>
+<td>string</td>
+<td>—</td>
+<td>A read-only token the protected /metrics endpoint accepts besides the admin key, so a Prometheus scraper never needs the admin key. Empty: only the admin key works.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -6042,6 +6557,20 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>api.external_api_billing_project_id</code></td>
+<td>string</td>
+<td>—</td>
+<td>Project that cost rows from the OpenAI- and Ollama-compatible proxy endpoints are charged to when the caller sends no project header. Empty: they are recorded under "_external", visible on the spend dashboard but in no project's totals.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>api.single_tenant_operator_id</code></td>
+<td>string</td>
+<td>—</td>
+<td>Operator identity recorded on requests when API authentication is off. Empty means "local:dev". Ignored when authentication is on: the API key's own principal is used.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>api.rate_limit.per_ip.rps</code></td>
 <td>int</td>
 <td>—</td>
@@ -6081,6 +6610,20 @@
 <td>bool</td>
 <td><code>false</code></td>
 <td>Turn the default companion-key limit off (the memory benchmark's daemon); a key's own row limit still applies.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>api.rate_limit.backend</code></td>
+<td>string</td>
+<td>—</td>
+<td>Where per-project rate-limit counters live: "memory" (the default, one daemon) or "postgres" (shared by several daemons). An unknown value falls back to "memory" with a startup warning. Per-key, per-IP and per-route limiters stay in memory either way.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>api.rate_limit.counter_retention</code></td>
+<td>string</td>
+<td>—</td>
+<td>How long the "postgres" backend keeps rate-limit counters before sweeping them, as a duration (for example 24h). Empty or invalid means 24h. Only read when backend is "postgres".</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -6196,6 +6739,13 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>chat.cli_binary</code></td>
+<td>string</td>
+<td>—</td>
+<td>Path of the CLI binary when the chat provider is a CLI backend. Empty finds it on PATH. Ignored by the router provider, whose sub-providers each set their own.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>chat.router.default</code></td>
 <td>string</td>
 <td>—</td>
@@ -6210,10 +6760,59 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>chat.router.claude_cli.enabled</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Turns this sub-provider on. When false, routes that point at it are dropped at start with a warning. Default false.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.claude_cli.binary</code></td>
+<td>string</td>
+<td>—</td>
+<td>Absolute path of the CLI binary. Empty finds it on PATH; a systemd user service has a minimal PATH, so an absolute path is safer.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.claude_cli.model</code></td>
+<td>string</td>
+<td>—</td>
+<td>Model passed to the CLI as --model. Empty lets the CLI choose its default; codex-cli signed in with an account needs it empty.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>chat.router.claude_cli.effort_level</code></td>
 <td>string</td>
 <td>—</td>
 <td>CLI reasoning effort: low|medium|high|xhigh|max (default low); honored by claude-cli, ignored by codex-cli.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.claude_subscription.enabled</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Turns this sub-provider on. When false, routes that point at it are dropped at start with a warning. Default false.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.claude_subscription.auth_path</code></td>
+<td>string</td>
+<td>—</td>
+<td>The daemon's own copy of the login credentials. Empty uses ~/.claude/.credentials.json. With a separate copy the daemon and an interactive login do not spend each other's single-use refresh tokens, but a new interactive login no longer reaches the daemon.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.claude_subscription.model</code></td>
+<td>string</td>
+<td>—</td>
+<td>Default model ID for this sub-provider. A role that names its own model overrides it per call.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.claude_subscription.max_tokens</code></td>
+<td>int</td>
+<td>—</td>
+<td>Output-token cap per call. 0 means 8192.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -6224,6 +6823,34 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>chat.router.claude_subscription.user_agent</code></td>
+<td>string</td>
+<td>—</td>
+<td>User-Agent header sent with each call. Empty uses the built-in value.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.codex_cli.enabled</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Turns this sub-provider on. When false, routes that point at it are dropped at start with a warning. Default false.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.codex_cli.binary</code></td>
+<td>string</td>
+<td>—</td>
+<td>Absolute path of the CLI binary. Empty finds it on PATH; a systemd user service has a minimal PATH, so an absolute path is safer.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.codex_cli.model</code></td>
+<td>string</td>
+<td>—</td>
+<td>Model passed to the CLI as --model. Empty lets the CLI choose its default; codex-cli signed in with an account needs it empty.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>chat.router.codex_cli.effort_level</code></td>
 <td>string</td>
 <td>—</td>
@@ -6231,10 +6858,24 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>chat.router.codex_subscription.enabled</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Turns this sub-provider on. When false, routes that point at it are dropped at start with a warning. Default false.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>chat.router.codex_subscription.auth_path</code></td>
 <td>string</td>
 <td>—</td>
 <td>The daemon's own copy of the Codex login; empty = ~/.codex/auth.json. With a separate copy, codex login does not reach the daemon: after logging in, copy ~/.codex/auth.json to this path (mode 0600); the daemon picks it up within a minute.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.codex_subscription.model</code></td>
+<td>string</td>
+<td>—</td>
+<td>Model ID sent with each call. Empty means gpt-6-luna.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -6273,6 +6914,13 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>chat.router.http.max_tokens</code></td>
+<td>int</td>
+<td>—</td>
+<td>Output-token cap for each call to this sub-provider. 0 inherits chat.max_tokens; if both are 0 the upstream picks its own default, which may leave little room for input on long-context models.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>chat.router.vertex.enabled</code></td>
 <td>bool</td>
 <td><code>false</code></td>
@@ -6308,6 +6956,20 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>chat.router.vertex.endpoint</code></td>
+<td>string</td>
+<td>—</td>
+<td>Overrides the provider URL the daemon builds. Leave empty unless you call through a proxy or a preview endpoint.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.vertex.max_tokens</code></td>
+<td>int</td>
+<td>—</td>
+<td>Output-token cap per call. 0 uses the provider's default.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>chat.router.openrouter.enabled</code></td>
 <td>bool</td>
 <td><code>false</code></td>
@@ -6319,6 +6981,13 @@
 <td>string</td>
 <td>—</td>
 <td>OpenRouter API key.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.openrouter.endpoint</code></td>
+<td>string</td>
+<td>—</td>
+<td>Base URL of the OpenAI-compatible API. Empty uses the provider's public endpoint; set it only for a proxy.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -6336,6 +7005,27 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>chat.router.openrouter.referer</code></td>
+<td>string</td>
+<td>—</td>
+<td>HTTP-Referer header the provider uses to attribute calls to an app. Empty means "vornik/<version>".</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.openrouter.title</code></td>
+<td>string</td>
+<td>—</td>
+<td>X-Title header: the app name the provider shows. Empty means "vornik".</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.openrouter.max_tokens</code></td>
+<td>int</td>
+<td>—</td>
+<td>Output-token cap per call. 0 inherits chat.max_tokens.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>chat.router.ollama_cloud.enabled</code></td>
 <td>bool</td>
 <td><code>false</code></td>
@@ -6350,10 +7040,24 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>chat.router.ollama_cloud.endpoint</code></td>
+<td>string</td>
+<td>—</td>
+<td>Base URL of the OpenAI-compatible API. Empty uses the provider's cloud endpoint; set it only for a proxy.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>chat.router.ollama_cloud.model</code></td>
 <td>string</td>
 <td>—</td>
 <td>Ollama Cloud default model, e.g. gpt-oss:120b.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.ollama_cloud.max_tokens</code></td>
+<td>int</td>
+<td>—</td>
+<td>Output-token cap per call. 0 inherits chat.max_tokens.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -6385,6 +7089,13 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>chat.router.bedrock.max_tokens</code></td>
+<td>int</td>
+<td>—</td>
+<td>Output-token cap for each call to this sub-provider. 0 inherits chat.max_tokens; if both are 0 the model's own maximum applies, which can leave little room for input on long-context models.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>chat.router.routes[].prefix</code></td>
 <td>string</td>
 <td>per entry</td>
@@ -6403,6 +7114,20 @@
 <td>string</td>
 <td>per entry</td>
 <td>Target sub-provider for matching models.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.routes[].queue_depth</code></td>
+<td>int</td>
+<td>per entry</td>
+<td>Maximum calls this route runs at once; further calls wait in a queue. 0: no limit, every call runs at once.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.routes[].queue_timeout_ms</code></td>
+<td>int</td>
+<td>per entry</td>
+<td>How long, in milliseconds, a queued call may wait before the router gives up with a route-overflow error. 0 waits indefinitely; a small multiple of the upstream call's own timeout is a sensible value.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -6623,6 +7348,13 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>autonomy.circuit_breaker.skip_classes</code></td>
+<td>list</td>
+<td>—</td>
+<td>Task failure classes that do not count towards the circuit breaker. Empty uses CANCELLED, BUDGET_BLOCKED, RATE_LIMITED and PROMPT_TOKEN_BUDGET: failures that say nothing about a project's health.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>autonomy.approval_timeout_hours</code></td>
 <td>int</td>
 <td><code>96</code></td>
@@ -6693,6 +7425,13 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>telegram.dispatcher_project_id</code></td>
+<td>string</td>
+<td>—</td>
+<td>Project the dispatcher's own model calls are charged to, so chat overhead stays out of other projects' costs. Empty: the conversation's active project.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>telegram.dispatcher_max_iterations</code></td>
 <td>int</td>
 <td>—</td>
@@ -6704,6 +7443,13 @@
 <td>int</td>
 <td>—</td>
 <td>Supergroup ID for one forum topic per task (0 = off).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>telegram.forum_topic_icon_color</code></td>
+<td>int</td>
+<td>—</td>
+<td>Colour of new forum-topic icons, as one of Telegram's six palette integers. Any other value, 0 included, lets Telegram choose.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -6994,6 +7740,62 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>memory.graph.extractor_model</code></td>
+<td>string</td>
+<td>—</td>
+<td>Model for the knowledge graph's extraction stage. Empty uses the built-in default; a stronger model finds more at a higher cost per memory.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.graph.resolver_model</code></td>
+<td>string</td>
+<td>—</td>
+<td>Model for the knowledge graph's entity-resolution stage. Empty uses the built-in default.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.graph.relationship_model</code></td>
+<td>string</td>
+<td>—</td>
+<td>Model for the knowledge graph's relationship stage. Empty uses the built-in default.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.graph.validator_model</code></td>
+<td>string</td>
+<td>—</td>
+<td>Model for the knowledge graph's validation stage. Empty uses the built-in default.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.graph.poll_interval_seconds</code></td>
+<td>int</td>
+<td>—</td>
+<td>Seconds between knowledge-graph runs. 0 means 30.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.graph.batch_size</code></td>
+<td>int</td>
+<td>—</td>
+<td>Most memories one knowledge-graph run processes. 0 means 10.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.graph.max_parallel</code></td>
+<td>int</td>
+<td>—</td>
+<td>Knowledge-graph runs allowed at once. 0 means 1.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.graph.gauge_refresh_seconds</code></td>
+<td>int</td>
+<td>—</td>
+<td>Seconds between refreshes of the knowledge graph's metrics (pending and done memories, entities, edges, mentions). 0 means 30.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>memory.titler.enabled</code></td>
 <td>bool</td>
 <td><code>false</code></td>
@@ -7001,10 +7803,143 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>memory.titler.model</code></td>
+<td>string</td>
+<td>—</td>
+<td>Model for title generation. Empty uses the chat router's default; a small model keeps the cost low.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.titler.timeout_seconds</code></td>
+<td>int</td>
+<td>—</td>
+<td>Time limit, in seconds, for one titling call. 0 means 30.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.titler.max_preview_bytes</code></td>
+<td>int</td>
+<td>—</td>
+<td>Bytes from the start of a memory sent with each titling call. 0 means 2048.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.titler.auto_backfill_interval_seconds</code></td>
+<td>int</td>
+<td>—</td>
+<td>Seconds between runs of the background titler, which fills in titles the inline titler missed (a timeout, an empty answer). 0 means 300; a negative value turns it off.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.titler.auto_backfill_batch_size</code></td>
+<td>int</td>
+<td>—</td>
+<td>Most untitled memories the background titler handles per run; each costs one model call. 0 means 25.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>memory.classifier.enabled</code></td>
 <td>bool</td>
 <td><code>false</code></td>
 <td>LLM content-class backfill.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.classifier.model</code></td>
+<td>string</td>
+<td>—</td>
+<td>Model for classification calls. Empty uses the chat router's default; a small model is enough for a fixed set of labels.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.classifier.timeout_seconds</code></td>
+<td>int</td>
+<td>—</td>
+<td>Time limit, in seconds, for one classification call. 0 means 30.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.classifier.max_preview_bytes</code></td>
+<td>int</td>
+<td>—</td>
+<td>Bytes of a memory's text sent with each classification call. 0 means 2048.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.classifier.auto_backfill_interval_seconds</code></td>
+<td>int</td>
+<td>—</td>
+<td>Seconds between runs of the background classifier for memories the built-in rules left unclassified. 0 turns it off (the default); 300 or more is a sensible value.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.classifier.auto_backfill_batch_size</code></td>
+<td>int</td>
+<td>—</td>
+<td>Most memories the background classifier handles per run; each costs one model call. 0 means 25.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.classifier.inline_fallback_enabled</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Classifies, during ingest, memories the built-in rules cannot place, with a model call. Default false: the background classifier handles them later; turning this on adds ingest latency for fresher labels.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.consolidate_interval_seconds</code></td>
+<td>int</td>
+<td>—</td>
+<td>Seconds between runs of the per-project term-summary loop, which makes no model calls. 0 means 600; a negative value turns the loop off.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.consolidate_min_token_length</code></td>
+<td>int</td>
+<td>—</td>
+<td>Shortest word, in characters, the term summary counts. 0 means 3.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.consolidate_top_n</code></td>
+<td>int</td>
+<td>—</td>
+<td>Number of top terms kept per project. 0 means 25.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.consolidate_scan_limit</code></td>
+<td>int</td>
+<td>—</td>
+<td>Most memories per project the term summary reads each run. 0 means 1000; raise it for large projects.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.llm_consolidate_enabled</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Writes a short project summary with a model on top of the term summary. Default false, since each run costs a model call.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.llm_consolidate_interval_seconds</code></td>
+<td>int</td>
+<td>—</td>
+<td>Seconds between runs of the model-written project summary. 0 means 3600.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.llm_consolidate_model</code></td>
+<td>string</td>
+<td>—</td>
+<td>Model for the project summary. Empty uses the chat router's default; a small model is enough for one paragraph.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.llm_consolidate_sample_size</code></td>
+<td>int</td>
+<td>—</td>
+<td>Memory excerpts included in each project-summary prompt. 0 means 8; cost grows with the count, and quality levels off past about 10.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -7040,6 +7975,62 @@
 <td>list</td>
 <td>—</td>
 <td>Self-hosted forges for provenance clones: name, kind (github, gitlab, gitea, forgejo, git), scope_prefix, base_url, token or token_file, allowed_projects, max_repo_depth.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.provenance.forges[].name</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>A name for this forge entry, used in logs and errors.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.provenance.forges[].kind</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>The forge's software: github, gitlab, gitea, forgejo or git. An API kind is also checked through its API; git only clones.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.provenance.forges[].scope_prefix</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Leading segments of the repository scopes this forge serves, in the normalised remote form (a port becomes its own segment, as in gitlab.corp/8443).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.provenance.forges[].base_url</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>HTTPS URL under which repositories on this forge are cloned.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.provenance.forges[].token</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Read-only forge token; ${VAR} is expanded at load. Never written to config output.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.provenance.forges[].token_file</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Absolute path of a file holding the token, read at daemon start, instead of token.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.provenance.forges[].allowed_projects</code></td>
+<td>list</td>
+<td>per entry</td>
+<td>Projects that may use this forge's token. Empty: every project.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.provenance.forges[].max_repo_depth</code></td>
+<td>int</td>
+<td>per entry</td>
+<td>Most scope segments after the prefix, from 2 to 8. 0 means 2 (owner/repo); GitLab subgroups need more.</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -7078,6 +8069,13 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>instinct.max_outcomes_per_tick</code></td>
+<td>int</td>
+<td>—</td>
+<td>Most step outcomes the instinct worker reads per tick. 0 means 2000.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>instinct.min_support</code></td>
 <td>int</td>
 <td>—</td>
@@ -7092,10 +8090,66 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>instinct.promote_confidence</code></td>
+<td>float</td>
+<td>—</td>
+<td>Confidence an active instinct needs, together with promote_projects, to be promoted to a global instinct shared across projects. 0 means 0.8.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>instinct.promote_projects</code></td>
+<td>int</td>
+<td>—</td>
+<td>Projects that must corroborate an active instinct, together with promote_confidence, before it is promoted to a global instinct. 0 means 2.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>instinct.retire_floor</code></td>
+<td>float</td>
+<td>—</td>
+<td>Confidence below which an instinct is retired. 0 means 0.2.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>instinct.decay_halflife_days</code></td>
 <td>int</td>
 <td>—</td>
 <td>Recency half-life for confidence decay.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>instinct.model</code></td>
+<td>string</td>
+<td>—</td>
+<td>Model for the low-cost distillation pass that generalises instincts. Empty uses chat.model.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>instinct.dead_days</code></td>
+<td>int</td>
+<td>—</td>
+<td>Days without retrieval after which the memory-hygiene consumer marks a memory as a prune candidate (advisory; nothing is deleted). Read only when instinct.consumers.memory_hygiene is on. 0 means 60.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>instinct.max_evidence_age_days</code></td>
+<td>int</td>
+<td>—</td>
+<td>When above 0, an instinct cannot stay active or promoted once its newest corroboration is older than this many days; a newly mined instinct gets a grace period. 0 turns the check off.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>instinct.floor_min_clean_support</code></td>
+<td>int</td>
+<td>—</td>
+<td>Corroborations, with no contradiction, an instinct needs before its confidence is raised to floor_confidence. 0 in either floor setting turns the floor off.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>instinct.floor_confidence</code></td>
+<td>float</td>
+<td>—</td>
+<td>Confidence an instinct with floor_min_clean_support corroborations and no contradiction is raised to at least, before decay; mixed evidence is never raised. Both floor settings must be above 0 to take effect; keep this below active_confidence so the floor never activates an instinct by itself.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -7117,6 +8171,13 @@
 <td>bool</td>
 <td><code>false</code></td>
 <td>Feed retrieval instincts to memory sweepers.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>instinct.consumers.application_feedback</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Lets the results of applying instincts feed back into their confidence: an instinct that did not help loses confidence, and a distilled instinct needs successful applications before it graduates. Default false: applications are recorded but do not change scores.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -7205,6 +8266,27 @@
 </tr>
 </tbody>
 </table>
+<h2 id="intentjudge">intentjudge<a class="headerlink" href="#intentjudge" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+<th>Environment override</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>intentjudge.refiner_model</code></td>
+<td>string</td>
+<td>—</td>
+<td>Model the background refiner uses. Empty uses the chat router's default; a small classifier model is enough.</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
 <h2 id="mcp">mcp<a class="headerlink" href="#mcp" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -7288,6 +8370,139 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>mcp.servers[].auth.mode</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>How the daemon authenticates to this server: none (default), oauth, static (a fixed header) or env (secrets in a stdio subprocess's environment).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.scopes</code></td>
+<td>list</td>
+<td>per entry</td>
+<td>OAuth scopes to request. Empty requests the scopes the server advertises. Mode oauth.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.client_id</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>OAuth client ID registered with the server's authorization server. Empty tries dynamic client registration. Mode oauth.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.client_secret_from</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Secret reference (secret://…) holding the OAuth client secret, required for a confidential client. Mode oauth.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.authorization_endpoint</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>OAuth authorization endpoint, for a server that publishes no discovery metadata; set it together with token_endpoint. Mode oauth.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.token_endpoint</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>OAuth token endpoint, for a server that publishes no discovery metadata; set it together with authorization_endpoint. Mode oauth.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.issuer</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Issuer identifier of the authorization server, for a server with manual endpoints; checked against the response (RFC 9207). Mode oauth.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.iss_parameter_supported</code></td>
+<td>bool</td>
+<td>per entry</td>
+<td>Whether the authorization server sends iss in its authorization response (RFC 9207), for a server with manual endpoints. Mode oauth.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.header</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Header that carries the credential. Empty means Authorization. Mode static.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.value_from</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Secret reference (secret://…) holding the credential. Mode static.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.value_prefix</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Text put in front of the credential, for example "Bearer ". Mode static.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.env_from</code></td>
+<td>map</td>
+<td>per entry</td>
+<td>Environment variables for the server's subprocess, each mapped to a secret reference (secret://…). Values are resolved just before the process starts and never written to config. Mode env, stdio servers only.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.media_handles.sources</code></td>
+<td>list</td>
+<td>—</td>
+<td>Fully qualified names of tools whose image results (data URIs) are stashed by the daemon, so the agent handles a short reference instead of the image.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.media_handles.sinks[].tool</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Fully qualified name of a tool that receives stashed images, for example an email or publishing tool.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.media_handles.sinks[].html_arg</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Argument of the sink tool holding HTML, which is scanned for cid: references to stashed images.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.media_handles.sinks[].images_arg</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Argument of the sink tool that receives the images the HTML references.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.media_handles.max_bytes_per_image</code></td>
+<td>int</td>
+<td>—</td>
+<td>Largest image, in bytes, that is stashed. 0 means 2,000,000.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.media_handles.max_images_per_task</code></td>
+<td>int</td>
+<td>—</td>
+<td>Most images stashed per task. 0 means 20.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.media_handles.idle_ttl</code></td>
+<td>string</td>
+<td>—</td>
+<td>How long, as a duration, a task's stashed images are kept after their last use. Empty or invalid means 30m.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>mcp.agent_read_relist_interval</code></td>
 <td>string</td>
 <td>—</td>
@@ -7358,6 +8573,13 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>auth.providers.github.client_secret</code></td>
+<td>string</td>
+<td>—</td>
+<td>The GitHub OAuth app's client secret. Set this or the client-secret file, not both. Redacted from any config output.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>auth.providers.github.client_secret_file</code></td>
 <td>string</td>
 <td>—</td>
@@ -7421,6 +8643,20 @@
 </thead>
 <tbody>
 <tr>
+<td><code>admin.enabled</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Turns the admin surface on. When false, every admin page answers 404 rather than 403, so its existence is not disclosed. Default false.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>admin.allowed_keys</code></td>
+<td>list</td>
+<td>—</td>
+<td>Operator API keys (sk-vornik-…) that carry admin scope. Only these keys see the admin pages and may perform admin actions.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>admin.operator_key_ids</code></td>
 <td>list</td>
 <td>—</td>
@@ -7470,6 +8706,20 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>voice.stt.language_hint</code></td>
+<td>string</td>
+<td>—</td>
+<td>Language hint for speech recognition, as a BCP-47 tag such as "en". Empty: the language is detected.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>voice.stt.threads</code></td>
+<td>int</td>
+<td>—</td>
+<td>Threads used for speech recognition. 0 uses the library's default.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>voice.tts.provider</code></td>
 <td>string</td>
 <td>—</td>
@@ -7495,6 +8745,20 @@
 <td>string</td>
 <td>—</td>
 <td>Ignored since 2026.9.7 (ffmpeg runs in the agent image); startup warns when set.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>voice.tts.speed</code></td>
+<td>float</td>
+<td>—</td>
+<td>Speech speed, where 1.0 is natural. 0 means 1.0.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>voice.tts.max_text_runes</code></td>
+<td>int</td>
+<td>—</td>
+<td>Most characters spoken in one synthesis call. 0 uses the provider's limit, about 1500.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -7642,6 +8906,55 @@
 <td>string</td>
 <td>—</td>
 <td>Absolute path to the ggml whisper model (.bin) audio extraction uses; its directory is mounted read-only into the sandbox. Empty = voice.stt.model; neither set = audio extraction not available.</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="tool_budget">tool_budget<a class="headerlink" href="#tool_budget" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+<th>Environment override</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tool_budget.enabled</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Scales each role's tool budget by the task's complexity tier. Default false: role budgets are fixed.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>tool_budget.factors</code></td>
+<td>map</td>
+<td>—</td>
+<td>Multiplier on a role's base tool budget for each complexity tier. A tier left out uses its built-in multiplier.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>tool_budget.max_factor</code></td>
+<td>float</td>
+<td>—</td>
+<td>Highest multiplier for any tier. 0 means 2.0.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>tool_budget.autonomy_max_factor</code></td>
+<td>float</td>
+<td>—</td>
+<td>Highest multiplier applied to an unattended task's tool budget. 0 means 1.5.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>tool_budget.min_step_timeout_seconds</code></td>
+<td>int</td>
+<td>—</td>
+<td>Shortest step timeout, in seconds, after scaling, so a scaled-down task still has time to start its container and work. 0 means 300; never raises a step above its own configured timeout.</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -7854,6 +9167,13 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>blackbox.replay_safe_tools</code></td>
+<td>list</td>
+<td>—</td>
+<td>Tools allowed to run for real during a counterfactual replay: read-only or idempotent ones. Every other tool returns a "skipped" result, so a replay cannot change anything. Unset uses the built-in list; an empty list stubs every tool. Names may be bare or fully qualified.</td>
+<td>—</td>
+</tr>
 <tr>
 <td><code>blackbox.chronic_failure</code></td>
 <td>struct</td>
@@ -8282,6 +9602,34 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>composer.default_budget.daily_soft_usd</code></td>
+<td>float</td>
+<td><code>1</code></td>
+<td>Daily soft spending cap, in US dollars, the automation composer writes into a project it composes when the model leaves the budget out; crossing it logs a warning. 0 means the shipped default, 1.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>composer.default_budget.daily_hard_usd</code></td>
+<td>float</td>
+<td><code>3</code></td>
+<td>Daily hard spending cap, in US dollars, the automation composer writes into a project it composes when the model leaves the budget out; crossing it blocks new work. 0 means the shipped default, 3.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>composer.default_budget.monthly_soft_usd</code></td>
+<td>float</td>
+<td><code>15</code></td>
+<td>Monthly soft spending cap, in US dollars, the automation composer writes into a project it composes when the model leaves the budget out; crossing it logs a warning. 0 means the shipped default, 15.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>composer.default_budget.monthly_hard_usd</code></td>
+<td>float</td>
+<td><code>40</code></td>
+<td>Monthly hard spending cap, in US dollars, the automation composer writes into a project it composes when the model leaves the budget out; crossing it blocks new work. 0 means the shipped default, 40.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>composer.max_tier3_turns</code></td>
 <td>int</td>
 <td><code>10</code></td>
@@ -8520,6 +9868,27 @@
 </thead>
 <tbody>
 <tr>
+<td><code>scraper.block_notify.enabled</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Sends a notification when the scraper is blocked on a listed portal. Default false.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>scraper.block_notify.cooldown</code></td>
+<td>string</td>
+<td>—</td>
+<td>Least time, as a duration, between two block notifications for the same project and portal. Empty or invalid means 6h.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>scraper.block_notify.portals</code></td>
+<td>list</td>
+<td>—</td>
+<td>Hosts a block notification is sent for; a subdomain counts. Empty: none is sent.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>scraper.screenshot.max_edge_px</code></td>
 <td>int</td>
 <td>—</td>
@@ -8685,6 +10054,27 @@
 <td>list</td>
 <td>—</td>
 <td>Intranet hosts an agent project's approved API or MCP server may reach on a private (RFC 1918, ULA or CGNAT 100.64.0.0/10) address. Each item is a host name or an IP literal, either with :port; an IPv6 literal takes its port in brackets. Hosts are compared without case or a trailing dot. The URL must be https, and an item with a port covers that port only. An item may instead be a mapping. host is as above. addresses lists CIDRs or addresses: every dial of the host must resolve inside them, public or private. projects lists the agent project IDs the item serves; absent, it serves every agent project, so name projects when more than one agent project exists. A listed host never reaches loopback, link-local or a metadata address, which cannot be listed. Each API or server still needs its approval on an approver device, which records the grant. Read at daemon start. Empty (the default): agent APIs and MCP servers reach public addresses only. Refused under hosting.mode managed.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>agent_admin.private_api_hosts[].host</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Host name or IP literal, optionally with :port (an IPv6 literal takes its port in brackets); compared without case or a trailing dot. An item written as a plain string sets only this field.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>agent_admin.private_api_hosts[].addresses</code></td>
+<td>list</td>
+<td>per entry</td>
+<td>CIDRs or addresses that every dial of this host must resolve inside, public or private. Not allowed for an IP-literal host, whose address is already fixed. Empty: no address pin.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>agent_admin.private_api_hosts[].projects</code></td>
+<td>list</td>
+<td>per entry</td>
+<td>Agent project IDs (<namespace>--<project>) this host serves. Empty: every agent project, so name the projects when more than one agent project exists.</td>
 <td>—</td>
 </tr>
 <tr>

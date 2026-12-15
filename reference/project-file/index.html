@@ -1,0 +1,4609 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://docs.vornik.io/reference/project-file/">
+      
+      
+        <link rel="prev" href="../configuration/">
+      
+      
+        <link rel="next" href="../swarm-file/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/vornik-mark.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Project file - Vornik documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/brand/brand-tokens.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/brand.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#project-file-reference" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Vornik documentation" class="md-header__button md-logo" aria-label="Vornik documentation" data-md-component="logo">
+      
+  <img src="../../assets/vornik-mark-header.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Vornik documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Project file
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Vornik documentation" class="md-nav__button md-logo" aria-label="Vornik documentation" data-md-component="logo">
+      
+  <img src="../../assets/vornik-mark-header.svg" alt="logo">
+
+    </a>
+    Vornik documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../getting-started/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../courses/vornik-101/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vornik 101
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Vornik 101
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../courses/vornik-101/lesson-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optional lab: Connect Claude and finish one task
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Concepts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guides/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/conversation-channels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conversation Channels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/workflows-and-llm-controls/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workflows and LLM Controls
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/model-tiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Choose the models your roles run on
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/mcp-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connect Your Tools (MCP)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/redirect-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Discover and validate redirects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/artifacts-and-delivery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Artifacts &amp; Outbound File Delivery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/autonomy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Autonomy — self-running projects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/cross-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross-project orchestration &amp; agent federation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/approvals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Approvals &amp; human-in-the-loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/assistant-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Let your assistant set up Vornik
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/hermes-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set up Hermes with Vornik
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/connectors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connect AI apps with OAuth sign-in
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/claude-desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use Vornik from Claude Desktop and Cowork
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/any-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use Vornik from any agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/cursor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use Vornik from Cursor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/opencode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use Vornik from opencode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/model-endpoint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use Vornik as the model endpoint for Claude Code or Codex
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/aws-devops-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use Vornik from AWS DevOps Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/publish-a2a-expert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publish a workflow as an A2A expert
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/assistant-setup-acceptance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Acceptance check: an assistant sets up Vornik
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/recovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recovering failed work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/cost-and-caching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cost and Caching
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/inference-speed-timeouts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Timeouts on your own hardware
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/secrets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Named secrets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/browser-login/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Signing in to the console
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Observability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/storage-and-retention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Storage and Retention
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/feature-doctor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The feature doctor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/evals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evals: repeatable swarm tests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/run-a-model-comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Run a model comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/clustering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Clustering and the DMZ Webhook Relay
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/automation-composer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The automation composer ("Describe it")
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../integrations/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integrations
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Integrations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../integrations/telegram/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Telegram
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../integrations/mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP tool servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../integrations/email/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Email
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../integrations/github-app/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GitHub App
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../integrations/slack/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Slack
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/blackbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Autonomy Black Box
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/self-healing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Self-healing workflow genome
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/instinct/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instinct layer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/auth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authentication &amp; access control
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/memory-rag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Memory &amp; RAG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/zero-egress/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Zero-egress / local-first execution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/cluster/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cluster topology and node roles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/forge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forge — GitHub automation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/companion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Companion plugin
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/knowledge-skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge skills
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/control-plane/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Control plane
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User accounts and channel/key→account mapping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/config-assistant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration assistant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/architect-consult/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architect consultation over A2A
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project file
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../swarm-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Swarm file
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workflow-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workflow file
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../environment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vornikctl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vornikctl
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../benchmarks/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarks
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Benchmarks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results by release
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/results-history/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results history
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/methodology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How the agent benchmark works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/submit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Submit a benchmark result
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compliance
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Compliance
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../post-quantum/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Post-quantum readiness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../compliance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compliance status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../high-risk-systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building a high-risk system on Vornik
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ai-transparency/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI transparency
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../licensing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Licensing: what you can do with Vornik
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../brand/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Vornik logo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Project
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../editions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Editions: Community vs Enterprise
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<!-- Generated from source — do not edit by hand. -->
+
+<h1 id="project-file-reference">Project file reference<a class="headerlink" href="#project-file-reference" title="Permanent link">&para;</a></h1>
+<p>A project file (<code>configs/projects/&lt;id&gt;.yaml</code>) declares one project: its swarm, workflows, memory, budget, channels and autonomy. The keys below are the documented ones, by dotted YAML path; <code>[]</code> marks a field of each entry of a list or map.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>projectId</code></td>
+<td>string</td>
+<td>Unique identifier for the project; required.</td>
+</tr>
+<tr>
+<td><code>displayName</code></td>
+<td>string</td>
+<td>Human-readable name for the project.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>Operator-facing summary shown on the project's homepage; multi-line Markdown is welcome and rendered as plain text. Empty falls back to the display name or project ID.</td>
+</tr>
+<tr>
+<td><code>swarmId</code></td>
+<td>string</td>
+<td>References the swarm definition this project uses; required.</td>
+</tr>
+<tr>
+<td><code>defaultWorkflowId</code></td>
+<td>string</td>
+<td>Default workflow for tasks in this project; required.</td>
+</tr>
+<tr>
+<td><code>adaptiveCandidateWorkflows</code></td>
+<td>list</td>
+<td>Menu of workflow IDs the lead may choose during the adaptive workflow's strict-router step. Empty keeps the legacy behaviour of honouring the lead's free-form plan; every listed ID must resolve to a known workflow or registry-load validation fails.</td>
+</tr>
+<tr>
+<td><code>defaultPriority</code></td>
+<td>int</td>
+<td>Default priority for tasks, from 0 to 100; lower values are more urgent.</td>
+</tr>
+<tr>
+<td><code>maxConcurrentTasks</code></td>
+<td>int</td>
+<td>Limits parallel execution within this project to this many tasks.</td>
+</tr>
+<tr>
+<td><code>autonomy.enabled</code></td>
+<td>bool</td>
+<td>Allows the swarm to create tasks autonomously.</td>
+</tr>
+<tr>
+<td><code>autonomy.goal</code></td>
+<td>string</td>
+<td>High-level objective the swarm lead works toward. The autonomous loop gives it to the LLM along with current project state so the lead can decide what to schedule next.</td>
+</tr>
+<tr>
+<td><code>autonomy.maxTasksPerHour</code></td>
+<td>int</td>
+<td>Limits autonomous task creation to this many tasks per hour.</td>
+</tr>
+<tr>
+<td><code>autonomy.allowedTaskTypes</code></td>
+<td>list</td>
+<td>Restricts the types of tasks that can be created autonomously.</td>
+</tr>
+<tr>
+<td><code>autonomy.requireApproval</code></td>
+<td>bool</td>
+<td>Gates autonomous tasks for manual approval.</td>
+</tr>
+<tr>
+<td><code>autonomy.observe</code></td>
+<td>bool</td>
+<td>Runs the autonomy loop without starting tasks: a tick that passes every gate records WOULD_START with the prompt it would have submitted and creates no task. Absent means false, so an existing project keeps acting.</td>
+</tr>
+<tr>
+<td><code>autonomy.pollInterval</code></td>
+<td>string</td>
+<td>How often the lead evaluates the project, as a duration string. Defaults to 5m.</td>
+</tr>
+<tr>
+<td><code>autonomy.evaluate_timeout</code></td>
+<td>string</td>
+<td>Bounds one autonomy evaluation tick's LLM and database work, as a Go duration string such as 5m or 15m. Defaults to 5m; allow enough time for the lead model to finish a plan, especially with slow local models.</td>
+</tr>
+<tr>
+<td><code>autonomy.preCheck</code></td>
+<td>string</td>
+<td>Names a deterministic gate that runs before the autonomy LLM call and skips the tick with a reason when its conditions fail, without spending an LLM call. Empty disables the gate.</td>
+</tr>
+<tr>
+<td><code>autonomy.preCheckWorkflowMinDuration</code></td>
+<td>string</td>
+<td>Wall-clock buffer the market-hours pre-check requires between now and market close; if less remains, the tick is skipped so the workflow does not run past the close. Go duration string; defaults to 12m.</td>
+</tr>
+<tr>
+<td><code>autonomy.contextFilePath</code></td>
+<td>string</td>
+<td>Workspace-relative path the daemon reads when injecting project context into the autonomy lead's prompt. Empty keeps the default .autonomy/PROJECT_CONTEXT.md; set it to PROJECT_CONTEXT.md to use the legacy root-level path.</td>
+</tr>
+<tr>
+<td><code>autonomy.feeds[].slug</code></td>
+<td>string</td>
+<td>Prompt prefix identifying this feed's tasks, written as the slug followed by a colon and a space.</td>
+</tr>
+<tr>
+<td><code>autonomy.feeds[].cadence</code></td>
+<td>string</td>
+<td>Cadence for this autonomy feed, as a Go duration string such as 12h or 168h. It must be strictly positive and is validated at registry load.</td>
+</tr>
+<tr>
+<td><code>autonomy.userContextFilePath</code></td>
+<td>string</td>
+<td>Workspace-relative path made available to agent containers for tasks created by a user. Empty falls back to contextFilePath; absolute paths and .. segments are rejected.</td>
+</tr>
+<tr>
+<td><code>autonomy.duplicateWindow</code></td>
+<td>string</td>
+<td>Go duration controlling how long after a matching task completes before the same task type, workflow, and normalized prompt may be scheduled again. Defaults to 24h; set 0 or 0s to disable the completion-window block, while the active-task check still prevents concurrent runs.</td>
+</tr>
+<tr>
+<td><code>autonomy.mode</code></td>
+<td>string</td>
+<td>Selects the autonomy tick's decision engine: llm (the default) has the lead model evaluate state and goal; cron fires goal verbatim as the task prompt each tick; backlog takes the top non-empty, uncompleted line from backlogFilePath. Unknown values are rejected at registry load; pre-checks, rate limits, budgets, and duplicateWindow still apply in every mode.</td>
+</tr>
+<tr>
+<td><code>autonomy.backlogFilePath</code></td>
+<td>string</td>
+<td>Workspace-relative path of the backlog file read when mode is backlog. Empty defaults to BACKLOG.md; absolute paths and .. segments are rejected.</td>
+</tr>
+<tr>
+<td><code>autonomy.cronTaskType</code></td>
+<td>string</td>
+<td>Task type assigned to tasks created by cron-mode ticks. Empty uses the first entry in allowedTaskTypes, or task when that list is empty.</td>
+</tr>
+<tr>
+<td><code>autonomy.workflow_id</code></td>
+<td>string</td>
+<td>Workflow that a backlog-mode tick dispatches to. Empty falls back to the project's defaultWorkflowId; an unknown ID logs and produces a registry validation warning, and at tick time the manager skips the tick and leaves the item pending rather than using the default.</td>
+</tr>
+<tr>
+<td><code>permissions.secrets</code></td>
+<td>list</td>
+<td>Lists the names of secrets this project can access.</td>
+</tr>
+<tr>
+<td><code>permissions.allowedTools</code></td>
+<td>list</td>
+<td>Restricts which tools agents in this project can use.</td>
+</tr>
+<tr>
+<td><code>permissions.api_providers</code></td>
+<td>list</td>
+<td>Providers (from the daemon's gateway.providers) the project may list and call with list_apis and query_api. Empty allows every provider, and the daemon logs a warning once per project.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].name</code></td>
+<td>string</td>
+<td>Unique identifier for this server within the project.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].transport</code></td>
+<td>string</td>
+<td>How the server is reached: stdio (a subprocess), sse or streamable-http.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].command</code></td>
+<td>string</td>
+<td>The executable to run for this server, for the stdio transport only.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].args</code></td>
+<td>list</td>
+<td>Command-line arguments passed to the server executable, for the stdio transport only.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].env</code></td>
+<td>map</td>
+<td>Environment variables for the server subprocess, for the stdio transport only, as string key/value pairs. Values support ${VAR} expansion from the daemon's environment.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].url</code></td>
+<td>string</td>
+<td>The server's endpoint URL, for the sse and streamable-http transports.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].allowed_tools</code></td>
+<td>list</td>
+<td>Restricts which tools from this server are exposed to the dispatcher and agents. Empty exposes every tool the server advertises; a non-empty list exposes only the named tools, shrinking the model's tool catalogue and scoping a shared server per project.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].timeout_seconds</code></td>
+<td>int</td>
+<td>Overrides the per-request HTTP timeout for this server's tool calls, in seconds, for SSE and streamable HTTP. Zero uses the 30-second default; raise it for servers with legitimately long-running tools.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.mode</code></td>
+<td>string</td>
+<td>How the daemon authenticates to this server: none (default), oauth, static (a fixed header) or env (secrets in a stdio subprocess's environment).</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.scopes</code></td>
+<td>list</td>
+<td>OAuth scopes to request. Empty requests the scopes the server advertises. Mode oauth.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.client_id</code></td>
+<td>string</td>
+<td>OAuth client ID registered with the server's authorization server. Empty tries dynamic client registration. Mode oauth.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.client_secret_from</code></td>
+<td>string</td>
+<td>Secret reference (secret://…) holding the OAuth client secret, required for a confidential client. Mode oauth.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.authorization_endpoint</code></td>
+<td>string</td>
+<td>OAuth authorization endpoint, for a server that publishes no discovery metadata; set it together with token_endpoint. Mode oauth.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.token_endpoint</code></td>
+<td>string</td>
+<td>OAuth token endpoint, for a server that publishes no discovery metadata; set it together with authorization_endpoint. Mode oauth.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.issuer</code></td>
+<td>string</td>
+<td>Issuer identifier of the authorization server, for a server with manual endpoints; checked against the response (RFC 9207). Mode oauth.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.iss_parameter_supported</code></td>
+<td>bool</td>
+<td>Whether the authorization server sends iss in its authorization response (RFC 9207), for a server with manual endpoints. Mode oauth.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.header</code></td>
+<td>string</td>
+<td>Header that carries the credential. Empty means Authorization. Mode static.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.value_from</code></td>
+<td>string</td>
+<td>Secret reference (secret://…) holding the credential. Mode static.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.value_prefix</code></td>
+<td>string</td>
+<td>Text put in front of the credential, for example "Bearer ". Mode static.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth.env_from</code></td>
+<td>map</td>
+<td>Environment variables for the server's subprocess, each mapped to a secret reference (secret://…). Values are resolved just before the process starts and never written to config. Mode env, stdio servers only.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].broker_read_only</code></td>
+<td>bool</td>
+<td>Declares that every tool listed in allowed_tools only reads, allowing a broker workflow role to hold those listed tools. The daemon cannot verify that an external server is read-only, so the declaration is explicit and per server; unset makes no such declaration.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].operator_authored</code></td>
+<td>bool</td>
+<td>Declares that this server serves only content the operator wrote. A broker workflow may declare first_party egress only when every server in its project says so; absent means third party.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].broker_write</code></td>
+<td>bool</td>
+<td>Declares that the tools in allowed_tools write and may be called by the daemon to execute a broker action approved by a human. No broker role may hold them and an agent never calls a write tool; this is mutually exclusive with broker_read_only.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].account</code></td>
+<td>string</td>
+<td>Labels the account this connection acts as, for an agent-namespace project only. Absent uses the default account; the agent load rule checks its form and refuses it in an operator project.</td>
+</tr>
+<tr>
+<td><code>mcp.toolRateLimits[].rps</code></td>
+<td>int</td>
+<td>Sustained calls per second allowed to this tool. Must be above 0, together with burst, for the limit to apply.</td>
+</tr>
+<tr>
+<td><code>mcp.toolRateLimits[].burst</code></td>
+<td>int</td>
+<td>Most calls to this tool the bucket can hold at once. Must be above 0, together with rps, for the limit to apply.</td>
+</tr>
+<tr>
+<td><code>broker</code></td>
+<td>bool</td>
+<td>Marks this project as a broker project, which holds credentials that a front-end agent must never see. Every companion key on it is broker-only, with no memory or skills, and broker workflows run only on broker projects.</td>
+</tr>
+<tr>
+<td><code>apis[].name</code></td>
+<td>string</td>
+<td>Name of this API connection, unique within the project.</td>
+</tr>
+<tr>
+<td><code>apis[].base_url</code></td>
+<td>string</td>
+<td>Base URL of the API; calls are made to paths under it.</td>
+</tr>
+<tr>
+<td><code>apis[].auth.header</code></td>
+<td>string</td>
+<td>Header that carries the credential from value_from. The default placement; cannot be combined with query_param.</td>
+</tr>
+<tr>
+<td><code>apis[].auth.query_param</code></td>
+<td>string</td>
+<td>Query parameter that carries the credential, for older APIs that require key=. Cannot be combined with header or prefix.</td>
+</tr>
+<tr>
+<td><code>apis[].auth.value_from</code></td>
+<td>string</td>
+<td>The credential, as a secret:// reference to a secret listed in permissions.secrets; injected at call time. Required when header, query_param or prefix is set.</td>
+</tr>
+<tr>
+<td><code>apis[].auth.prefix</code></td>
+<td>string</td>
+<td>Text put before the credential in the header, such as "Bearer " (at most 32 characters). Header auth only.</td>
+</tr>
+<tr>
+<td><code>apis[].auth.oauth.authorization_endpoint</code></td>
+<td>string</td>
+<td>URL of the provider's OAuth 2.0 authorization endpoint.</td>
+</tr>
+<tr>
+<td><code>apis[].auth.oauth.token_endpoint</code></td>
+<td>string</td>
+<td>URL of the provider's OAuth 2.0 token endpoint, used for the code exchange and refresh.</td>
+</tr>
+<tr>
+<td><code>apis[].auth.oauth.scopes</code></td>
+<td>list</td>
+<td>OAuth scopes to request.</td>
+</tr>
+<tr>
+<td><code>apis[].auth.oauth.client_id</code></td>
+<td>string</td>
+<td>Public OAuth client ID for the app.</td>
+</tr>
+<tr>
+<td><code>apis[].auth.oauth.client_secret_from</code></td>
+<td>string</td>
+<td>A secret:// reference to the OAuth client secret; empty for a public client.</td>
+</tr>
+<tr>
+<td><code>apis[].auth.oauth.send_resource</code></td>
+<td>bool</td>
+<td>Whether to send the RFC 8707 resource parameter during OAuth; omitted means false.</td>
+</tr>
+<tr>
+<td><code>apis[].auth.oauth.authorize_params</code></td>
+<td>map</td>
+<td>Additional string parameters sent with the OAuth authorization request.</td>
+</tr>
+<tr>
+<td><code>apis[].auth.oauth.token_params</code></td>
+<td>map</td>
+<td>Additional string parameters sent with the OAuth authorization-code exchange and token refresh.</td>
+</tr>
+<tr>
+<td><code>apis[].auth.oauth.token_response_path</code></td>
+<td>string</td>
+<td>Name of the object that wraps the OAuth token response.</td>
+</tr>
+<tr>
+<td><code>apis[].methods</code></td>
+<td>list</td>
+<td>HTTP methods the API is approved for.</td>
+</tr>
+<tr>
+<td><code>apis[].writes</code></td>
+<td>bool</td>
+<td>True exactly when methods includes anything other than GET or HEAD. Roles never call writes: a workflow proposes them and each one needs an approval.</td>
+</tr>
+<tr>
+<td><code>apis[].account</code></td>
+<td>string</td>
+<td>Label of the account this API connection acts as. When absent, the default account is used.</td>
+</tr>
+<tr>
+<td><code>companion_push.allowed_cidrs</code></td>
+<td>list</td>
+<td>Private address ranges, such as RFC 1918, fc00::/7, or 100.64.0.0/10, that pushes for this project's tasks may reach. Empty allows public addresses only; list the narrowest range that reaches the front agent.</td>
+</tr>
+<tr>
+<td><code>companion.hints</code></td>
+<td>string</td>
+<td>The companion's just-in-time hints for this project: on (the default when empty) or off.</td>
+</tr>
+<tr>
+<td><code>companion.mute</code></td>
+<td>list</td>
+<td>Catalogue ids withheld when the catalogue is served to this project's companion keys.</td>
+</tr>
+<tr>
+<td><code>budget.daily_soft_usd</code></td>
+<td>float</td>
+<td>Daily warning level in USD; reaching it records a soft breach but does not block. 0 means none.</td>
+</tr>
+<tr>
+<td><code>budget.daily_hard_usd</code></td>
+<td>float</td>
+<td>Daily spending cap in USD; once the day's spend reaches it, new work is blocked. 0 means no cap.</td>
+</tr>
+<tr>
+<td><code>budget.monthly_soft_usd</code></td>
+<td>float</td>
+<td>Monthly warning level in USD; reaching it records a soft breach but does not block. 0 means none.</td>
+</tr>
+<tr>
+<td><code>budget.monthly_hard_usd</code></td>
+<td>float</td>
+<td>Monthly spending cap in USD; once the month's spend reaches it, new work is blocked. 0 means no cap.</td>
+</tr>
+<tr>
+<td><code>budget.timezone</code></td>
+<td>string</td>
+<td>IANA time zone that controls when daily and monthly budget windows reset, such as Europe/Prague. Empty defaults to UTC; an invalid zone falls back to UTC with a warning.</td>
+</tr>
+<tr>
+<td><code>budget.reservation_estimate_usd</code></td>
+<td>float</td>
+<td>Per-task headroom in USD claimed against the hard cap at admission, before actual spend lands. Zero uses the package default; it is only meaningful when a hard cap is set, and the reservation is settled when the task ends so its real cost is what counts.</td>
+</tr>
+<tr>
+<td><code>budget.default_task_budget_usd</code></td>
+<td>float</td>
+<td>Per-task lifetime cost ceiling in USD applied to every task without an explicit override. Zero disables the per-task governor; when positive, a task that reaches the ceiling is parked awaiting input, and pre-flight refuses a task whose predicted run cost alone exceeds it.</td>
+</tr>
+<tr>
+<td><code>budget.max_task_budget_usd</code></td>
+<td>float</td>
+<td>Optional security ceiling in USD on per-task budget overrides. When positive, every per-task budget_usd override, including one set by an admin, is clamped to the lower of the request and this value; zero means no clamp.</td>
+</tr>
+<tr>
+<td><code>budget.task_soft_fraction</code></td>
+<td>float</td>
+<td>Fraction of the effective per-task budget at which the governor emits a warn-only soft-breach signal through a notifier event, metric, and log. Zero defaults to 0.80; when set it must be greater than 0 and at most 1.</td>
+</tr>
+<tr>
+<td><code>chat.system_prefix</code></td>
+<td>string</td>
+<td>Text prepended to the dispatcher's system prompt for any session whose active project is this one; newlines are preserved. Empty adds nothing.</td>
+</tr>
+<tr>
+<td><code>recording.llm_exchanges</code></td>
+<td>bool</td>
+<td>When true, records every redacted request/response pair at the chat proxy, one row per model call carrying the whole conversation at that point, so a 30-iteration step stores roughly 30 times its final context. Export the recording with vornikctl execution exchanges.</td>
+</tr>
+<tr>
+<td><code>retention.memory_require_approval</code></td>
+<td>bool</td>
+<td>When true, protects automatic RAG deletion for this project behind approval from a paired phone.</td>
+</tr>
+<tr>
+<td><code>retention.memory_idle_days</code></td>
+<td>int</td>
+<td>Idle window in days for automatic memory deletion in approval mode; it defaults to 365 days in that mode, and a longer chunk TTL takes precedence.</td>
+</tr>
+<tr>
+<td><code>retention.task_llm_usage_days</code></td>
+<td>int</td>
+<td>Days to retain per-task LLM cost history; default 90 days.</td>
+</tr>
+<tr>
+<td><code>retention.tool_audit_days</code></td>
+<td>int</td>
+<td>Days to retain tool audit debug data; default 30 days.</td>
+</tr>
+<tr>
+<td><code>retention.chat_audit_days</code></td>
+<td>int</td>
+<td>Days to retain chat turns and their prompt bodies; default 90 days.</td>
+</tr>
+<tr>
+<td><code>retention.tasks_days</code></td>
+<td>int</td>
+<td>Days to retain terminal tasks and their cascaded executions; default 60 days.</td>
+</tr>
+<tr>
+<td><code>retention.executions_days</code></td>
+<td>int</td>
+<td>Days to retain terminal executions; default 60 days.</td>
+</tr>
+<tr>
+<td><code>retention.artifacts_days</code></td>
+<td>int</td>
+<td>Days to retain artifact database records and files; default 60 days.</td>
+</tr>
+<tr>
+<td><code>retention.task_messages_days</code></td>
+<td>int</td>
+<td>Days to retain task_messages rows independently of the parent task. Default 0 disables independent pruning, though cascade from task retention still applies; set it to trim chat history faster than terminal tasks.</td>
+</tr>
+<tr>
+<td><code>retention.memory_chunks_days</code></td>
+<td>int</td>
+<td>Caps the retention of project memory chunks regardless of per-class TTL. Default 0 keeps them forever, subject only to class TTL.</td>
+</tr>
+<tr>
+<td><code>retention.memory_ingest_audit_days</code></td>
+<td>int</td>
+<td>Days to retain this project's memory ingest audit. This retention is always on; zero uses the daemon default of 90 days.</td>
+</tr>
+<tr>
+<td><code>retention.memory_policy_eval_allow_days</code></td>
+<td>int</td>
+<td>Days to retain allow entries in the firewall's memory policy evaluation audit trail for this project. This retention is always on; zero uses the daemon default of 30 days.</td>
+</tr>
+<tr>
+<td><code>retention.memory_policy_eval_block_days</code></td>
+<td>int</td>
+<td>Days to retain block entries in the firewall's memory policy evaluation audit trail for this project. This retention is always on; zero uses the daemon default of 365 days.</td>
+</tr>
+<tr>
+<td><code>retention.memory_eviction_audit_days</code></td>
+<td>int</td>
+<td>Days to retain memory eviction audit records and eviction runs for this project. This retention is always on; zero uses the daemon default of 365 days.</td>
+</tr>
+<tr>
+<td><code>repo_scope</code></td>
+<td>string</td>
+<td>Default repository scope stamped on memory chunks this project produces when the task payload carries none, partitioning recall so multiple repositories do not cross-contaminate each other. Leave empty for a project that is not repository-bound, or set * to surface the corpus in every repository's recall; an explicit per-task scope always wins.</td>
+</tr>
+<tr>
+<td><code>dependencies[].ecosystem</code></td>
+<td>string</td>
+<td>Package ecosystem: pip, npm or go.</td>
+</tr>
+<tr>
+<td><code>dependencies[].lockfile</code></td>
+<td>string</td>
+<td>Path of the lockfile within the project tree; the exact files it pins are what gets installed.</td>
+</tr>
+<tr>
+<td><code>dependencies[].install</code></td>
+<td>string</td>
+<td>Refused with a validation error: dependencies are installed from the lockfile, never by an install command.</td>
+</tr>
+<tr>
+<td><code>rate_limit.tasks_per_minute</code></td>
+<td>int</td>
+<td>Most tasks created for the project per minute, counted across autonomy, the dispatcher and the API. 0 means no limit.</td>
+</tr>
+<tr>
+<td><code>rate_limit.tasks_per_hour</code></td>
+<td>int</td>
+<td>Most tasks created for the project per hour, counted across autonomy, the dispatcher and the API. 0 means no limit.</td>
+</tr>
+<tr>
+<td><code>webhooks.sources[].name</code></td>
+<td>string</td>
+<td>Name of the source, unique within the project; deliveries are posted to /api/v1/webhooks/<project>/<name>.</td>
+</tr>
+<tr>
+<td><code>webhooks.sources[].secret</code></td>
+<td>string</td>
+<td>HMAC secret the sender signs each delivery with (X-Vornik-Signature or X-Hub-Signature-256). Prefer secret_env, which keeps it out of the file. With neither, every delivery is rejected.</td>
+</tr>
+<tr>
+<td><code>webhooks.sources[].secret_env</code></td>
+<td>string</td>
+<td>Name of the environment variable or stored credential holding the HMAC secret, used when secret is empty.</td>
+</tr>
+<tr>
+<td><code>webhooks.sources[].event_id_path</code></td>
+<td>string</td>
+<td>Path in the event JSON to its unique id, used to drop repeated deliveries. When it resolves to nothing, the delivery header id is used, then a hash of the body.</td>
+</tr>
+<tr>
+<td><code>webhooks.sources[].task_type_template</code></td>
+<td>string</td>
+<td>Task type of created tasks, with ${path} references filled from the event JSON (for example issue-${issue.number}). Empty gives "webhook event".</td>
+</tr>
+<tr>
+<td><code>webhooks.sources[].workflow_id</code></td>
+<td>string</td>
+<td>Workflow for tasks the source creates. Empty uses the project's defaultWorkflowId.</td>
+</tr>
+<tr>
+<td><code>webhooks.sources[].priority</code></td>
+<td>int</td>
+<td>Priority of tasks the source creates. 0 uses the project's defaultPriority.</td>
+</tr>
+<tr>
+<td><code>webhooks.sources[].forward_payload</code></td>
+<td>bool</td>
+<td>When true, places the raw verified webhook body into the created task's context as {"prompt": <body>} so the agent can act on the specific event. Off by default, leaving tasks context-less and identified only by task type.</td>
+</tr>
+<tr>
+<td><code>webhooks.sources[].filter</code></td>
+<td>string</td>
+<td>Gates task creation on the event JSON: ${path} matches when the path resolves to a non-empty value, and ${path}=a,b,c matches when its value is one of the listed values. A non-matching delivery is acknowledged and recorded as filtered with no task created; empty applies no filter.</td>
+</tr>
+<tr>
+<td><code>webhooks.sources[].allow_secrets</code></td>
+<td>bool</td>
+<td>Opts this source out of the secret-leak Block-mode scan, for signed payloads that legitimately contain long high-entropy tokens. Off by default, so unconfigured sources keep the protection.</td>
+</tr>
+<tr>
+<td><code>webhooks.sources[].change_request_workflow_id</code></td>
+<td>string</td>
+<td>Workflow that receives deliveries the forge classifier flags as a change request, such as an opened PR or MR, while issues use workflow_id. Empty sends every delivery to workflow_id.</td>
+</tr>
+<tr>
+<td><code>webhooks.sources[].ci_workflow_id</code></td>
+<td>string</td>
+<td>Workflow that receives a completed CI run. Without it, a CI job falls through to workflow_id, the issue workflow.</td>
+</tr>
+<tr>
+<td><code>webhooks.sources[].require_forge_event</code></td>
+<td>bool</td>
+<td>Drops a verified delivery that the forge classifier does not recognise as an actionable forge job, so it never creates a task without a forge_job. Use on a source that must act only on labeled issues and opened change requests.</td>
+</tr>
+<tr>
+<td><code>webhooks.sources[].repos</code></td>
+<td>list</td>
+<td>Repository scope as owner/repo entries, compared case-insensitively with the delivery's repository.full_name. Unset uses the project's forge repositories; ["*"] allows every repository, and deliveries outside the scope are filtered before classification.</td>
+</tr>
+<tr>
+<td><code>github_app.use_registration</code></td>
+<td>bool</td>
+<td>Routes this project's repository through the instance's registered app and its signed binding, so the project needs no webhook secret, app fields, or repo_allowlist of its own.</td>
+</tr>
+<tr>
+<td><code>github_app.app_id</code></td>
+<td>int</td>
+<td>Numeric identifier of the GitHub App. Required for outbound replies; can be 0 when only inbound handling is needed.</td>
+</tr>
+<tr>
+<td><code>github_app.private_key_path</code></td>
+<td>string</td>
+<td>Filesystem path to the PEM-encoded private key downloaded from the GitHub App settings page. Required for outbound replies; empty disables outbound.</td>
+</tr>
+<tr>
+<td><code>github_app.installation_id</code></td>
+<td>int</td>
+<td>GitHub App installation id for the target organization or user account. Required for outbound replies.</td>
+</tr>
+<tr>
+<td><code>github_app.api_base_url</code></td>
+<td>string</td>
+<td>Overrides the GitHub REST API endpoint, for example for GitHub Enterprise. Empty defaults to https://api.github.com.</td>
+</tr>
+<tr>
+<td><code>github_app.auto_review_on_push</code></td>
+<td>bool</td>
+<td>Controls whether a new commit pushed to a pull-request branch triggers a fresh review. Unset resolves to true; set false for the older quiet behaviour, with the per-PR pause command also available.</td>
+</tr>
+<tr>
+<td><code>github_app.review_draft_prs</code></td>
+<td>bool</td>
+<td>Opts into automatically reviewing draft pull requests. False by default, leaving drafts unreviewed until the ready-for-review transition.</td>
+</tr>
+<tr>
+<td><code>github_app.webhook_secret_env</code></td>
+<td>string</td>
+<td>Names the environment variable holding the HMAC secret used to sign every inbound webhook delivery. Required by the inbound webhook handler, which rejects every delivery when it is unset; the indirection keeps the secret out of YAML.</td>
+</tr>
+<tr>
+<td><code>github_app.repo_allowlist</code></td>
+<td>list</td>
+<td>Set of owner/repo full names this channel accepts events from. Required; the defensive default denies every delivery when it is missing.</td>
+</tr>
+<tr>
+<td><code>github_app.task_labels</code></td>
+<td>list</td>
+<td>Issue labels that fire the task-creation path when applied. Empty disables that path.</td>
+</tr>
+<tr>
+<td><code>github_app.pr_review_labels</code></td>
+<td>list</td>
+<td>Labels that gate the pull-request-opened review-task path. Empty means every opened pull request triggers a review task; non-empty requires at least one listed label.</td>
+</tr>
+<tr>
+<td><code>github_app.sender_allowlist</code></td>
+<td>list</td>
+<td>GitHub logins allowed to trigger the @-mention reply path. Empty allows every login in development mode.</td>
+</tr>
+<tr>
+<td><code>github_app.reply_workflow_id</code></td>
+<td>string</td>
+<td>Workflow that GitHub-App-driven tasks run under, allowing GitHub interactions to use a workflow distinct from the project default. Empty falls back to the project's default workflow id.</td>
+</tr>
+<tr>
+<td><code>github_app.pr_review_workflow_id</code></td>
+<td>string</td>
+<td>Workflow that pull-request-opened tasks run under, separate from the issue-task router. Empty falls back to the effective reply workflow.</td>
+</tr>
+<tr>
+<td><code>github_app.ci_workflow_id</code></td>
+<td>string</td>
+<td>Workflow that a completed CI run runs under. Empty falls back to the pull-request review workflow, since a CI outcome is about code.</td>
+</tr>
+<tr>
+<td><code>github.use_registration</code></td>
+<td>bool</td>
+<td>Takes the App from the instance's GitHub App registration and the installation id from its signed binding; the block then names no App fields itself.</td>
+</tr>
+<tr>
+<td><code>github.app_id</code></td>
+<td>int</td>
+<td>Numeric id of the GitHub App that mints short-lived installation tokens. Tokens are minted only when app_id, installation_id and private_key_path are all set.</td>
+</tr>
+<tr>
+<td><code>github.installation_id</code></td>
+<td>int</td>
+<td>Installation id of the GitHub App for the target organisation or account.</td>
+</tr>
+<tr>
+<td><code>github.private_key_path</code></td>
+<td>string</td>
+<td>Path of the GitHub App's PEM private key.</td>
+</tr>
+<tr>
+<td><code>github.api_base_url</code></td>
+<td>string</td>
+<td>GitHub REST API base URL, for GitHub Enterprise. Empty means https://api.github.com.</td>
+</tr>
+<tr>
+<td><code>github.repo</code></td>
+<td>string</td>
+<td>Primary owner/repo for outbound work not tied to an inbound event, such as backlog-autonomy draft pull requests. Empty disables event-less outbound work; inbound flows still take their repository from the event.</td>
+</tr>
+<tr>
+<td><code>git.enabled</code></td>
+<td>bool</td>
+<td>Opts this project into git-over-HTTPS access. False by default, in which case the daemon returns 404 for all git routes on the project.</td>
+</tr>
+<tr>
+<td><code>workspace.refresh_before_work</code></td>
+<td>bool</td>
+<td>Opts the project into refreshing its clone before scheduled work. The clone then becomes origin's: a commit that reached only the workspace is moved off HEAD and kept in a refs/vornik/discarded ref at the next scheduled task.</td>
+</tr>
+<tr>
+<td><code>workspace.refresh_branch</code></td>
+<td>string</td>
+<td>Branch to reset to during the workspace refresh. Empty uses the clone's current branch; a detached HEAD is then skipped rather than guessed.</td>
+</tr>
+<tr>
+<td><code>forge.provider</code></td>
+<td>string</td>
+<td>Forge provider to use for this project: github, gitlab, or gitea.</td>
+</tr>
+<tr>
+<td><code>forge.github.use_registration</code></td>
+<td>bool</td>
+<td>Takes the App from the instance's GitHub App registration and the installation id from its signed binding; the block then names no App fields itself.</td>
+</tr>
+<tr>
+<td><code>forge.github.app_id</code></td>
+<td>int</td>
+<td>Numeric id of the GitHub App that mints short-lived installation tokens. Tokens are minted only when app_id, installation_id and private_key_path are all set.</td>
+</tr>
+<tr>
+<td><code>forge.github.installation_id</code></td>
+<td>int</td>
+<td>Installation id of the GitHub App for the target organisation or account.</td>
+</tr>
+<tr>
+<td><code>forge.github.private_key_path</code></td>
+<td>string</td>
+<td>Path of the GitHub App's PEM private key.</td>
+</tr>
+<tr>
+<td><code>forge.github.api_base_url</code></td>
+<td>string</td>
+<td>GitHub REST API base URL, for GitHub Enterprise. Empty means https://api.github.com.</td>
+</tr>
+<tr>
+<td><code>forge.github.repo</code></td>
+<td>string</td>
+<td>Primary owner/repo for outbound work not tied to an inbound event, such as backlog-autonomy draft pull requests. Empty disables event-less outbound work; inbound flows still take their repository from the event.</td>
+</tr>
+<tr>
+<td><code>forge.mention_handle</code></td>
+<td>string</td>
+<td>Bot handle that comment commands are addressed to, without the leading @. Empty falls back to the forge review default handle, which is the App's own slug.</td>
+</tr>
+<tr>
+<td><code>forge.auto_review_on_push</code></td>
+<td>bool</td>
+<td>Controls whether a new commit pushed to a pull-request branch triggers a fresh review. Unset falls back to the github_app spelling, then to the default of true; false keeps later pushes quiet, while the per-PR pause command remains available.</td>
+</tr>
+<tr>
+<td><code>forge.review_draft_prs</code></td>
+<td>bool</td>
+<td>Whether draft pull requests are reviewed automatically. Unset falls back to github_app.review_draft_prs, then to false.</td>
+</tr>
+<tr>
+<td><code>forge.ci.enabled</code></td>
+<td>bool</td>
+<td>Turns on CI run ingestion for the project. Off by default, because it needs a GitHub App permission each repository owner must accept.</td>
+</tr>
+<tr>
+<td><code>forge.ci.artifact_name</code></td>
+<td>string</td>
+<td>Name of a CI artifact to download from completed runs. Empty records conclusions only; naming an artifact opts into reading its content.</td>
+</tr>
+<tr>
+<td><code>forge.ci.max_artifact_bytes</code></td>
+<td>int</td>
+<td>Maximum CI artifact size in bytes accepted for download; larger artifacts are refused before reading.</td>
+</tr>
+<tr>
+<td><code>forge.ci.max_excerpt_bytes</code></td>
+<td>int</td>
+<td>Maximum number of bytes of CI artifact content stored; longer content is truncated and the truncation is recorded.</td>
+</tr>
+<tr>
+<td><code>forge.ci.review_on_failure</code></td>
+<td>bool</td>
+<td>Lets a failed CI run trigger a review, coalesced through the same coordinator as a push burst.</td>
+</tr>
+<tr>
+<td><code>forge.ci.success_workflow_id</code></td>
+<td>string</td>
+<td>Workflow to start once per successful CI run. Empty disables the success trigger; a workflow requiring a pull request runs only for runs that have one, while a green run without one is recorded and starts nothing.</td>
+</tr>
+<tr>
+<td><code>forge.ci.comment_on_failure</code></td>
+<td>bool</td>
+<td>Posts a factual status comment when a failure lands on a commit whose review is already posted and a new review would be refused. Defaults to true; false loses that signal.</td>
+</tr>
+<tr>
+<td><code>forge.ci.block_approval_on_failure</code></td>
+<td>bool</td>
+<td>Withholds an APPROVE while a recorded run for the reviewed commit has failed, posting a non-gating comment naming the failing workflow instead. Defaults to true; false lets an approval reach the pull request despite failing CI.</td>
+</tr>
+<tr>
+<td><code>forge.ci.workflow_paths</code></td>
+<td>list</td>
+<td>Workflow file paths whose CI runs are ingested, matched by path rather than display name. Empty records every workflow.</td>
+</tr>
+<tr>
+<td><code>forge.ci.trigger_workflow_paths</code></td>
+<td>list</td>
+<td>Workflow file paths whose ingested runs may trigger actions, narrowing the runs selected by workflow_paths. Empty lets every ingested run trigger; a path excluded from ingestion cannot be made to trigger here.</td>
+</tr>
+<tr>
+<td><code>forge.issues.repos</code></td>
+<td>list</td>
+<td>Repositories (owner/repo) task agents may read and write issues in, together with the project's other configured repositories. Never inferred from task input.</td>
+</tr>
+<tr>
+<td><code>forge.issues.labels_enabled</code></td>
+<td>bool</td>
+<td>Lets task agents add labels from allowed_labels. Off by default.</td>
+</tr>
+<tr>
+<td><code>forge.issues.allowed_labels</code></td>
+<td>list</td>
+<td>The only labels task agents may add; every requested label must be on the list.</td>
+</tr>
+<tr>
+<td><code>forge.issues.close_enabled</code></td>
+<td>bool</td>
+<td>Lets task agents close an issue as a duplicate of another, with an explanation.</td>
+</tr>
+<tr>
+<td><code>forge.issues.writes_without_approval</code></td>
+<td>bool</td>
+<td>Explicitly accepts that a task agent steered by untrusted issue text may label and close issues with no human approval. Every such write is refused without it.</td>
+</tr>
+<tr>
+<td><code>forge.issues.removable_labels</code></td>
+<td>list</td>
+<td>The only labels forge_move_label may remove; must be a subset of allowed_labels.</td>
+</tr>
+<tr>
+<td><code>forge.issues.evidence_labels</code></td>
+<td>list</td>
+<td>Labels that may be added only with a default-branch commit citing the issue; must be a subset of allowed_labels.</td>
+</tr>
+<tr>
+<td><code>forge.issues.comments_enabled</code></td>
+<td>bool</td>
+<td>Lets a role post marked status comments, at most max_comments_per_run per run.</td>
+</tr>
+<tr>
+<td><code>forge.issues.max_comments_per_run</code></td>
+<td>int</td>
+<td>Most status comments a role posts in one run, 1 to 500; required when comments_enabled is on.</td>
+</tr>
+<tr>
+<td><code>forge.issues.max_label_writes_per_run</code></td>
+<td>int</td>
+<td>Caps label additions and moves in one run. Zero means no cap, as before this key existed; it must be set once removable_labels is configured.</td>
+</tr>
+<tr>
+<td><code>forge.issues.close_batches_enabled</code></td>
+<td>bool</td>
+<td>Lets the grooming run propose issue closes as approval rows, at most max_close_proposals_per_run per run; each issue closes only when approved. This is separate from close_enabled, which controls the agents' duplicate-only close.</td>
+</tr>
+<tr>
+<td><code>forge.issues.max_close_proposals_per_run</code></td>
+<td>int</td>
+<td>Most close proposals a grooming run submits, 1 to 500; required when close_batches_enabled is on.</td>
+</tr>
+<tr>
+<td><code>forge.issues.max_reads_per_run</code></td>
+<td>int</td>
+<td>Raises one task's forge read budget above the default 100 calls. Zero keeps the default of 100; the byte ceiling is unchanged.</td>
+</tr>
+<tr>
+<td><code>forge.issues.dry_run</code></td>
+<td>bool</td>
+<td>Makes every issue-write tool report what it would do without writing anything, and submits no close proposal.</td>
+</tr>
+<tr>
+<td><code>forge.canary.floor_detections</code></td>
+<td>int</td>
+<td>Minimum number of planted findings a canary run must detect; a run detecting fewer fails.</td>
+</tr>
+<tr>
+<td><code>forge.canary.ceiling_decoys</code></td>
+<td>int</td>
+<td>Maximum number of decoy findings a canary run may flag before it fails.</td>
+</tr>
+<tr>
+<td><code>email.imap_host</code></td>
+<td>string</td>
+<td>Hostname of the IMAP server used for inbound mail, for example imap.gmail.com. Required for the email channel.</td>
+</tr>
+<tr>
+<td><code>email.imap_port</code></td>
+<td>int</td>
+<td>TCP port of the IMAP server. Zero defaults to 993 with TLS.</td>
+</tr>
+<tr>
+<td><code>email.imap_username</code></td>
+<td>string</td>
+<td>Login username for the IMAP server. Required for the email channel.</td>
+</tr>
+<tr>
+<td><code>email.imap_password_env</code></td>
+<td>string</td>
+<td>Name of the environment variable holding the IMAP login password; the daemon resolves it at boot. Required for inbound mail.</td>
+</tr>
+<tr>
+<td><code>email.imap_mailbox</code></td>
+<td>string</td>
+<td>IMAP folder the channel polls for inbound mail. Empty defaults to INBOX.</td>
+</tr>
+<tr>
+<td><code>email.smtp_host</code></td>
+<td>string</td>
+<td>Hostname of the SMTP server used for outbound mail, for example smtp.gmail.com. Empty disables outbound sending.</td>
+</tr>
+<tr>
+<td><code>email.smtp_port</code></td>
+<td>int</td>
+<td>TCP port of the SMTP server. Zero defaults to 587 with STARTTLS.</td>
+</tr>
+<tr>
+<td><code>email.smtp_username</code></td>
+<td>string</td>
+<td>Login username for the SMTP server.</td>
+</tr>
+<tr>
+<td><code>email.smtp_password_env</code></td>
+<td>string</td>
+<td>Name of the environment variable holding the SMTP login password. Required for outbound mail.</td>
+</tr>
+<tr>
+<td><code>email.from_address</code></td>
+<td>string</td>
+<td>From header for outbound mail. Required for outbound mail.</td>
+</tr>
+<tr>
+<td><code>email.sender_allowlist</code></td>
+<td>list</td>
+<td>Filters inbound mail by full sender address or bare domain. Empty allows every sender in development mode.</td>
+</tr>
+<tr>
+<td><code>email.poll_interval</code></td>
+<td>string</td>
+<td>How often the channel polls IMAP, as a Go duration string such as 60s or 2m. Empty defaults to 60s; sub-second values are accepted but discouraged.</td>
+</tr>
+<tr>
+<td><code>email.attachment_size_cap_bytes</code></td>
+<td>int</td>
+<td>Refuses inbound messages whose total attachment payload exceeds this many bytes. Zero means unlimited.</td>
+</tr>
+<tr>
+<td><code>email.attachment_store_dir</code></td>
+<td>string</td>
+<td>Local directory under which inbound attachment bytes are stored, with one subdirectory per Message-ID. Empty disables attachment persistence and drops the attachment bytes after logging, even when an artifact repository is configured.</td>
+</tr>
+<tr>
+<td><code>email.verify_inbound_auth</code></td>
+<td>bool</td>
+<td>Enables checking Authentication-Results and Received-SPF headers from upstream mail relays, rejecting mail whose SPF or DKIM verdicts fail policy. False by default, which leaves inbound mail ungated by relay verdicts.</td>
+</tr>
+<tr>
+<td><code>email.auth_policy</code></td>
+<td>string</td>
+<td>Selects header-authentication strictness when inbound authentication verification is enabled: relaxed (the default) rejects only an explicit SPF or DKIM failure, while strict also requires at least one explicit pass.</td>
+</tr>
+<tr>
+<td><code>email.trusted_auth_servers</code></td>
+<td>list</td>
+<td>Authserv-ids whose Authentication-Results headers are trusted, typically the terminating mail relay. When set, headers stamped by any other authserv-id are ignored; when empty, every Authentication-Results header is consulted.</td>
+</tr>
+<tr>
+<td><code>web.write_allowlist</code></td>
+<td>list</td>
+<td>Deny-by-default list of hosts web_submit may write to when the daemon web.writes toggle is on; empty, the default, means no writes for this project. Entries are exact hosts or label-anchored *.domain wildcards, where a wildcard covers every subdomain; apex/www equivalence is not applied and a bare * is rejected.</td>
+</tr>
+<tr>
+<td><code>slack.team_id</code></td>
+<td>string</td>
+<td>The workspace ID (T...), required. Events from other workspaces sharing this app are dropped; multi-workspace installs map each workspace to its own project YAML.</td>
+</tr>
+<tr>
+<td><code>slack.signing_secret_env</code></td>
+<td>string</td>
+<td>Names the environment variable holding the app's signing secret, which the daemon resolves at boot for HMAC verification. Required: an empty signing secret would accept every inbound payload, so the channel rejects it at construction.</td>
+</tr>
+<tr>
+<td><code>slack.bot_token_env</code></td>
+<td>string</td>
+<td>Names the environment variable holding the workspace bot token (xoxb-...) used for outbound chat.postMessage calls. Empty disables outbound while inbound webhook reception still works.</td>
+</tr>
+<tr>
+<td><code>slack.channel_allowlist</code></td>
+<td>list</td>
+<td>Filters inbound shared channels by channel ID (C...); empty denies every shared channel, with DMs exempt, unless allow_unlisted_senders restores fail-open behaviour. Set it so the bot is not exposed to unrelated channels.</td>
+</tr>
+<tr>
+<td><code>slack.sender_allowlist</code></td>
+<td>list</td>
+<td>Filters inbound messages by user ID (U...); empty denies every user unless allow_unlisted_senders restores fail-open behaviour. A non-empty list rejects unknown users without consuming LLM budget.</td>
+</tr>
+<tr>
+<td><code>slack.allow_unlisted_senders</code></td>
+<td>bool</td>
+<td>Restores fail-open behaviour in which empty channel or sender allowlists admit everyone. Leave false unless every member of the workspace is intentionally allowed to drive the project's dispatcher, spend its budget, and reach its tools.</td>
+</tr>
+<tr>
+<td><code>slack.verify_inbound_signature</code></td>
+<td>bool</td>
+<td>Checks each inbound request's Slack signature and replay window. Default true; false turns the check off, for local development only, never in production.</td>
+</tr>
+<tr>
+<td><code>slack.post_message_rps</code></td>
+<td>int</td>
+<td>Sets the sustained outbound message rate per workspace and channel, in messages per second. Zero uses the Tier-3 default of 1 message per second.</td>
+</tr>
+<tr>
+<td><code>slack.post_message_burst</code></td>
+<td>int</td>
+<td>Sets the outbound message burst allowance per workspace and channel, as a count of messages. Zero uses the Tier-3 default burst of 1.</td>
+</tr>
+<tr>
+<td><code>slack.slash_command</code></td>
+<td>string</td>
+<td>The slash command this deployment answers, such as /vornik (the default) or /helper for a differently branded instance. A leading slash is optional and added by the resolver; the value must match the command registered in the chat app's manifest, and this setting only controls which command the daemon accepts.</td>
+</tr>
+<tr>
+<td><code>slack.progress_signal</code></td>
+<td>bool</td>
+<td>Controls the working-on-it placeholder that stands in for a typing indicator during a turn. Default on; unset keeps it enabled, and false opts out and accepts the silence.</td>
+</tr>
+<tr>
+<td><code>slack.progress_signal_gap</code></td>
+<td>string</td>
+<td>How long a turn may run before the placeholder appears, as a Go duration such as 2s. Empty uses the channel default; raising it suppresses the placeholder for medium-length turns, and lowering it makes the bot appear busier.</td>
+</tr>
+<tr>
+<td><code>voice.stt.provider</code></td>
+<td>string</td>
+<td>Speech-to-text implementation; whisper-local is the only supported value, while deepgram and openai-whisper are accepted but ignored. Empty disables inbound transcription for the project.</td>
+</tr>
+<tr>
+<td><code>voice.stt.model</code></td>
+<td>string</td>
+<td>Provider-specific speech-recognition model: for whisper-local, a model file path or a known whisper.cpp model name such as base, small, medium, or large-v3.</td>
+</tr>
+<tr>
+<td><code>voice.stt.binary_path</code></td>
+<td>string</td>
+<td>Absolute path to the whisper.cpp main CLI binary. Empty looks up whisper-cpp, then main, on PATH.</td>
+</tr>
+<tr>
+<td><code>voice.stt.ffmpeg_path</code></td>
+<td>string</td>
+<td>Absolute path to ffmpeg, used to normalise inbound audio to the 16 kHz mono PCM that whisper.cpp expects. Empty looks up ffmpeg on PATH.</td>
+</tr>
+<tr>
+<td><code>voice.stt.language_hint</code></td>
+<td>string</td>
+<td>Optional BCP-47 language hint for the recogniser. Empty lets whisper.cpp auto-detect the language.</td>
+</tr>
+<tr>
+<td><code>voice.tts.provider</code></td>
+<td>string</td>
+<td>Text-to-speech implementation; piper is the only supported value. Empty disables outbound synthesis for the project.</td>
+</tr>
+<tr>
+<td><code>voice.tts.voice</code></td>
+<td>string</td>
+<td>Voice-model identifier; for Piper it is the .onnx file path or a name the operator's wrapper resolves.</td>
+</tr>
+<tr>
+<td><code>voice.tts.binary_path</code></td>
+<td>string</td>
+<td>Absolute path to the piper binary. Empty looks up piper on PATH.</td>
+</tr>
+<tr>
+<td><code>voice.tts.ffmpeg_path</code></td>
+<td>string</td>
+<td>Absolute path to ffmpeg, used to transcode Piper's WAV output into the channel-native audio format. Empty looks up ffmpeg on PATH.</td>
+</tr>
+<tr>
+<td><code>voice.tts.speed</code></td>
+<td>float</td>
+<td>Playback-speed multiplier; 1.0 is natural speed. Values outside 0.5-2.0 are clipped at synthesis time, and zero falls back to 1.0.</td>
+</tr>
+<tr>
+<td><code>voice.tts.max_text_runes</code></td>
+<td>int</td>
+<td>Maximum text length per synthesis call, in runes. Zero uses the provider default of 1500 runes.</td>
+</tr>
+<tr>
+<td><code>memory.write_channels</code></td>
+<td>list</td>
+<td>Lists channel names (slack, telegram, github, web) that may write durable project memory through the chat remember tool; empty allows none. Personal-scope writes are allowed on any listed channel, while email is not recommended because its sender authentication is not checked.</td>
+</tr>
+<tr>
+<td><code>memory.provenance_clone</code></td>
+<td>string</td>
+<td>Absolute path to a daemon-only clone of the project's repository that the memory provenance verifier reads instead of the workspace and whose trusted branch the hourly sweep fetches. It must exist, be non-bare, have an origin whose normalised URL equals repo_scope, and lie outside the project workspace root; empty reads the workspace and fetches nothing.</td>
+</tr>
+<tr>
+<td><code>memory.provenance_branch</code></td>
+<td>string</td>
+<td>Names the clone's trusted branch. Empty uses workspace.refresh_branch; either way the branch is checked against the clone's origin/HEAD.</td>
+</tr>
+<tr>
+<td><code>memory.mirror_paths</code></td>
+<td>list</td>
+<td>Repository path prefixes, each ending in /, whose Markdown files the hourly provenance sweep ingests into this project's memory from the trusted branch and verifies by provenance. Files marked disclosure: never are skipped; this requires repo_scope, and empty mirrors nothing.</td>
+</tr>
+<tr>
+<td><code>memory.shared_with_namespace</code></td>
+<td>bool</td>
+<td>Makes an agent project read and write its namespace's shared memory (<ns>--home) instead of its own. It is rendered by admin verbs and approved on the phone, and is refused for an operator project and for the home project itself.</td>
+</tr>
+<tr>
+<td><code>firewall.mode</code></td>
+<td>string</td>
+<td>Project memory-firewall mode: off, advisory, enforce, or empty to inherit the daemon default. Empty or an unknown value falls through to the daemon default.</td>
+</tr>
+<tr>
+<td><code>taint_lineage.mode</code></td>
+<td>string</td>
+<td>Taint-lineage mode: off, advisory, enforce, or empty to inherit. Empty or unset uses the daemon default; an invalid value coerces to advisory as a fail-safe.</td>
+</tr>
+<tr>
+<td><code>verifiers</code></td>
+<td>list</td>
+<td>List of declarative outcome checks that run after each agent step finalises; an empty list configures none. A failing verifier fails the step so the scheduler retries it.</td>
+</tr>
+<tr>
+<td><code>assistant.model</code></td>
+<td>string</td>
+<td>Overrides the assistant's default model resolution. Empty falls through to the swarm lead role's model and then to the daemon default.</td>
+</tr>
+<tr>
+<td><code>hallucinationJudge.enabled</code></td>
+<td>bool</td>
+<td>Runs the LLM judge on this project's finished tasks; its verdicts appear on the task. Off by default.</td>
+</tr>
+<tr>
+<td><code>hallucinationJudge.model</code></td>
+<td>string</td>
+<td>Model the judge uses. Empty uses the daemon's default judge model.</td>
+</tr>
+<tr>
+<td><code>hallucinationJudge.prompt</code></td>
+<td>string</td>
+<td>Judge prompt. Empty uses the built-in prompt.</td>
+</tr>
+<tr>
+<td><code>pedantic</code></td>
+<td>bool</td>
+<td>When true, disables swarm recovery for every task under this project: on_fail routing goes straight to the configured terminal failure target instead of surfacing a decision checkpoint with proposed alternatives. Unset leaves recovery on, and workflow- and task-level flags can override this setting.</td>
+</tr>
+<tr>
+<td><code>config_assistant_enabled</code></td>
+<td>bool</td>
+<td>Per-project kill switch for the configuration assistant. Only an explicit false disables it; absent or unparseable values leave it enabled.</td>
+</tr>
+<tr>
+<td><code>acceptCallsFrom</code></td>
+<td>list</td>
+<td>Allowlist of caller project IDs that may invoke this project with a call_project step. Empty rejects all cross-project calls; ["<em>"] accepts any project in the tenant with a load-time warning, and entries may be exact IDs or path.Match-style globs such as "team-</em>".</td>
+</tr>
+<tr>
+<td><code>canCallProjects</code></td>
+<td>list</td>
+<td>Outbound allowlist of project IDs this project may target with a call_project step. Empty allows any target, subject to the callee's acceptCallsFrom gate; entries may be exact IDs or path.Match-style globs, and other targets are refused.</td>
+</tr>
+<tr>
+<td><code>allowSpawn.templates</code></td>
+<td>list</td>
+<td>Allowlist of templates a spawn_project step may use; a template not listed is rejected with TEMPLATE_NOT_ALLOWED. ["*"] allows any template, while an explicit list of approved templates is the recommended shape.</td>
+</tr>
+<tr>
+<td><code>allowSpawn.maxSpawnsPerDay</code></td>
+<td>int</td>
+<td>Maximum number of projects this project can spawn in a rolling 24-hour window. Zero disables the per-day cap.</td>
+</tr>
+<tr>
+<td><code>maxCallDepth</code></td>
+<td>int</td>
+<td>Caps inter-project call-chain depth originating from this project; the counter starts at 0 for an operator- or autonomy-created task and increases by one per call_project hop. A hop that would exceed the cap is refused with DEPTH_EXCEEDED; zero or unset uses the default of 8, and 1 forbids any further hop.</td>
+</tr>
+<tr>
+<td><code>lifecycle.status</code></td>
+<td>string</td>
+<td>Lifecycle state: empty or active is the default, and archived marks the project archived. The sweeper and dispatch gates only test for archived, so any other value is treated as active.</td>
+</tr>
+<tr>
+<td><code>lifecycle.archivedAt</code></td>
+<td>string</td>
+<td>Records when the operator archived the project, as an RFC3339 timestamp string parsed lazily. Zero value when the project is not archived.</td>
+</tr>
+<tr>
+<td><code>lifecycle.scheduledDeleteAt</code></td>
+<td>string</td>
+<td>The time when the sweeper will hard-delete the project, set at archive time as archivedAt plus the grace period and stored as an RFC3339 string. Zero when not archived; a project past this time is wiped on the next sweeper tick.</td>
+</tr>
+<tr>
+<td><code>lifecycle.reason</code></td>
+<td>string</td>
+<td>Optional free-text justification for the archive, shown in the project-detail banner so a reviewer can see why it was archived.</td>
+</tr>
+<tr>
+<td><code>lifecycle.archivedBy</code></td>
+<td>string</td>
+<td>Identifies the principal that triggered the archive, such as an API key label or operator email, when the admin surface captures it. Empty when the archive path does not capture identity, such as the CLI without an admin gate.</td>
+</tr>
+<tr>
+<td><code>backlogDeposits.maxPerTask</code></td>
+<td>int</td>
+<td>Caps how many backlog lines a single task may append in one deposit call. Zero resolves to the package default of 10.</td>
+</tr>
+<tr>
+<td><code>narrator.chat_push</code></td>
+<td>bool</td>
+<td>Opts this project's chat-originated tasks into pushing milestone narration lines back to the originating chat channel. Default false; it has no effect when no_narration is true or when the task is not chat-originated.</td>
+</tr>
+<tr>
+<td><code>narrator.no_narration</code></td>
+<td>bool</td>
+<td>Suppresses the Narrated Execution worker for this project, so no narration lines are persisted or published, the story view falls back to the technical view, and chat_push is moot. Default false; it is independent of the daemon-wide narrator.enabled flag, which gates the whole worker.</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.indexes", "navigation.top", "search.suggest", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -329,7 +329,19 @@
          <lastmod>2026-12-15</lastmod>
     </url>
     <url>
+         <loc>https://docs.vornik.io/reference/environment/</loc>
+         <lastmod>2026-12-15</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.vornik.io/reference/project-file/</loc>
+         <lastmod>2026-12-15</lastmod>
+    </url>
+    <url>
          <loc>https://docs.vornik.io/reference/reference-architecture/</loc>
+         <lastmod>2026-12-15</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.vornik.io/reference/swarm-file/</loc>
          <lastmod>2026-12-15</lastmod>
     </url>
     <url>
@@ -338,6 +350,10 @@
     </url>
     <url>
          <loc>https://docs.vornik.io/reference/vornikctl/</loc>
+         <lastmod>2026-12-15</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.vornik.io/reference/workflow-file/</loc>
          <lastmod>2026-12-15</lastmod>
     </url>
     <url>
