@@ -4279,6 +4279,13 @@ through the <code>companion-broker</code> and <code>companion-result-wait</code>
 <code>/api/v1/capabilities</code> and fall back on an older daemon. <code>vornikctl companion
 grant --no-delegate</code> refuses to hand out a key from a daemon too old to honour
 the flag: it revokes the key and tells you to upgrade.</p>
+<p><strong>Offering a key fewer tools.</strong> Every tool a client is offered costs it
+prompt space on every turn. <code>vornikctl companion grant --tools
+recall,remember</code> makes a key that is offered, and may call, only those
+tools (each must be one its other settings allow; any other call answers
+<code>TOOL_NOT_ALLOWED</code>). An OAuth member entry takes the same list as <code>tools:</code>.
+Like <code>--no-delegate</code>, <code>--tools</code> revokes a key from a daemon too old to
+honour it.</p>
 <p><strong>What this does and does not promise.</strong> The front agent never holds the
 credential and never sees content outside the declared egress schema. That is
 not the same as "nothing sensitive reaches it": a summary of a sensitive email

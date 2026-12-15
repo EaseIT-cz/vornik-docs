@@ -3536,7 +3536,13 @@ do; until <code>member_default</code> is set, every sign-in is refused:</p>
 <span class="w">        </span><span class="nt">memory_read</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">        </span><span class="nt">memory_write</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">        </span><span class="nt">budget_usd</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+<span class="w">        </span><span class="nt">tools</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">recall</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">remember</span><span class="p p-Indicator">]</span><span class="w">   </span><span class="c1"># optional: offer only these</span>
 </code></pre></div>
+<p>An entry with no <code>workflows</code> makes a memory-only key: it cannot start
+tasks, and the app is not offered the task tools. List the workflows
+the app may run (<code>workflows: [research]</code>) when it should. <code>tools</code>
+narrows what the app is offered to the listed tools; each must be one
+the key may call.</p>
 <p>The approval page offers <code>member_default</code> first, then each listed project
 the person belongs to, and the app's key is made in the project they pick.
 <code>member_default</code> stays required. Approving gives the app that project's
