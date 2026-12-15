@@ -3034,6 +3034,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#github_app_registrations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        github_app_registrations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#gateway" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4327,6 +4338,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#github_app_registrations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        github_app_registrations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#gateway" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4368,13 +4390,14 @@
 <!-- Generated from source — do not edit by hand. -->
 
 <h1 id="configuration-reference">Configuration reference<a class="headerlink" href="#configuration-reference" title="Permanent link">&para;</a></h1>
-<p>vornik reads its configuration from <code>config.yaml</code>. The keys below are the customer-facing settings, by dotted YAML path. Where an environment variable overrides a key it is listed; an override wins over the file, and <code>vornikctl config show --provenance</code> shows which one supplied each value on the running daemon.</p>
+<p>vornik reads its configuration from <code>config.yaml</code>. The keys below are the customer-facing settings, by dotted YAML path; <code>[]</code> marks a field of each entry of a list or map. Default is the value the daemon uses when the file does not set the key; "—" means none (an empty string, a zero or an empty list), and "per entry" marks a field each entry sets for itself. Where an environment variable overrides a key it is listed; an override wins over the file, and <code>vornikctl config show --provenance</code> shows which one supplied each value on the running daemon.</p>
 <h2 id="steering_notifications_enabled">steering_notifications_enabled<a class="headerlink" href="#steering_notifications_enabled" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -4383,6 +4406,7 @@
 <tr>
 <td><code>steering_notifications_enabled</code></td>
 <td>bool</td>
+<td><code>true</code></td>
 <td>Push a chat/DM prompt when a task needs operator steering (input/approval). Default true.</td>
 <td>—</td>
 </tr>
@@ -4394,6 +4418,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -4402,6 +4427,7 @@
 <tr>
 <td><code>steering_operator_alert</code></td>
 <td>struct</td>
+<td>—</td>
 <td>Fallback chat recipient alerted when an ownerless autonomy task needs steering (channel/session[/address]).</td>
 <td>—</td>
 </tr>
@@ -4413,6 +4439,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -4421,7 +4448,29 @@
 <tr>
 <td><code>cluster</code></td>
 <td>struct</td>
+<td>—</td>
 <td>Cluster-diagnostics: expected endpoints + monitor interval.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>cluster.expected_endpoints</code></td>
+<td>list</td>
+<td>—</td>
+<td>Endpoints the cluster should expose, validated by the cluster monitor and cluster check.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>cluster.expected_endpoints[].kind</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>https | readyz | mtls-relay | db</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>cluster.monitor_interval_seconds</code></td>
+<td>int</td>
+<td>—</td>
+<td>Cluster endpoint monitor probe interval in seconds. 0 means 30.</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -4432,6 +4481,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -4440,7 +4490,162 @@
 <tr>
 <td><code>control_plane</code></td>
 <td>struct</td>
+<td>—</td>
 <td>Control-plane worker knobs (self-healing incident detection).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>control_plane.self_heal_enabled</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Auto-run the diagnoser on a sustained per-project failed-rate breach and file a review-only diagnosis proposal. Opt-in; default false.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>control_plane.system_project_id</code></td>
+<td>string</td>
+<td>—</td>
+<td>Project id the self-healer must never diagnose (loop-safety). Usually empty.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>control_plane.max_incidents_per_hour</code></td>
+<td>int</td>
+<td>—</td>
+<td>Global cap on self-heal incidents opened per rolling hour. 0 means 3.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>control_plane.cost_tuning_enabled</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Enable the propose-only cost/quality prompt-token-budget detector (files review-only DRAFT proposals). Opt-in; default false.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>control_plane.cost_tuning_canary</code></td>
+<td>struct</td>
+<td>—</td>
+<td>Cost/quality canary + regression auto-rollback guard: after an applied cost-tuning proposal, watch quality and auto-roll-back a regression. Opt-in; default off.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>control_plane.cost_tuning_canary.enabled</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Enable the cost/quality canary + regression auto-rollback guard. Opt-in; default false. Live-reloadable and re-checked at trip time.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>control_plane.cost_tuning_canary.swarms</code></td>
+<td>list</td>
+<td>—</td>
+<td>Per-swarm allow-list for the canary guard; empty means every swarm the canary covers by default. Consulted at discover and trip time.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>control_plane.cost_tuning_canary.scan_interval</code></td>
+<td>string</td>
+<td>—</td>
+<td>Canary guard scan/tick interval (Go duration). Empty means 15m.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>control_plane.cost_tuning_canary.window</code></td>
+<td>string</td>
+<td>—</td>
+<td>Canary baseline look-back and post-apply watch window W (Go duration). Empty means 168h.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>control_plane.cost_tuning_canary.min_samples</code></td>
+<td>int</td>
+<td>—</td>
+<td>Per-window A1 (step-tier) min-sample floor. 0 means 20.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>control_plane.cost_tuning_canary.a2_min_samples</code></td>
+<td>int</td>
+<td>—</td>
+<td>Per-series A2 (task-tier) min-sample floor. 0 means 10.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>control_plane.cost_tuning_canary.a2_subwindows</code></td>
+<td>int</td>
+<td>—</td>
+<td>Number of equal sub-windows the A2 backstop must find regression sustained across. 0 means 4.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>control_plane.cost_tuning_canary.margin_a1</code></td>
+<td>float</td>
+<td>—</td>
+<td>A1 quality-rate drop margin that trips a regression. 0 means 0.05. Must be &lt; margin_a2.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>control_plane.cost_tuning_canary.margin_a2</code></td>
+<td>float</td>
+<td>—</td>
+<td>A2 (task-tier) quality-rate drop margin (larger than margin_a1). 0 means 0.10.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>control_plane.cost_tuning_canary.margin_cost</code></td>
+<td>float</td>
+<td>—</td>
+<td>EffectiveCost increase margin that trips a cost regression. 0 means 0.15.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>control_plane.cost_tuning_canary.cooldown</code></td>
+<td>string</td>
+<td>—</td>
+<td>Per-(swarm,role,knob) detector cooldown after a regressed rollback (Go duration). Empty means 336h.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>control_plane.cost_tuning_canary.max_canary_age</code></td>
+<td>string</td>
+<td>—</td>
+<td>Failsafe: an open canary older than this force-closes to insufficient_data (Go duration). Empty means 336h.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>control_plane.cost_tuning_auto_apply</code></td>
+<td>struct</td>
+<td>—</td>
+<td>Cost/quality Phase-4 auto-apply: auto-apply a proven-safe (&gt;=K passed canaries, M=1) cost-tuning proposal without a human. Opt-in; default off; empty swarms allow-list means NONE; requires cost_tuning_canary.enabled.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>control_plane.cost_tuning_auto_apply.enabled</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Enable cost/quality Phase-4 auto-apply. Opt-in; default false. Live-reloadable, re-checked at apply time. Also requires cost_tuning_canary.enabled.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>control_plane.cost_tuning_auto_apply.swarms</code></td>
+<td>list</td>
+<td>—</td>
+<td>Per-swarm allow-list for auto-apply. EMPTY MEANS NONE (safety inversion) — auto-apply is opt-in per swarm.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>control_plane.cost_tuning_auto_apply.min_passed_canaries</code></td>
+<td>int</td>
+<td>—</td>
+<td>K: prior canary-PASSED applies a knob needs before auto-apply. 0 means 2; must be &gt;= 1.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>control_plane.cost_tuning_auto_apply.scan_interval</code></td>
+<td>string</td>
+<td>—</td>
+<td>Auto-apply worker scan interval (Go duration). Empty means 15m.</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -4451,6 +4656,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -4459,7 +4665,15 @@
 <tr>
 <td><code>registry</code></td>
 <td>struct</td>
+<td>—</td>
 <td>Config-tree loading policy (what a rejected project file does at boot).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>registry.refuse_start_on_rejected_project</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Refuse to START when a deployed config file cannot be loaded, instead of starting with that project dark. Default false.</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -4470,6 +4684,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -4478,6 +4693,7 @@
 <tr>
 <td><code>named_secrets</code></td>
 <td>list</td>
+<td>—</td>
 <td>Per-secret allowlist of env credentials injected into agent containers, scoped by project.</td>
 <td>—</td>
 </tr>
@@ -4489,6 +4705,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -4497,42 +4714,49 @@
 <tr>
 <td><code>doctor.thresholds.unclassified_share</code></td>
 <td>float</td>
+<td>—</td>
 <td>Share of classified step failures that may be unclassified before unclassified_step_failures warns (0-1). Default 0.05.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>doctor.thresholds.unclassified_share_window_days</code></td>
 <td>int</td>
+<td>—</td>
 <td>How many days of failures unclassified_step_failures divides over. Default 30.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>doctor.thresholds.model_failure_rate</code></td>
 <td>float</td>
+<td>—</td>
 <td>Failed fraction at or above which model_health and model_calls_live flag a model (0-1). Default 0.5.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>doctor.thresholds.model_min_samples</code></td>
 <td>int</td>
+<td>—</td>
 <td>Smallest call count model_health and model_calls_live will judge a model on. Default 5.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>doctor.thresholds.cost_attribution_fraction</code></td>
 <td>float</td>
+<td>—</td>
 <td>Share of recent cost rows that must carry a DB-backed key before cost_attribution is satisfied (0-1). Default 0.9.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>doctor.thresholds.cost_attribution_min_total</code></td>
 <td>int</td>
+<td>—</td>
 <td>Sample floor below which cost_attribution stays OK regardless of distribution. Default 10.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>doctor.thresholds.fallback_rung_min_attempts</code></td>
 <td>int</td>
+<td>—</td>
 <td>Attempts a fallback rung needs before a zero-success record is reported. Default 2.</td>
 <td>—</td>
 </tr>
@@ -4544,6 +4768,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -4552,6 +4777,7 @@
 <tr>
 <td><code>telemetry</code></td>
 <td>struct</td>
+<td>—</td>
 <td>Anonymous install and project-creation telemetry. Enabled by default; set enabled=false to opt out.</td>
 <td>—</td>
 </tr>
@@ -4563,6 +4789,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -4571,54 +4798,63 @@
 <tr>
 <td><code>server.address</code></td>
 <td>string</td>
+<td><code>:8080</code></td>
 <td>TCP listen address for the HTTP API.</td>
 <td><code>VORNIK_SERVER_ADDRESS</code></td>
 </tr>
 <tr>
 <td><code>server.read_timeout</code></td>
 <td>string</td>
+<td><code>30s</code></td>
 <td>Max time to read a request.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>server.write_timeout</code></td>
 <td>string</td>
+<td><code>360s</code></td>
 <td>Max time to write a response.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>server.unix_socket</code></td>
 <td>string</td>
+<td>—</td>
 <td>Optional Unix socket path the API is also served on, alongside the TCP address. Required for zero-egress agents.</td>
 <td><code>VORNIK_SERVER_UNIX_SOCKET</code></td>
 </tr>
 <tr>
 <td><code>server.real_ip.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Honour the trusted client-IP header from trusted_proxies. Off ⇒ always key on RemoteAddr.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>server.real_ip.trusted_proxies</code></td>
 <td>list</td>
+<td>—</td>
 <td>CIDRs/IPs trusted to set the real-IP header. List ONLY the cloudflared host.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>server.real_ip.header</code></td>
 <td>string</td>
+<td>—</td>
 <td>Trusted client-IP header. Default CF-Connecting-IP.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>server.public_base_url</code></td>
 <td>string</td>
+<td>—</td>
 <td>Public origin (scheme://host[:port]) for git clone/push HTTPS URLs; used only to render the clone URL on the project page.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>server.accepted_hosts</code></td>
 <td>list</td>
+<td>—</td>
 <td>Extra Host names the daemon answers on its unauthenticated surfaces: every route when api.auth_enabled is false, and the metrics endpoints whenever they need no credential (DNS-rebinding guard). IP literals, localhost and the public base URL's host are always accepted.</td>
 <td>—</td>
 </tr>
@@ -4630,6 +4866,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -4638,48 +4875,56 @@
 <tr>
 <td><code>database.host</code></td>
 <td>string</td>
+<td><code>localhost</code></td>
 <td>PostgreSQL host.</td>
 <td><code>VORNIK_DATABASE_HOST</code></td>
 </tr>
 <tr>
 <td><code>database.port</code></td>
 <td>int</td>
+<td><code>5432</code></td>
 <td>PostgreSQL port.</td>
 <td><code>VORNIK_DATABASE_PORT</code></td>
 </tr>
 <tr>
 <td><code>database.name</code></td>
 <td>string</td>
+<td><code>vornik</code></td>
 <td>Database name.</td>
 <td><code>VORNIK_DATABASE_NAME</code></td>
 </tr>
 <tr>
 <td><code>database.user</code></td>
 <td>string</td>
+<td><code>vornik</code></td>
 <td>Database user.</td>
 <td><code>VORNIK_DATABASE_USER</code></td>
 </tr>
 <tr>
 <td><code>database.password</code></td>
 <td>string</td>
+<td><code>vornik</code></td>
 <td>Password. Prefer the VORNIK_DATABASE_PASSWORD environment variable.</td>
 <td><code>VORNIK_DATABASE_PASSWORD</code></td>
 </tr>
 <tr>
 <td><code>database.sslmode</code></td>
 <td>string</td>
+<td><code>disable</code></td>
 <td>One of disable, require, verify-ca, verify-full.</td>
 <td><code>VORNIK_DATABASE_SSLMODE</code></td>
 </tr>
 <tr>
 <td><code>database.max_open_conns</code></td>
 <td>int</td>
+<td>—</td>
 <td>Most PostgreSQL connections this daemon opens. 0 means the default, 25 (not unlimited). Several daemons on one server must fit together within its max_connections; vornikctl doctor (db_pool_headroom) checks it.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>database.max_idle_conns</code></td>
 <td>int</td>
+<td>—</td>
 <td>Idle PostgreSQL connections kept open. 0 means the default, 5 (or max_open_conns if smaller). Must not exceed max_open_conns. Both settings apply at the next start.</td>
 <td>—</td>
 </tr>
@@ -4691,6 +4936,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -4699,60 +4945,70 @@
 <tr>
 <td><code>storage.artifacts_path</code></td>
 <td>string</td>
+<td><code>/var/lib/vornik/artifacts</code></td>
 <td>Local directory for artifacts when using the filesystem backend.</td>
 <td><code>VORNIK_ARTIFACTS_PATH</code></td>
 </tr>
 <tr>
 <td><code>storage.backend</code></td>
 <td>string</td>
+<td>—</td>
 <td>filesystem (local disk) or s3 (S3-compatible object store, including MinIO).</td>
 <td><code>VORNIK_STORAGE_BACKEND</code></td>
 </tr>
 <tr>
 <td><code>storage.s3.endpoint</code></td>
 <td>string</td>
+<td>—</td>
 <td>S3 endpoint URL. Leave empty for AWS S3; set for MinIO/non-AWS.</td>
 <td><code>VORNIK_STORAGE_S3_ENDPOINT</code></td>
 </tr>
 <tr>
 <td><code>storage.s3.region</code></td>
 <td>string</td>
+<td>—</td>
 <td>AWS region. Required when backend is s3.</td>
 <td><code>VORNIK_STORAGE_S3_REGION</code></td>
 </tr>
 <tr>
 <td><code>storage.s3.bucket</code></td>
 <td>string</td>
+<td>—</td>
 <td>Bucket holding artifacts. Required when backend is s3; must already exist.</td>
 <td><code>VORNIK_STORAGE_S3_BUCKET</code></td>
 </tr>
 <tr>
 <td><code>storage.s3.prefix</code></td>
 <td>string</td>
+<td>—</td>
 <td>Optional key prefix to namespace one bucket across deployments.</td>
 <td><code>VORNIK_STORAGE_S3_PREFIX</code></td>
 </tr>
 <tr>
 <td><code>storage.s3.access_key_id</code></td>
 <td>string</td>
+<td>—</td>
 <td>Access key. Prefer VORNIK_STORAGE_S3_ACCESS_KEY_ID.</td>
 <td><code>VORNIK_STORAGE_S3_ACCESS_KEY_ID</code></td>
 </tr>
 <tr>
 <td><code>storage.s3.secret_access_key</code></td>
 <td>string</td>
+<td>—</td>
 <td>Secret key. Prefer VORNIK_STORAGE_S3_SECRET_ACCESS_KEY.</td>
 <td><code>VORNIK_STORAGE_S3_SECRET_ACCESS_KEY</code></td>
 </tr>
 <tr>
 <td><code>storage.s3.use_path_style</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Force path-style addressing. Set true for MinIO.</td>
 <td><code>VORNIK_STORAGE_S3_USE_PATH_STYLE</code></td>
 </tr>
 <tr>
 <td><code>storage.s3.force_ssl</code></td>
 <td>bool</td>
+<td>—</td>
 <td>Require HTTPS. Set false only for local MinIO development.</td>
 <td><code>VORNIK_STORAGE_S3_FORCE_SSL</code></td>
 </tr>
@@ -4764,6 +5020,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -4772,60 +5029,70 @@
 <tr>
 <td><code>artifacts.artifacts_path</code></td>
 <td>string</td>
+<td>—</td>
 <td>Local directory for artifacts when using the filesystem backend.</td>
 <td><code>VORNIK_ARTIFACTS_PATH</code></td>
 </tr>
 <tr>
 <td><code>artifacts.backend</code></td>
 <td>string</td>
+<td>—</td>
 <td>filesystem (local disk) or s3 (S3-compatible object store, including MinIO).</td>
 <td><code>VORNIK_STORAGE_BACKEND</code></td>
 </tr>
 <tr>
 <td><code>artifacts.s3.endpoint</code></td>
 <td>string</td>
+<td>—</td>
 <td>S3 endpoint URL. Leave empty for AWS S3; set for MinIO/non-AWS.</td>
 <td><code>VORNIK_STORAGE_S3_ENDPOINT</code></td>
 </tr>
 <tr>
 <td><code>artifacts.s3.region</code></td>
 <td>string</td>
+<td>—</td>
 <td>AWS region. Required when backend is s3.</td>
 <td><code>VORNIK_STORAGE_S3_REGION</code></td>
 </tr>
 <tr>
 <td><code>artifacts.s3.bucket</code></td>
 <td>string</td>
+<td>—</td>
 <td>Bucket holding artifacts. Required when backend is s3; must already exist.</td>
 <td><code>VORNIK_STORAGE_S3_BUCKET</code></td>
 </tr>
 <tr>
 <td><code>artifacts.s3.prefix</code></td>
 <td>string</td>
+<td>—</td>
 <td>Optional key prefix to namespace one bucket across deployments.</td>
 <td><code>VORNIK_STORAGE_S3_PREFIX</code></td>
 </tr>
 <tr>
 <td><code>artifacts.s3.access_key_id</code></td>
 <td>string</td>
+<td>—</td>
 <td>Access key. Prefer VORNIK_STORAGE_S3_ACCESS_KEY_ID.</td>
 <td><code>VORNIK_STORAGE_S3_ACCESS_KEY_ID</code></td>
 </tr>
 <tr>
 <td><code>artifacts.s3.secret_access_key</code></td>
 <td>string</td>
+<td>—</td>
 <td>Secret key. Prefer VORNIK_STORAGE_S3_SECRET_ACCESS_KEY.</td>
 <td><code>VORNIK_STORAGE_S3_SECRET_ACCESS_KEY</code></td>
 </tr>
 <tr>
 <td><code>artifacts.s3.use_path_style</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Force path-style addressing. Set true for MinIO.</td>
 <td><code>VORNIK_STORAGE_S3_USE_PATH_STYLE</code></td>
 </tr>
 <tr>
 <td><code>artifacts.s3.force_ssl</code></td>
 <td>bool</td>
+<td>—</td>
 <td>Require HTTPS. Set false only for local MinIO development.</td>
 <td><code>VORNIK_STORAGE_S3_FORCE_SSL</code></td>
 </tr>
@@ -4837,6 +5104,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -4845,162 +5113,287 @@
 <tr>
 <td><code>runtime.run_as_user</code></td>
 <td>string</td>
+<td>—</td>
 <td>Override the container user (uid, uid:gid, or user:group). Use to force non-root on root-default images.</td>
 <td><code>VORNIK_RUNTIME_RUN_AS_USER</code></td>
 </tr>
 <tr>
 <td><code>runtime.default_network</code></td>
 <td>string</td>
+<td>—</td>
 <td>Default network policy for agent roles: host, none, or daemon-only (zero egress; requires server.unix_socket).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.image_timeout</code></td>
 <td>string</td>
+<td>—</td>
 <td>Bound on a podman run or pull of the agent image, which may download it (a Go duration). Empty = 15m. Raise it on a slow registry link.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.agent_memory_limit</code></td>
 <td>string</td>
+<td>—</td>
 <td>Per-agent-container memory cap (e.g. 2GiB); a bounded container gets no swap. Absent derives from host memory and concurrency; "none" disables the limit.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.agent_read_only_root</code></td>
 <td>bool</td>
+<td>—</td>
 <td>Run agent containers with a read-only root filesystem (writable /tmp, /var/tmp and home on disk-backed volumes). Default off; always on in managed hosting.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.agent_pids_limit</code></td>
 <td>int</td>
+<td>—</td>
 <td>Agent container PID limit. 0 (default) leaves podman's own default; managed hosting uses 2048.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.agent_llm.endpoint</code></td>
 <td>string</td>
+<td>—</td>
 <td>OpenAI-compatible base URL for the LLM agents call. Falls back to the chat section when empty.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.agent_llm.api_key</code></td>
 <td>string</td>
+<td>—</td>
 <td>API key for the agent LLM endpoint.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.agent_llm.model</code></td>
 <td>string</td>
+<td>—</td>
 <td>Default model for agents.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.agent_llm.context_size</code></td>
 <td>int</td>
+<td>—</td>
 <td>Context-window tokens.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.agent_llm.max_tokens</code></td>
 <td>int</td>
+<td>—</td>
 <td>Max output tokens per call.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.agent_llm.timeout</code></td>
 <td>string</td>
+<td>—</td>
 <td>Bound on a single LLM call from inside an agent.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.agent_llm.tool_result_max_bytes</code></td>
 <td>int</td>
+<td>—</td>
 <td>Max bytes of a tool result fed back to the model (0 = agent default 256 KiB).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>runtime.agent_llm.model_limits[].reasoning</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Default reasoning level on this model, for agent roles and the daemon's own chat calls: off, low, medium or high (empty = the model's own default).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>runtime.agent_llm.model_limits[].reasoning_template_variable</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Chat-template variable that switches this model's reasoning on a llama.cpp-style server (e.g. enable_thinking); empty = reasoning_effort only, until a refusal names one (learned until restart).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>runtime.agent_llm.model_limits[].sampling</code></td>
+<td>struct</td>
+<td>—</td>
+<td>Sampling settings sent on every OpenAI-compatible request to this model unless the request sets the field: temperature, top_p, top_k, min_p, presence_penalty, frequency_penalty, repetition_penalty. Other providers ignore them.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>runtime.agent_llm.model_limits[].sampling.temperature</code></td>
+<td>float</td>
+<td>per entry</td>
+<td>0 to 2.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>runtime.agent_llm.model_limits[].sampling.top_p</code></td>
+<td>float</td>
+<td>per entry</td>
+<td>0 to 1.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>runtime.agent_llm.model_limits[].sampling.top_k</code></td>
+<td>int</td>
+<td>per entry</td>
+<td>At least 1. Not an OpenAI field: for engines that read it (llama.cpp, vLLM).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>runtime.agent_llm.model_limits[].sampling.min_p</code></td>
+<td>float</td>
+<td>per entry</td>
+<td>0 to 1. Not an OpenAI field.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>runtime.agent_llm.model_limits[].sampling.presence_penalty</code></td>
+<td>float</td>
+<td>per entry</td>
+<td>-2 to 2.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>runtime.agent_llm.model_limits[].sampling.frequency_penalty</code></td>
+<td>float</td>
+<td>per entry</td>
+<td>-2 to 2.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>runtime.agent_llm.model_limits[].sampling.repetition_penalty</code></td>
+<td>float</td>
+<td>per entry</td>
+<td>Above 0, at most 2; 1.0 is neutral. Not an OpenAI field.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.agent_llm.tiers</code></td>
 <td>map</td>
+<td>—</td>
 <td>modelTier -&gt; model and fallback for roles that name a tier.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>runtime.agent_llm.tiers[].model</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Model id.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>runtime.agent_llm.tiers[].fallback</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Fallback model id; empty for none.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.agent_llm.roles</code></td>
 <td>map</td>
+<td>—</td>
 <td>"<swarm>/<role>" -&gt; model and fallback, ahead of the tier map.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>runtime.agent_llm.roles[].model</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Model id.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>runtime.agent_llm.roles[].fallback</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Fallback model id; empty for none.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.agent_llm.health.enabled</code></td>
 <td>bool</td>
+<td>—</td>
 <td>Activate the model-health circuit breaker (default on; false disables).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.agent_llm.health.window</code></td>
 <td>string</td>
+<td>—</td>
 <td>Rolling failure window, e.g. 60s (default 60s).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.agent_llm.health.min_samples</code></td>
 <td>int</td>
+<td>—</td>
 <td>Minimum in-window failures before the breaker can trip (default 5).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.agent_llm.health.failure_rate</code></td>
 <td>float</td>
+<td>—</td>
 <td>Failure fraction at/above which the breaker trips (default 0.5).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.agent_llm.health.open_cooldown</code></td>
 <td>string</td>
+<td>—</td>
 <td>How long the circuit stays open before a half-open probe, e.g. 30s (default 30s).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.warm_pool.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Reuse warm containers for faster task start.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.warm_pool.idle_timeout</code></td>
 <td>string</td>
+<td>—</td>
 <td>How long an idle warm container is kept.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.warm_pool.max_per_role</code></td>
 <td>int</td>
+<td>—</td>
 <td>Max warm containers per project and role.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.project_workspace_path</code></td>
 <td>string</td>
+<td>—</td>
 <td>Base directory for per-project persistent workspaces.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.dependency_cache_path</code></td>
 <td>string</td>
+<td>—</td>
 <td>Directory for installed project dependency trees (empty: a deps/ sibling of project_workspace_path).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.delegation_depth_limit</code></td>
 <td>int</td>
+<td>—</td>
 <td>Max nesting depth for delegation chains (0 = default).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>runtime.delegation_fanout_limit</code></td>
 <td>int</td>
+<td>—</td>
 <td>Max child tasks one parent may spawn in a batch (0 = default).</td>
 <td>—</td>
 </tr>
@@ -5012,6 +5405,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -5020,66 +5414,77 @@
 <tr>
 <td><code>scheduler.max_concurrent_tasks</code></td>
 <td>int</td>
+<td><code>4</code></td>
 <td>Maximum tasks running at once across all projects.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>scheduler.lease_timeout</code></td>
 <td>string</td>
+<td><code>5m</code></td>
 <td>How long a task lease is held before it is considered stale.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>scheduler.speed_aware_timeouts.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Scale time budgets by measured decode speed. Off by default; off is byte-identical to not having the feature.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>scheduler.speed_aware_timeouts.reference_tokens_per_sec</code></td>
 <td>float</td>
+<td>—</td>
 <td>Decode rate the shipped base timeouts were calibrated against. Must be declared; a local measurement cannot serve as its own reference.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>scheduler.speed_aware_timeouts.min_factor</code></td>
 <td>float</td>
+<td><code>0.5</code></td>
 <td>Floor, so fast hardware cannot starve a step of startup time.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>scheduler.speed_aware_timeouts.max_factor</code></td>
 <td>float</td>
+<td><code>8</code></td>
 <td>Ceiling. Deliberately below what the slowest hardware demands: hitting it is reported, because the honest answer there is that the hardware cannot run the workload at this shape.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>scheduler.speed_aware_timeouts.observed_tokens_per_sec</code></td>
 <td>float</td>
+<td>—</td>
 <td>This host's measured decode rate (see: vornikctl profile). Zero disables scaling.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>scheduler.speed_aware_timeouts.min_samples</code></td>
 <td>int</td>
+<td><code>30</code></td>
 <td>Steps required before a fitted profile is trusted at all.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>scheduler.speed_aware_timeouts.window</code></td>
 <td>string</td>
+<td><code>24h</code></td>
 <td>Rolling window the profile is fitted over.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>scheduler.default_step_timeout</code></td>
 <td>string</td>
+<td>—</td>
 <td>Ceiling for a step whose workflow declares no timeout. Empty = 30m.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>scheduler.execution_timeout</code></td>
 <td>string</td>
+<td>—</td>
 <td>Ceiling for a whole execution whose workflow declares no maxWallClock (a workflow's own value always wins). Empty = no ceiling.</td>
 <td>—</td>
 </tr>
@@ -5091,6 +5496,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -5099,24 +5505,28 @@
 <tr>
 <td><code>watchdog.enabled</code></td>
 <td>bool</td>
+<td><code>true</code></td>
 <td>Periodic scan for stuck executions.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>watchdog.interval</code></td>
 <td>string</td>
+<td><code>60s</code></td>
 <td>Gap between scans.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>watchdog.stuck_threshold</code></td>
 <td>string</td>
+<td><code>30m</code></td>
 <td>Idle time before an execution is flagged.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>watchdog.action</code></td>
 <td>string</td>
+<td><code>fail</code></td>
 <td>warn (log only) or fail (mark the task terminal).</td>
 <td>—</td>
 </tr>
@@ -5128,6 +5538,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -5136,18 +5547,21 @@
 <tr>
 <td><code>effective_cost.enabled</code></td>
 <td>bool</td>
+<td><code>true</code></td>
 <td>Turn the drift monitor on.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>effective_cost.interval</code></td>
 <td>string</td>
+<td><code>1h</code></td>
 <td>Evaluation cadence.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>effective_cost.ratio_threshold</code></td>
 <td>float</td>
+<td><code>2</code></td>
 <td>Current/baseline cost ratio that triggers an alert.</td>
 <td>—</td>
 </tr>
@@ -5159,6 +5573,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -5167,30 +5582,35 @@
 <tr>
 <td><code>secrets.enabled</code></td>
 <td>bool</td>
+<td><code>true</code></td>
 <td>Turn detection on.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>secrets.allowlist</code></td>
 <td>list</td>
+<td>—</td>
 <td>Extra regexes appended to the default allowlist.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>secrets.checkpoints</code></td>
 <td>map</td>
+<td>—</td>
 <td>Map a channel to an action: detect, redact, or block.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>secrets.trusted_output_tools</code></td>
 <td>list</td>
+<td>—</td>
 <td>Tool-name prefixes whose tool-audit OUTPUT is exempt from generic_kv/entropy redaction (strong credential patterns still redact; input always scanned).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>secrets.tool_credentials</code></td>
 <td>list</td>
+<td>—</td>
 <td>Map a trusted tool to a credential field in its output to capture and surface code-formatted + copyable (strong-pattern values are never captured).</td>
 <td>—</td>
 </tr>
@@ -5202,6 +5622,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -5210,108 +5631,126 @@
 <tr>
 <td><code>retention.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Turn the background sweeper on.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>retention.interval</code></td>
 <td>string</td>
+<td>—</td>
 <td>How often the sweeper runs.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>retention.task_llm_usage_days</code></td>
 <td>int</td>
+<td>—</td>
 <td>Days to keep per-task LLM usage rows.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>retention.tool_audit_days</code></td>
 <td>int</td>
+<td>—</td>
 <td>Days to keep tool-call audit rows, memory recall audit rows and autonomy evaluation rows; clamped up to tool_audit_floor_days.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>retention.tool_audit_floor_days</code></td>
 <td>int</td>
+<td>—</td>
 <td>Minimum days to keep tool-call audit rows (0 = 180, six months).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>retention.tool_audit_floor_override</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Allow tool_audit_floor_days below six months (logs a warning).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>retention.tool_audit_floor_override_basis</code></td>
 <td>string</td>
+<td>—</td>
 <td>Why six months does not apply (a law requiring less, or not a high-risk deployment); required for the override.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>retention.tasks_days</code></td>
 <td>int</td>
+<td>—</td>
 <td>Days to keep task rows.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>retention.executions_days</code></td>
 <td>int</td>
+<td>—</td>
 <td>Days to keep execution rows.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>retention.artifacts_days</code></td>
 <td>int</td>
+<td>—</td>
 <td>Days to keep artifacts.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>retention.response_cache_days</code></td>
 <td>int</td>
+<td>—</td>
 <td>Days to keep cached LLM responses (30d recommended on busy deployments).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>retention.execution_ratings_days</code></td>
 <td>int</td>
+<td>—</td>
 <td>Days to keep execution ratings. 0 means the 400-day default, not forever.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>retention.embedding_cache_days</code></td>
 <td>int</td>
+<td>—</td>
 <td>Days to keep a cached embedding after its last use (0 = keep forever). Set it wherever personal data is processed: cached recall queries often name a person and no erasure reaches them (30 in the recommended profile). Postgres only.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>retention.blackbox_trace_cache_days</code></td>
 <td>int</td>
+<td>—</td>
 <td>Days to keep assembled black-box traces (0 = 1 day, the cache TTL).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>retention.project_gists_days</code></td>
 <td>int</td>
+<td>—</td>
 <td>Days a project gist or its narrative may go unrefreshed before it is removed (0 = 7).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>retention.upgrade_dump_keep</code></td>
 <td>int</td>
+<td>—</td>
 <td>Upgrade database dumps kept at most, newest first (0 = 2).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>retention.upgrade_dump_grace_days</code></td>
 <td>int</td>
+<td>—</td>
 <td>Days an upgrade database dump is kept after its upgrade succeeded (0 = 14).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>retention.upgrade_dump_dir</code></td>
 <td>string</td>
+<td>—</td>
 <td>Directory holding the vornik-upgrade-backup-* directories (empty = the daemon user's home).</td>
 <td>—</td>
 </tr>
@@ -5323,6 +5762,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -5331,13 +5771,43 @@
 <tr>
 <td><code>workspace_ingest.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Turn on automatic ingestion of Workspace documents. Off by default; ingest-on-request works regardless.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>workspace_ingest.sources</code></td>
 <td>list</td>
+<td>—</td>
 <td>Explicit source rules. No rules means nothing is ingested automatically.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>workspace_ingest.sources[].kind</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Source type: folder, shared_drive, or label. A free-text query is deliberately not permitted.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>workspace_ingest.sources[].id</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>The folder ID, shared-drive ID, or label ID this rule covers.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>workspace_ingest.sources[].recursive</code></td>
+<td>bool</td>
+<td>per entry</td>
+<td>For folder rules, also ingest sub-folders.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>workspace_ingest.sources[].mime_types</code></td>
+<td>list</td>
+<td>per entry</td>
+<td>Drive MIME types this rule accepts. Required: without it the rule ingests anything dropped into the source.</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -5348,6 +5818,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -5356,24 +5827,28 @@
 <tr>
 <td><code>metrics.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Expose a Prometheus metrics endpoint.</td>
 <td><code>VORNIK_METRICS_ENABLED</code></td>
 </tr>
 <tr>
 <td><code>metrics.addr</code></td>
 <td>string</td>
+<td><code>:9090</code></td>
 <td>Listen address for the dedicated metrics server.</td>
 <td><code>VORNIK_METRICS_ADDR</code></td>
 </tr>
 <tr>
 <td><code>metrics.require_admin</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Require the admin key on the main port metrics endpoint.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>metrics.previous_scrape_token</code></td>
 <td>string</td>
+<td>—</td>
 <td>During a scrape token rotation, the previous token, accepted by /metrics beside scrape_token. Written and cleared by the rotation operation; empty otherwise.</td>
 <td>—</td>
 </tr>
@@ -5385,6 +5860,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -5393,12 +5869,14 @@
 <tr>
 <td><code>tracing.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Enable OpenTelemetry tracing.</td>
 <td><code>VORNIK_TRACING_ENABLED</code></td>
 </tr>
 <tr>
 <td><code>tracing.endpoint</code></td>
 <td>string</td>
+<td><code>localhost:4317</code></td>
 <td>OTLP gRPC endpoint for trace export.</td>
 <td><code>VORNIK_TRACING_ENDPOINT</code></td>
 </tr>
@@ -5410,6 +5888,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -5418,96 +5897,112 @@
 <tr>
 <td><code>logging.level</code></td>
 <td>string</td>
+<td><code>info</code></td>
 <td>Log level (e.g. info, debug).</td>
 <td><code>VORNIK_LOG_LEVEL</code></td>
 </tr>
 <tr>
 <td><code>logging.format</code></td>
 <td>string</td>
+<td><code>json</code></td>
 <td>Log format (e.g. json, text).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>logging.forward.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Enable centralised log forwarding to remote sinks.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>logging.forward.scopes</code></td>
 <td>list</td>
+<td>—</td>
 <td>Allowlist of log categories to forward. Empty ships all scopes.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>logging.forward.queue_size</code></td>
 <td>int</td>
+<td>—</td>
 <td>Bounded forward queue size; overflow is dropped + counted.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>logging.forward.batch_size</code></td>
 <td>int</td>
+<td>—</td>
 <td>Max events per shipped batch.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>logging.forward.flush_interval</code></td>
 <td>string</td>
+<td>—</td>
 <td>Max time a partial batch waits before shipping (e.g. 5s).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>logging.forward.http.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Enable the HTTP webhook log sink.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>logging.forward.http.url</code></td>
 <td>string</td>
+<td>—</td>
 <td>Collector ingest URL the HTTP sink POSTs NDJSON to.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>logging.forward.http.bearer_token_env</code></td>
 <td>string</td>
+<td>—</td>
 <td>Env-var NAME holding the HTTP sink bearer token (never the token itself).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>logging.forward.http.timeout</code></td>
 <td>string</td>
+<td>—</td>
 <td>Per-request HTTP sink timeout (e.g. 5s).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>logging.forward.http.max_retries</code></td>
 <td>int</td>
+<td>—</td>
 <td>Max HTTP sink retries on 5xx/transport error.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>logging.forward.syslog.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Enable the syslog log sink.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>logging.forward.syslog.address</code></td>
 <td>string</td>
+<td>—</td>
 <td>host:port of the syslog collector.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>logging.forward.syslog.protocol</code></td>
 <td>string</td>
+<td>—</td>
 <td>Syslog transport: udp | tcp | tls.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>logging.forward.syslog.ca_file</code></td>
 <td>string</td>
+<td>—</td>
 <td>Optional PEM CA bundle for syslog tls (system roots otherwise).</td>
 <td>—</td>
 </tr>
@@ -5519,6 +6014,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -5527,54 +6023,63 @@
 <tr>
 <td><code>api.auth_enabled</code></td>
 <td>bool</td>
+<td><code>true</code></td>
 <td>Require a valid API key on every request. Turn this on for any network-reachable deployment.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>api.auth_dry_run</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Evaluate and log auth verdicts without enforcing. Cannot be set together with auth_enabled: true.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>api.api_keys</code></td>
 <td>list</td>
+<td>—</td>
 <td>Static bearer keys. Prefer per-project DB-backed keys via vornikctl key.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>api.rate_limit.per_ip.rps</code></td>
 <td>int</td>
+<td>—</td>
 <td>Per-IP sustained request rate (unauthenticated backstop).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>api.rate_limit.per_ip.burst</code></td>
 <td>int</td>
+<td>—</td>
 <td>Per-IP burst capacity.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>api.rate_limit.per_ip.trusted_proxies</code></td>
 <td>list</td>
+<td>—</td>
 <td>Deprecated: use server.real_ip.trusted_proxies. CIDRs/IPs trusted to set X-Forwarded-For.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>api.rate_limit.companion_key.rps</code></td>
 <td>int</td>
+<td>—</td>
 <td>Default per-key request rate for companion keys with no limit of their own (0 = 5 per second).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>api.rate_limit.companion_key.burst</code></td>
 <td>int</td>
+<td>—</td>
 <td>Default per-key burst for companion keys with no limit of their own (0 = 50).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>api.rate_limit.companion_key.off</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Turn the default companion-key limit off (the memory benchmark's daemon); a key's own row limit still applies.</td>
 <td>—</td>
 </tr>
@@ -5586,6 +6091,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -5594,7 +6100,71 @@
 <tr>
 <td><code>a2a</code></td>
 <td>struct</td>
+<td>—</td>
 <td>Outbound A2A federation: consultable peer instances + consult guardrails.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>a2a.peers</code></td>
+<td>map</td>
+<td>—</td>
+<td>Consultable A2A peers keyed by tool name (consult_<key>).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>a2a.peers[].url</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Remote A2A agent URL (…/a2a/v1/agents/<project>/<workflow>).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>a2a.peers[].api_key</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>X-API-Key for the peer; use ${VAR} so the secret is env-sourced.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>a2a.peers[].insecure_http</code></td>
+<td>bool</td>
+<td>per entry</td>
+<td>Allow http:// for this peer (LAN, no TLS). Default false.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>a2a.peers[].description</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Fallback tool description when the peer's agent card is unreachable.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>a2a.consult</code></td>
+<td>struct</td>
+<td>—</td>
+<td>Consult guardrails: timeout, per-task cap, hop limit.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>a2a.consult.timeout</code></td>
+<td>string</td>
+<td>—</td>
+<td>Per-consult wall-clock timeout as a duration string (e.g. 3m). Default 3m — a consult drives a full agentic expert run, not a quick lookup.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>a2a.consult.max_calls_per_task</code></td>
+<td>int</td>
+<td>—</td>
+<td>Max consults one task may make. Default 8.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>a2a.consult.max_hops</code></td>
+<td>int</td>
+<td>—</td>
+<td>Max consult-chain depth (loop guard). Default 2.</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -5605,6 +6175,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -5613,324 +6184,399 @@
 <tr>
 <td><code>chat.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Turn the chat client on.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.provider</code></td>
 <td>string</td>
+<td>—</td>
 <td>http (OpenAI-compatible) or router (multi-provider).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.default</code></td>
 <td>string</td>
+<td>—</td>
 <td>Sub-provider used when no route matches. Required for router.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.model_fallbacks</code></td>
 <td>map</td>
+<td>—</td>
 <td>Non-swarm per-model fallback map (primary model -&gt; fallback model), used when the primary's circuit is open or it returns a 429, 5xx or timeout. Give chat.model an entry on another provider. Empty disables non-swarm fallback.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.claude_cli.effort_level</code></td>
 <td>string</td>
+<td>—</td>
 <td>CLI reasoning effort: low|medium|high|xhigh|max (default low); honored by claude-cli, ignored by codex-cli.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.claude_subscription.thinking_budget</code></td>
 <td>int</td>
+<td>—</td>
 <td>Anthropic extended-thinking budget_tokens; 0 disables (router subprovider).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.codex_cli.effort_level</code></td>
 <td>string</td>
+<td>—</td>
 <td>CLI reasoning effort: low|medium|high|xhigh|max (default low); honored by claude-cli, ignored by codex-cli.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.codex_subscription.auth_path</code></td>
 <td>string</td>
+<td>—</td>
 <td>The daemon's own copy of the Codex login; empty = ~/.codex/auth.json. With a separate copy, codex login does not reach the daemon: after logging in, copy ~/.codex/auth.json to this path (mode 0600); the daemon picks it up within a minute.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.codex_subscription.effort_level</code></td>
 <td>string</td>
+<td>—</td>
 <td>Codex reasoning effort: low|medium|high (empty = omit).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.http.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Enable the OpenAI-compatible sub-provider.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.http.endpoint</code></td>
 <td>string</td>
+<td>—</td>
 <td>Endpoint URL for the HTTP sub-provider.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.http.api_key</code></td>
 <td>string</td>
+<td>—</td>
 <td>API key for the HTTP sub-provider.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.http.model</code></td>
 <td>string</td>
+<td>—</td>
 <td>Default model for the HTTP sub-provider.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.vertex.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Enable Google Vertex AI (Gemini).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.vertex.api_key</code></td>
 <td>string</td>
+<td>—</td>
 <td>Vertex API key.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.vertex.project_id</code></td>
 <td>string</td>
+<td>—</td>
 <td>GCP project that owns the Vertex endpoint.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.vertex.location</code></td>
 <td>string</td>
+<td>—</td>
 <td>Vertex region; defaults to global.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.vertex.model</code></td>
 <td>string</td>
+<td>—</td>
 <td>Default Vertex model.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.openrouter.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Enable the OpenRouter sub-provider.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.openrouter.api_key</code></td>
 <td>string</td>
+<td>—</td>
 <td>OpenRouter API key.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.openrouter.model</code></td>
 <td>string</td>
+<td>—</td>
 <td>OpenRouter default model.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.openrouter.free_only</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Reject any non-:free model — a hard guard against accidental spend.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.ollama_cloud.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Enable the Ollama Cloud sub-provider.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.ollama_cloud.api_key</code></td>
 <td>string</td>
+<td>—</td>
 <td>Ollama Cloud API key.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.ollama_cloud.model</code></td>
 <td>string</td>
+<td>—</td>
 <td>Ollama Cloud default model, e.g. gpt-oss:120b.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.bedrock.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Enable AWS Bedrock (credentials via the AWS SDK chain).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.bedrock.region</code></td>
 <td>string</td>
+<td>—</td>
 <td>Bedrock region.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.bedrock.model</code></td>
 <td>string</td>
+<td>—</td>
 <td>Bedrock default model.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.bedrock.allow_global_inference_profiles</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Use a global inference profile for a model no regional profile holds. A global profile sends prompts to any AWS region, outside this region's data residency. Default off.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.routes[].prefix</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Model-name prefix that selects this route.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.routes[].suffix</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Model-name suffix that selects this route (takes precedence over prefix).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.routes[].kind</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Target sub-provider for matching models.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.health.enabled</code></td>
 <td>bool</td>
+<td>—</td>
 <td>Activate the model-health circuit breaker (default on; false disables).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.health.window</code></td>
 <td>string</td>
+<td>—</td>
 <td>Rolling failure window, e.g. 60s (default 60s).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.health.min_samples</code></td>
 <td>int</td>
+<td>—</td>
 <td>Minimum in-window failures before the breaker can trip (default 5).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.health.failure_rate</code></td>
 <td>float</td>
+<td>—</td>
 <td>Failure fraction at/above which the breaker trips (default 0.5).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.health.open_cooldown</code></td>
 <td>string</td>
+<td>—</td>
 <td>How long the circuit stays open before a half-open probe, e.g. 30s (default 30s).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.endpoint</code></td>
 <td>string</td>
+<td>—</td>
 <td>OpenAI-compatible base URL (single-provider mode).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.api_key</code></td>
 <td>string</td>
+<td>—</td>
 <td>API key for the endpoint. Prefer an environment variable.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.model</code></td>
 <td>string</td>
+<td>—</td>
 <td>Default model identifier when a request does not pin one.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.model_capabilities</code></td>
 <td>map</td>
+<td>—</td>
 <td>Per-model modality declarations (text, vision, audio). Undeclared models fall back to built-in id patterns, then text-only.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.wizard_model</code></td>
 <td>string</td>
+<td>—</td>
 <td>Model for the project-setup wizard.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.fixit_model</code></td>
 <td>string</td>
+<td>—</td>
 <td>Model for the Fix-It Doctor repair chat.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.optional_work.disabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Refuse all optional LLM work (narration, memory titles/classes/narratives, reranking) on every model.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.optional_work.disabled_models</code></td>
 <td>list</td>
+<td>—</td>
 <td>Refuse optional LLM work on these model ids (exact match). For a backend too slow to serve it beside task traffic.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.timeout</code></td>
 <td>string</td>
+<td>—</td>
 <td>Bound on a single LLM round-trip.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.dispatch_timeout</code></td>
 <td>string</td>
+<td>—</td>
 <td>Bound on one complete interactive (multi-call) turn.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.max_history</code></td>
 <td>int</td>
+<td>—</td>
 <td>Max conversation messages kept.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.max_history_tokens</code></td>
 <td>int</td>
+<td>—</td>
 <td>Soft token budget for history trimming.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.compaction.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Summarize overflow turns into a topic gist instead of dropping them.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.compaction.max_gist_terms</code></td>
 <td>int</td>
+<td>—</td>
 <td>Topics retained in the compaction gist (0 = default 24).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.max_tool_iterations</code></td>
 <td>int</td>
+<td>—</td>
 <td>Tool-call loop cap per dispatcher turn.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.deferred_tool_threshold</code></td>
 <td>int</td>
+<td>—</td>
 <td>MCP catalog size above which chat sessions defer MCP tools behind tool_search. 0 = default (20); negative = never defer.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.max_concurrent_requests</code></td>
 <td>int</td>
+<td><code>1</code></td>
 <td>Max in-flight chat backend calls; excess queues.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.context_size</code></td>
 <td>int</td>
+<td>—</td>
 <td>Context-window tokens.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.max_tokens</code></td>
 <td>int</td>
+<td>—</td>
 <td>Max output tokens per call.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.prompt_cache_mode</code></td>
 <td>string</td>
+<td>—</td>
 <td>Provider-native prompt caching: off, auto (recommended), or prefix.</td>
 <td>—</td>
 </tr>
@@ -5942,6 +6588,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -5950,30 +6597,35 @@
 <tr>
 <td><code>autonomy.default_evaluate_timeout</code></td>
 <td>string</td>
+<td>—</td>
 <td>Bound on one evaluation tick when a project does not set its own.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>autonomy.circuit_breaker.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Auto-pause autonomy on a project that fails repeatedly.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>autonomy.circuit_breaker.threshold</code></td>
 <td>int</td>
+<td>—</td>
 <td>Failure count that trips the breaker.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>autonomy.circuit_breaker.window</code></td>
 <td>string</td>
+<td>—</td>
 <td>Rolling window the count is measured over.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>autonomy.approval_timeout_hours</code></td>
 <td>int</td>
+<td><code>96</code></td>
 <td>Cancel tasks awaiting approval after this many hours (0 = never; default 96).</td>
 <td>—</td>
 </tr>
@@ -5985,6 +6637,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -5993,60 +6646,70 @@
 <tr>
 <td><code>telegram.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Turn the Telegram bot on.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>telegram.bot_token</code></td>
 <td>string</td>
+<td>—</td>
 <td>Bot token. Prefer an environment variable.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>telegram.allowed_users</code></td>
 <td>map</td>
+<td>—</td>
 <td>Map of Telegram user ID to access. true = full access; a list of project IDs scopes the user. Absent users are denied.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>telegram.allow_unlisted_users</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>When allowed_users is empty, admit every Telegram user (dev only). Default false = deny.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>telegram.rate_limit</code></td>
 <td>int</td>
+<td>—</td>
 <td>Requests per minute per user.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>telegram.session_path</code></td>
 <td>string</td>
+<td>—</td>
 <td>Path for conversation persistence (empty = none).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>telegram.session_ttl</code></td>
 <td>string</td>
+<td>—</td>
 <td>Auto-expire idle sessions (e.g. 24h).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>telegram.dispatcher_max_iterations</code></td>
 <td>int</td>
+<td>—</td>
 <td>Tool-call loop cap per chat turn.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>telegram.forum_chat_id</code></td>
 <td>int</td>
+<td>—</td>
 <td>Supergroup ID for one forum topic per task (0 = off).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>telegram.web_ui_base_url</code></td>
 <td>string</td>
+<td>—</td>
 <td>Public base URL of the web UI, used in onboarding links.</td>
 <td>—</td>
 </tr>
@@ -6058,6 +6721,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -6066,270 +6730,315 @@
 <tr>
 <td><code>memory.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Activate the memory subsystem.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.embedding_provider</code></td>
 <td>string</td>
+<td>—</td>
 <td>Embedding transport: empty or openai for an OpenAI-compatible /v1/embeddings endpoint, or bedrock for native AWS Bedrock InvokeModel embeddings.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.public_source_prefixes</code></td>
 <td>list</td>
+<td><code>[docs/public/]</code></td>
 <td>Source-path prefixes whose provenance-verified chunks count as public for a role capped by memorySearch.maxSensitivity. Each is path segments ending in /. Unset means [docs/public/]; [] derives nothing, so only operator-set public chunks reach a public cap.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.sufficiency.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Widen-and-retry recall when too few high-relevance hits (requires the reranker).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.sufficiency.min_high_rel</code></td>
 <td>int</td>
+<td>—</td>
 <td>Hits at/above score_floor that count as 'enough' (0 = default 3).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.sufficiency.score_floor</code></td>
 <td>float</td>
+<td>—</td>
 <td>Absolute reranker relevance floor in [0,1] (0 = default 0.6).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.sufficiency.max_rounds</code></td>
 <td>int</td>
+<td>—</td>
 <td>Hard cap on retrieval rounds (&lt;=1 = single shot; 0 = default 3).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.reranker.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>LLM-rerank context-assembly recall (the pre-delegation hint) and activate scored-sufficiency. Adds one LLM call (seconds) to that path only; the interactive memory_search tool and companion recall stay fast RRF.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.reranker.model</code></td>
 <td>string</td>
+<td>—</td>
 <td>Reranker model id; small OSS recommended. Empty = chat router default (often overkill).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.reranker.max_candidates</code></td>
 <td>int</td>
+<td>—</td>
 <td>Top-K results scored per recall (0 = default 20).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.reranker.timeout_seconds</code></td>
 <td>int</td>
+<td>—</td>
 <td>Per-recall rerank timeout in seconds (0 = default 15).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.reranker.max_snippet_bytes</code></td>
 <td>int</td>
+<td>—</td>
 <td>Per-candidate snippet sent to the reranker (0 = default 600).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.retrieval_routing.k</code></td>
 <td>int</td>
+<td>—</td>
 <td>Top-K window the trust mean is computed over (0 = default 5).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.retrieval_routing.min_results</code></td>
 <td>int</td>
+<td>—</td>
 <td>Floor result count for a non-low verdict; must be &lt;= k (0 = default 1).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.retrieval_routing.high_threshold</code></td>
 <td>float</td>
+<td>—</td>
 <td>Trust-mean at/above which the verdict is high (0 = default 0.70).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.retrieval_routing.low_threshold</code></td>
 <td>float</td>
+<td>—</td>
 <td>Trust-mean below which the verdict is low and the widen fires (0 = default 0.40).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.retrieval_routing.w_status</code></td>
 <td>float</td>
+<td>—</td>
 <td>Weight of the validation-status leg (0 = default 0.6).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.retrieval_routing.w_conf</code></td>
 <td>float</td>
+<td>—</td>
 <td>Weight of the confidence leg (0 = default 0.2).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.retrieval_routing.w_fresh</code></td>
 <td>float</td>
+<td>—</td>
 <td>Weight of the freshness leg (0 = default 0.2).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.retrieval_routing.unverified_conf_discount</code></td>
 <td>float</td>
+<td>—</td>
 <td>Discount applied to unverified chunks' confidence term (0 = default 0.5).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.retrieval_routing.no_ttl_age_cap_days</code></td>
 <td>int</td>
+<td>—</td>
 <td>Age in days past which a no-TTL chunk is stale and, as top hit, caps the verdict at medium (0 = default 180).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.retrieval_routing.no_ttl_stale_freshness</code></td>
 <td>float</td>
+<td>—</td>
 <td>Freshness floor for an aged no-TTL chunk (0 = default 0.3).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.retrieval_routing.max_rounds</code></td>
 <td>int</td>
+<td>—</td>
 <td>Hard cap on verdict-predicated widen rounds (0 = default 3).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.retrieval_routing.widen_enabled</code></td>
 <td>bool</td>
+<td>—</td>
 <td>Enable the verdict-predicated DB widen (default true; set false for verdict-only).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.retrieval_routing.enabled</code></td>
 <td>bool</td>
+<td>—</td>
 <td>Master switch for confidence-based retrieval routing (default true; set false to disable the feature entirely).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.min_refute_score</code></td>
 <td>float</td>
+<td>—</td>
 <td>Minimum hybrid-search (RRF) score a chunk must reach before memory_correct's claim search will refute it (0 = default 0.05). Guards against refuting an unrelated chunk on a weak claim match.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.embedding_model</code></td>
 <td>string</td>
+<td>—</td>
 <td>Embedding model name. Required when enabled.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.embedding_dimension</code></td>
 <td>int</td>
+<td>—</td>
 <td>Vector dimension produced by the model.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.embedding_endpoint</code></td>
 <td>string</td>
+<td>—</td>
 <td>Override endpoint for embedding requests: the provider's OpenAI-compatible base ending in /v1, the form chat.endpoint takes (Vornik appends /embeddings). A base without /v1 still works (Vornik appends /v1/embeddings).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.embedding_api_key</code></td>
 <td>string</td>
+<td>—</td>
 <td>Override API key for embedding requests.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.bedrock.region</code></td>
 <td>string</td>
+<td>—</td>
 <td>AWS region for native Bedrock embeddings when memory.embedding_provider=bedrock.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.ingest_require_producer_success</code></td>
 <td>bool</td>
+<td>—</td>
 <td>Gate RAG ingest on the producing task reaching COMPLETED (default on).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.embedding_cache_enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Cache embeddings to skip repeat API calls.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.response_cache_enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Cache memory-pipeline LLM responses.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.chunk_tokens</code></td>
 <td>int</td>
+<td>—</td>
 <td>Approximate tokens per chunk.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.chunk_overlap</code></td>
 <td>int</td>
+<td>—</td>
 <td>Token overlap between adjacent chunks.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.worker_concurrency</code></td>
 <td>int</td>
+<td>—</td>
 <td>Embed-queue worker goroutines.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.graph.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Knowledge-graph extraction pipeline.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.titler.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Generate a short topic label per chunk (one LLM call each).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.classifier.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>LLM content-class backfill.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.prompt_injection_scan</code></td>
 <td>string</td>
+<td>—</td>
 <td>Ingest prompt-injection gate: off (default), detect, or quarantine.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.claim_audit_disabled_projects</code></td>
 <td>list</td>
+<td>—</td>
 <td>Project IDs that skip the claim-audit/hallucination ingest gate.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.deny_patterns</code></td>
 <td>list</td>
+<td>—</td>
 <td>Substring deny-list (NOT regex) that quarantines matching content at memory ingest.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.provenance.replace_default_hosts</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Drop the public default forges (github.com, gitlab.com, bitbucket.org, codeberg.org); only memory.provenance.forges are cloned.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>memory.provenance.forges</code></td>
 <td>list</td>
+<td>—</td>
 <td>Self-hosted forges for provenance clones: name, kind (github, gitlab, gitea, forgejo, git), scope_prefix, base_url, token or token_file, allowed_projects, max_repo_depth.</td>
 <td>—</td>
 </tr>
@@ -6341,6 +7050,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -6349,126 +7059,147 @@
 <tr>
 <td><code>instinct.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Master switch for the instinct layer.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>instinct.cadence_seconds</code></td>
 <td>int</td>
+<td>—</td>
 <td>Extraction-worker tick interval.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>instinct.lookback_seconds</code></td>
 <td>int</td>
+<td>—</td>
 <td>How far back each tick scans.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>instinct.min_support</code></td>
 <td>int</td>
+<td>—</td>
 <td>Corroborating outcomes before a pattern goes active.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>instinct.active_confidence</code></td>
 <td>float</td>
+<td>—</td>
 <td>Confidence floor for an active instinct.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>instinct.decay_halflife_days</code></td>
 <td>int</td>
+<td>—</td>
 <td>Recency half-life for confidence decay.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>instinct.consumers.failure_playbooks</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Surface recovery instincts on failed-task views.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>instinct.consumers.architect_priors</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Feed workflow instincts to the architect as priors.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>instinct.consumers.memory_hygiene</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Feed retrieval instincts to memory sweepers.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>instinct.consumers.tool_budget</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Let learned budget instincts fill an absent complexity tier (default off).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>instinct.consumers.lift_eval</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Measure true instinct lift and propose retiring instincts that do not help (default off).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>instinct.consumers.retry_exploration</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Show unproven recovery lessons on half of the matching step retries, against a holdout (default off).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>instinct.consumers.auto_apply.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Promote high-confidence recovery instincts to a prompt-level directive (default off).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>instinct.consumers.auto_apply.min_confidence</code></td>
 <td>float</td>
+<td>—</td>
 <td>Confidence floor for auto-apply (default 0.85).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>instinct.consumers.auto_apply.min_clean_support</code></td>
 <td>int</td>
+<td>—</td>
 <td>Min clean (zero-contradiction) supports for auto-apply; 0 = off.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>instinct.consumers.auto_apply.allowed_error_classes</code></td>
 <td>list</td>
+<td>—</td>
 <td>Failure classes eligible for auto-apply; empty = all.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>instinct.lift.min_treatment</code></td>
 <td>int</td>
+<td>—</td>
 <td>Minimum applied outcomes before lift is measured (0 = 8).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>instinct.lift.min_baseline</code></td>
 <td>int</td>
+<td>—</td>
 <td>Minimum baseline outcomes before lift is measured (0 = 8).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>instinct.lift.margin</code></td>
 <td>float</td>
+<td>—</td>
 <td>Propose retirement only when lift &lt;= -margin (0 = 0.05).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>instinct.lift.reeval_cooldown_hours</code></td>
 <td>int</td>
+<td>—</td>
 <td>Suppress re-proposing a rejected instinct for this many hours (0 = 168).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>instinct.lift.window_hours</code></td>
 <td>int</td>
+<td>—</td>
 <td>Measurement window in hours (0 = the confidence model's evidence-freshness horizon, else the decay half-life).</td>
 <td>—</td>
 </tr>
@@ -6480,14 +7211,86 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td><code>mcp.servers[].name</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Unique server name in the catalog.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].transport</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>stdio, sse, or streamable-http.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].command</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Subprocess executable (stdio transport).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].args</code></td>
+<td>list</td>
+<td>per entry</td>
+<td>Subprocess arguments (stdio transport).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].env</code></td>
+<td>map</td>
+<td>per entry</td>
+<td>Subprocess environment variables (stdio transport).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].url</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Endpoint URL (sse transport).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].allowed_tools</code></td>
+<td>list</td>
+<td>per entry</td>
+<td>Restrict which advertised tools appear.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].require_declared_tools</code></td>
+<td>bool</td>
+<td>per entry</td>
+<td>Refuse to register this server if it advertises a mutating (write/delete) tool that allowed_tools does not name. Use for third-party servers whose tool set can change under you — a later release adding a destructive tool then fails loudly instead of silently widening what agents can reach. Default false: existing expose-all servers with legitimately mutating tools keep working.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].timeout_seconds</code></td>
+<td>int</td>
+<td>per entry</td>
+<td>Per-request HTTP timeout in seconds (0 = 30s default).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].auth</code></td>
+<td>struct</td>
+<td>—</td>
+<td>How Vornik authenticates to this server: mode none|oauth|static|env, with secret:// references for every credential.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>mcp.agent_read_relist_interval</code></td>
 <td>string</td>
+<td>—</td>
 <td>How often each connected agent-namespace MCP read server is listed again, so a tool its server now marks as changing things is suspended between reloads (Go duration, 1m to 24h). Empty means 15m. Read at daemon start: a change takes a restart.</td>
 <td>—</td>
 </tr>
@@ -6499,6 +7302,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -6507,84 +7311,98 @@
 <tr>
 <td><code>auth.bootstrap_admins</code></td>
 <td>list</td>
+<td>—</td>
 <td>Channel identities (channel:external_id) auto-granted admin on first login.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>auth.external_base_url</code></td>
 <td>string</td>
+<td>—</td>
 <td>Public origin of the daemon (scheme://host[:port]). Required when a login provider is configured.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>auth.session.lifetime</code></td>
 <td>string</td>
+<td>—</td>
 <td>Fixed session expiry.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>auth.session.idle_timeout</code></td>
 <td>string</td>
+<td>—</td>
 <td>Cut sessions idle longer than this.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>auth.session.credential_exchange</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Open POST /api/v1/auth/session, exchanging an API key for a browser session cookie.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>auth.session.allow_insecure_exchange</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Permit session cookies over plaintext HTTP. Development only; a cookie in the clear is the whole session.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>auth.providers.github.client_id</code></td>
 <td>string</td>
+<td>—</td>
 <td>GitHub OAuth App client ID.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>auth.providers.github.client_secret_file</code></td>
 <td>string</td>
+<td>—</td>
 <td>Path to the GitHub OAuth client secret (preferred over inline).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>auth.providers.github.org</code></td>
 <td>string</td>
+<td>—</td>
 <td>Restrict/soft-gate login to a GitHub org.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>auth.providers.github.org_member_role</code></td>
 <td>string</td>
+<td>—</td>
 <td>Auto-grant role for GitHub org members on login: empty (default, no auto-grant), 'user', or 'admin'. Requires 'org' set.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>auth.providers.github.org_member_projects</code></td>
 <td>list</td>
+<td>—</td>
 <td>Projects an auto-granted org member (user role) receives; '*' = all projects.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>auth.providers.oidc.issuer</code></td>
 <td>string</td>
+<td>—</td>
 <td>The OpenID issuer's https URL, exactly as its ID tokens state it in iss; discovery is read from <issuer>/.well-known/openid-configuration.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>auth.providers.oidc.client_id</code></td>
 <td>string</td>
+<td>—</td>
 <td>This instance's client id at the issuer; ID tokens must name it in aud.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>auth.providers.oidc.name</code></td>
 <td>string</td>
+<td>—</td>
 <td>The provider's name: the login path (/auth/<name>/start) and the channel of every identity it binds, so auth.bootstrap_admins entries read <name>:<subject>. Lowercase letters, digits and hyphens; default vornikcloud. Do not change it once an owner is bound.</td>
 <td>—</td>
 </tr>
@@ -6596,6 +7414,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -6604,6 +7423,7 @@
 <tr>
 <td><code>admin.operator_key_ids</code></td>
 <td>list</td>
+<td>—</td>
 <td>Hash ids (first 16 hex digits of SHA-256) of the admin keys that are the operator's own; tasks they start count as the operator's for memory verification. Leave the broker's and the A2A keys out.</td>
 <td>—</td>
 </tr>
@@ -6615,6 +7435,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -6623,66 +7444,77 @@
 <tr>
 <td><code>voice.stt.provider</code></td>
 <td>string</td>
+<td>—</td>
 <td>Speech-to-text provider (whisper-local).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>voice.stt.model</code></td>
 <td>string</td>
+<td>—</td>
 <td>Absolute path to the STT ggml model file; its directory is mounted read-only into the sandbox.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>voice.stt.binary_path</code></td>
 <td>string</td>
+<td>—</td>
 <td>Ignored since 2026.9.7 (whisper-cli runs in the agent image); startup warns when set.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>voice.stt.ffmpeg_path</code></td>
 <td>string</td>
+<td>—</td>
 <td>Ignored since 2026.9.7 (ffmpeg runs in the agent image); startup warns when set.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>voice.tts.provider</code></td>
 <td>string</td>
+<td>—</td>
 <td>Text-to-speech provider (piper).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>voice.tts.voice</code></td>
 <td>string</td>
+<td>—</td>
 <td>Absolute path to the TTS voice model (.onnx, with its .onnx.json beside it); the directory is mounted read-only into the sandbox.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>voice.tts.binary_path</code></td>
 <td>string</td>
+<td>—</td>
 <td>Ignored since 2026.9.7 (piper runs in the agent image); startup warns when set.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>voice.tts.ffmpeg_path</code></td>
 <td>string</td>
+<td>—</td>
 <td>Ignored since 2026.9.7 (ffmpeg runs in the agent image); startup warns when set.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>voice.synthetic_replies</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Answer voice messages with synthesised speech (Art 50(2)). Off by default; needs synthetic_replies_ack and synthetic_replies_ack_basis.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>voice.synthetic_replies_ack</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Accept that synthetic voice replies carry metadata and the ledger only (no audio watermark yet).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>voice.synthetic_replies_ack_basis</code></td>
 <td>string</td>
+<td>—</td>
 <td>Who accepted single-layer marking for synthetic voice replies, and why (recorded in the admin audit).</td>
 <td>—</td>
 </tr>
@@ -6694,6 +7526,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -6702,36 +7535,42 @@
 <tr>
 <td><code>media.stage_max_bytes</code></td>
 <td>int</td>
+<td>—</td>
 <td>Largest raw media file staged into an agent container alongside its extraction. 0 = unbounded.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>media.inline_max_bytes</code></td>
 <td>int</td>
+<td>—</td>
 <td>Largest single image attached to a dispatcher chat turn. 0 = built-in default (5 MB).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>media.inline_max_bytes_total</code></td>
 <td>int</td>
+<td>—</td>
 <td>Combined image bytes allowed on one dispatcher chat turn. 0 = built-in default (10 MB).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>media.inline_max_images</code></td>
 <td>int</td>
+<td>—</td>
 <td>Most images attached to one dispatcher chat turn. 0 = built-in default (4).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>media.video.max_frames</code></td>
 <td>int</td>
+<td>—</td>
 <td>Most keyframes sampled from one video. 0 = extractor default (8).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>media.video.min_interval_seconds</code></td>
 <td>int</td>
+<td>—</td>
 <td>Shortest gap between sampled keyframes. 0 = extractor default (5).</td>
 <td>—</td>
 </tr>
@@ -6743,6 +7582,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -6751,30 +7591,35 @@
 <tr>
 <td><code>sandbox_tools.max_concurrent</code></td>
 <td>int</td>
+<td>—</td>
 <td>Most sandbox tool runs at once; with 2 or more, one slot is reserved for voice. 0 = default (2).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>sandbox_tools.limits</code></td>
 <td>map</td>
+<td>—</td>
 <td>Per-feature memory limit (e.g. render: 1GiB). Features: render, pdf, image_ocr, video, audio, voice_stt, voice_tts. Absent = the feature's default.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>sandbox_tools.cpus</code></td>
 <td>map</td>
+<td>—</td>
 <td>Per-feature CPU share as podman --cpus takes it (e.g. video: "1.5"). Absent = the feature's default (2 for video, audio and voice_stt; 1 otherwise).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>sandbox_tools.timeouts</code></td>
 <td>map</td>
+<td>—</td>
 <td>Per-feature timeout in seconds (e.g. render: 120). Absent = the feature's default.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>sandbox_tools.max_input_bytes</code></td>
 <td>int</td>
+<td>—</td>
 <td>Largest total input of one run for EVERY feature, refused before any container starts. 0 = each feature's default (render 16 MiB, pdf 256 MiB, image_ocr 32 MiB, video 2 GiB, audio 512 MiB, voice_stt 64 MiB, voice_tts 16 MiB).</td>
 <td>—</td>
 </tr>
@@ -6786,6 +7631,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -6794,6 +7640,7 @@
 <tr>
 <td><code>extractors.audio.model_path</code></td>
 <td>string</td>
+<td>—</td>
 <td>Absolute path to the ggml whisper model (.bin) audio extraction uses; its directory is mounted read-only into the sandbox. Empty = voice.stt.model; neither set = audio extraction not available.</td>
 <td>—</td>
 </tr>
@@ -6805,6 +7652,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -6813,90 +7661,105 @@
 <tr>
 <td><code>node.profile</code></td>
 <td>string</td>
+<td>—</td>
 <td>Role preset: all|ui|worker|webhook. Default all.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>node.serve_ui</code></td>
 <td>bool</td>
+<td>—</td>
 <td>Mount /ui routes.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>node.serve_api</code></td>
 <td>bool</td>
+<td>—</td>
 <td>Mount data-plane / control endpoints.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>node.serve_webhooks</code></td>
 <td>bool</td>
+<td>—</td>
 <td>Mount public webhook ingress.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>node.run_workers</code></td>
 <td>bool</td>
+<td>—</td>
 <td>Run scheduler+executor and leader-elected singletons.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>node.relay.upstream</code></td>
 <td>string</td>
+<td>—</td>
 <td>Job-tier internal ingress base URL (https://host:8443).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>node.relay.client_cert</code></td>
 <td>string</td>
+<td>—</td>
 <td>PEM client cert for mTLS to the job tier.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>node.relay.client_key</code></td>
 <td>string</td>
+<td>—</td>
 <td>PEM client key for mTLS to the job tier.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>node.relay.ca</code></td>
 <td>string</td>
+<td>—</td>
 <td>PEM CA bundle that signed the job-tier server cert.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>node.relay.max_retries</code></td>
 <td>int</td>
+<td>—</td>
 <td>Bounded relay retries before 5xx to provider. 0 → 3.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>node.relay.timeout</code></td>
 <td>string</td>
+<td>—</td>
 <td>Per-relay-attempt timeout. Empty → 5s.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>node.relay_ingress.addr</code></td>
 <td>string</td>
+<td>—</td>
 <td>Listen address for the mTLS relay ingress, e.g. :8443.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>node.relay_ingress.server_cert</code></td>
 <td>string</td>
+<td>—</td>
 <td>PEM server cert presented to relaying webhook nodes.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>node.relay_ingress.server_key</code></td>
 <td>string</td>
+<td>—</td>
 <td>PEM server key for the relay ingress.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>node.relay_ingress.client_ca</code></td>
 <td>string</td>
+<td>—</td>
 <td>PEM CA bundle; only client certs it signed are accepted.</td>
 <td>—</td>
 </tr>
@@ -6908,6 +7771,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -6916,54 +7780,63 @@
 <tr>
 <td><code>hosting.mode</code></td>
 <td>string</td>
+<td>—</td>
 <td>self (default), managed or marketplace. Managed hosting adds an operations listener and refuses admin-class credentials on the public listener. Marketplace (the self-hosted Marketplace image) is self hosting plus an operations listener on a loopback address only.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>hosting.operations_address</code></td>
 <td>string</td>
+<td>—</td>
 <td>Managed and marketplace hosting only: host:port of the operations listener. Managed: a loopback or private IP literal reachable by the control plane. Marketplace: a loopback IP literal.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>hosting.model_hosts</code></td>
 <td>list</td>
+<td>—</td>
 <td>Managed hosting only: bare host names of vouched model endpoints (the model gateway) that may resolve to a private address.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>hosting.image_servers</code></td>
 <td>list</td>
+<td>—</td>
 <td>Managed hosting only: the image's loopback MCP servers as exact 127.0.0.1:<port> or [::1]:<port> pairs; only daemon-level mcp.servers URLs may reach them.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>hosting.instance_id</code></td>
 <td>string</td>
+<td>—</td>
 <td>Managed hosting only: the instance's id (lowercase letters, digits, inner hyphens), named in a routed OAuth state.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>hosting.previous_admin_api_key</code></td>
 <td>string</td>
+<td>—</td>
 <td>Managed hosting only: during an instance_admin key rotation, the previous key (still listed in api.api_keys and admin.allowed_keys, still accepted, never for a credential operation). Written and cleared by the rotation operation; empty otherwise.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>hosting.oauth_redirect_uri</code></td>
 <td>string</td>
+<td>—</td>
 <td>Managed hosting only: the OAuth router's https redirect URI, under the parent domain of server.public_base_url; requires hosting.instance_id.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>hosting.backup_bucket</code></td>
 <td>string</td>
+<td>—</td>
 <td>Managed hosting only: the backup bucket the owner export is read from, at instances/<hosting.instance_id>/exports/, with the instance's own role. Empty: exports are not configured.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>hosting.backup_region</code></td>
 <td>string</td>
+<td>—</td>
 <td>Managed hosting only: the backup bucket's region; empty means storage.s3.region.</td>
 <td>—</td>
 </tr>
@@ -6975,6 +7848,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -6983,7 +7857,29 @@
 <tr>
 <td><code>blackbox.chronic_failure</code></td>
 <td>struct</td>
+<td>—</td>
 <td>The opt-in chronic_failure trigger: fires on a lasting absolute execution failure rate, which the spike rule cannot see.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>blackbox.chronic_failure.enabled</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Evaluate the chronic_failure trigger. Default false.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>blackbox.chronic_failure.threshold</code></td>
+<td>float</td>
+<td>—</td>
+<td>Absolute execution failure rate, over the 7-day baseline plus the last 24 hours and over the last 24 hours alone, at or above which it fires (0 = 0.30).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>blackbox.chronic_failure.min_runs</code></td>
+<td>int</td>
+<td>—</td>
+<td>Executions a workflow needs in the 7-day baseline plus the last 24 hours, 8 days in all (0 = 20).</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -6994,6 +7890,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -7002,7 +7899,71 @@
 <tr>
 <td><code>bench</code></td>
 <td>struct</td>
+<td>—</td>
 <td>Benchmark-instance marker and the learning study's bench-only switches.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>bench.instance</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>This daemon is an isolated benchmark instance. Required, with an agentbench_ database, before any bench.learning key is accepted.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>bench.learning</code></td>
+<td>struct</td>
+<td>—</td>
+<td>The learning study's bench-only switches. Refused on any daemon that is not a bench instance; not reloadable.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>bench.learning.trigger</code></td>
+<td>struct</td>
+<td>—</td>
+<td>The bench trigger: an absolute failure-rate trigger evaluated during the warm-up pass, for the blackbox arms.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>bench.learning.trigger.enabled</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Evaluate the bench trigger.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>bench.learning.trigger.every</code></td>
+<td>int</td>
+<td>—</td>
+<td>Evaluate after every N completed tasks (0 = 5).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>bench.learning.trigger.min_samples</code></td>
+<td>int</td>
+<td>—</td>
+<td>Runs a workflow needs before it is evaluated (0 = 5).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>bench.learning.trigger.threshold</code></td>
+<td>float</td>
+<td>—</td>
+<td>Failure rate at or above which a trigger is written (0 = 0.3).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>bench.learning.instinct_every</code></td>
+<td>int</td>
+<td>—</td>
+<td>Drive the instinct worker every N completed warm-up tasks through the bench route, instead of every instinct.cadence_seconds (0 = the clock).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>bench.learning.auto</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Run the operator's generate, replay-trial and promote steps on each bench trigger, within the shipped scorecard gate.</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -7013,6 +7974,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -7021,7 +7983,183 @@
 <tr>
 <td><code>companion</code></td>
 <td>struct</td>
+<td>—</td>
 <td>Companion-endpoint settings: the OAuth surface for an org-wide Claude connector.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth</code></td>
+<td>struct</td>
+<td>—</td>
+<td>The companion endpoint as an OAuth 2.1 resource, for an org-wide Claude connector (off by default).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.enabled</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Serve the companion OAuth surface (discovery, registration, authorization, tokens). Needs public_url.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.public_url</code></td>
+<td>string</td>
+<td>—</td>
+<td>The https origin a connector reaches; the issuer and the resource derive from it.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.member_default</code></td>
+<td>struct</td>
+<td>—</td>
+<td>Enterprise: the companion key a member gets on first connect. Sign-in refuses until it is set.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.member_default.project</code></td>
+<td>string</td>
+<td>—</td>
+<td>The project the member's key is scoped to.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.member_default.workflows</code></td>
+<td>list</td>
+<td>—</td>
+<td>The workflows the member's key may delegate.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.member_default.budget_usd</code></td>
+<td>float</td>
+<td>—</td>
+<td>The member key's budget in USD.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.member_default.memory_read</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>The member's key may recall.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.member_default.memory_write</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>The member's key may remember.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.member_default.skill_read</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>The member's key may read knowledge skills.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.member_default.default_repo_scope</code></td>
+<td>string</td>
+<td>—</td>
+<td>The repo scope the member's key uses when a call names none.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.member_projects</code></td>
+<td>list</td>
+<td>—</td>
+<td>Enterprise: more projects a member may connect an app to, each with the rights of member_default's shape. The consent page offers member_default first, then each entry the member belongs to. member_default stays required.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.member_projects[].project</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>The project the member's key is scoped to.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.member_projects[].workflows</code></td>
+<td>list</td>
+<td>per entry</td>
+<td>The workflows the member's key may delegate.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.member_projects[].budget_usd</code></td>
+<td>float</td>
+<td>per entry</td>
+<td>The member key's budget in USD.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.member_projects[].memory_read</code></td>
+<td>bool</td>
+<td>per entry</td>
+<td>The member's key may recall.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.member_projects[].memory_write</code></td>
+<td>bool</td>
+<td>per entry</td>
+<td>The member's key may remember.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.member_projects[].skill_read</code></td>
+<td>bool</td>
+<td>per entry</td>
+<td>The member's key may read knowledge skills.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.member_projects[].default_repo_scope</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>The repo scope the member's key uses when a call names none.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.allowed_redirect_uris</code></td>
+<td>list</td>
+<td>—</td>
+<td>The only redirect URIs a client may register (empty: Claude's callbacks on claude.ai and claude.com, and ChatGPT's). Setting it replaces that list.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.access_token_ttl</code></td>
+<td>duration</td>
+<td>—</td>
+<td>Lifetime of an access token (0: 1h).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.refresh_token_ttl</code></td>
+<td>duration</td>
+<td>—</td>
+<td>Lifetime of a refresh token (0: 720h, 30 days).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.redirect_presets</code></td>
+<td>list</td>
+<td>—</td>
+<td>Named apps whose return addresses are allowed on top of allowed_redirect_uris (or its defaults), without replacing them. Known presets: cursor, which adds cursor://anysphere.cursor-mcp/oauth/callback (Cursor also needs allow_loopback_redirects: true).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.allow_loopback_redirects</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Accept http://127.0.0.1, http://[::1] and http://localhost redirects on any port, for clients that run OAuth on the user's machine (Codex, Gemini CLI, Cursor, Claude Code). Off by default; PKCE stays mandatory.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.oauth.client_metadata_documents</code></td>
+<td>bool</td>
+<td>—</td>
+<td>Accept clients that identify themselves by the https URL of a client metadata document (CIMD; unset: on). The redirect URIs still must be in allowed_redirect_uris.</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -7032,6 +8170,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -7040,6 +8179,7 @@
 <tr>
 <td><code>integrations.allowed_hosts</code></td>
 <td>list</td>
+<td>—</td>
 <td>Hostnames allowed to bypass the daemon's private-range SSRF guard for operator-initiated dials: Integrations Hub probes/saves, the control-plane MCP Test probe, an operator project's MCP OAuth flow and the GitHub App API base. Empty = block all private/loopback/link-local destinations (secure default).</td>
 <td>—</td>
 </tr>
@@ -7051,6 +8191,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -7059,48 +8200,56 @@
 <tr>
 <td><code>narrator.enabled</code></td>
 <td>bool</td>
+<td><code>true</code></td>
 <td>Activate the narrator worker.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>narrator.model</code></td>
 <td>string</td>
+<td>—</td>
 <td>Model used for narration LLM calls (cheapest tier).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>narrator.debounce</code></td>
 <td>int</td>
+<td>—</td>
 <td>Seconds a step-start line waits before emitting, to collapse into a fast completion.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>narrator.long_tool_threshold</code></td>
 <td>int</td>
+<td>—</td>
 <td>Seconds before a still-running tool call gets a heartbeat line.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>narrator.min_line_interval</code></td>
 <td>int</td>
+<td>—</td>
 <td>Minimum seconds between narration lines for the same execution.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>narrator.max_lines</code></td>
 <td>int</td>
+<td>—</td>
 <td>Per-execution narration line cap.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>narrator.max_cost_usd</code></td>
 <td>float</td>
+<td>—</td>
 <td>Per-execution narrator LLM spend cap in USD; switches to template-only on breach.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>narrator.chat_milestone_kinds</code></td>
 <td>list</td>
+<td>—</td>
 <td>Narration trigger kinds eligible for the chat push (default: step_completed, completion).</td>
 <td>—</td>
 </tr>
@@ -7112,6 +8261,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -7120,18 +8270,21 @@
 <tr>
 <td><code>composer.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Activate the NL automation composer (wizard tier-3).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>composer.max_tier</code></td>
 <td>int</td>
+<td><code>3</code></td>
 <td>Highest composer tier allowed (2 disables free-form synthesis; 3 = full).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>composer.max_tier3_turns</code></td>
 <td>int</td>
+<td><code>10</code></td>
 <td>Per-session cap on expensive tier-3 composer turns.</td>
 <td>—</td>
 </tr>
@@ -7143,6 +8296,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -7151,7 +8305,36 @@
 <tr>
 <td><code>identity</code></td>
 <td>struct</td>
+<td>—</td>
 <td>CE identity core: user accounts, channel→account linking, key→account ownership.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>identity.enabled</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Turn the CE identity core on: channel senders resolve to accounts, link-code redemption is served in chat, key ownership is honoured.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>identity.channel_compat</code></td>
+<td>string</td>
+<td>—</td>
+<td>Unlinked chat senders: strict (refuse; default) or legacy (explicit allowlist entries keep ordinary-chat permissions during migration).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>identity.link_code_ttl</code></td>
+<td>string</td>
+<td><code>10m</code></td>
+<td>Lifetime of an account-link code (duration string; default 10m).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>identity.link_code_rate_per_hour</code></td>
+<td>int</td>
+<td><code>10</code></td>
+<td>Per-account issuance and per-sender redemption cap for link codes, per hour (default 10).</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -7162,6 +8345,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -7170,7 +8354,155 @@
 <tr>
 <td><code>config_assistant</code></td>
 <td>struct</td>
+<td>—</td>
 <td>Configuration assistant: natural-language config edits filed as reviewable proposals.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>config_assistant.enabled</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Turn the configuration assistant on (operator doors). Off by default.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>config_assistant.model</code></td>
+<td>string</td>
+<td>—</td>
+<td>Assistant model id (the file-editing loop). Empty = chat.model.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>config_assistant.judge_model</code></td>
+<td>string</td>
+<td>—</td>
+<td>Judge model id. Must be a different provider family from model — a same-family pair is refused.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>config_assistant.paused</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Global pause: refuse every assistant request before any model call (kill switch level 1).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>config_assistant.disabled_classes</code></td>
+<td>list</td>
+<td>—</td>
+<td>Blast-radius classes (A, B1, B2, C, D, E) refused outright (kill switch level 3).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>config_assistant.max_output_bytes</code></td>
+<td>int</td>
+<td><code>262144</code></td>
+<td>Cap on the bytes the assistant may write into its overlay per request; exceeding it refuses the request (default 262144).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>config_assistant.max_tool_turns</code></td>
+<td>int</td>
+<td><code>40</code></td>
+<td>Per-request cap on tool-call turns in the editing loop (default 40).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>config_assistant.reasoning</code></td>
+<td>string</td>
+<td>—</td>
+<td>Reasoning level asked of the assistant model on every call: off, low, medium or high (empty = the model's default). Lower it when assistant replies are cut off at the output-token limit.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>config_assistant.request_timeout</code></td>
+<td>string</td>
+<td><code>5m</code></td>
+<td>Per-request deadline as a duration string (default 5m). A healing candidate generation may take this plus 2m.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>config_assistant.max_concurrent_per_project</code></td>
+<td>int</td>
+<td><code>1</code></td>
+<td>Concurrent assistant requests admitted per project (default 1).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>config_assistant.class_e_daily_cap</code></td>
+<td>int</td>
+<td><code>5</code></td>
+<td>Class-E (authority) proposals allowed per credential per UTC day; refused loudly past it (default 5).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>config_assistant.auto_apply</code></td>
+<td>map</td>
+<td>—</td>
+<td>Per-project opt-in for auto-applying judged class A/B proposals. C, D and E never auto-apply.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>config_assistant.auto_apply[].classes</code></td>
+<td>list</td>
+<td>per entry</td>
+<td>Classes that may auto-apply for this project: any of A, B1, B2.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>config_assistant.consult</code></td>
+<td>struct</td>
+<td>—</td>
+<td>Opt-in architect consultation over A2A. Use requires a subscription; enabling creates an auditable record.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>config_assistant.consult.enabled</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Opt in to architect consultation over A2A. Use requires a subscription; enabling and every use are recorded in admin_audit.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>config_assistant.consult.peer</code></td>
+<td>string</td>
+<td>—</td>
+<td>The a2a.peers entry to consult (the architect). Required when enabled.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>config_assistant.consult.max_question_bytes</code></td>
+<td>int</td>
+<td><code>8192</code></td>
+<td>Cap on the sanitized question sent to the peer (default 8192).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>config_assistant.consult.max_answer_bytes</code></td>
+<td>int</td>
+<td><code>32768</code></td>
+<td>Cap on the accepted peer answer (default 32768).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>config_assistant.consult.timeout</code></td>
+<td>string</td>
+<td><code>2m</code></td>
+<td>Per-consult deadline as a duration string (default 2m).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>config_assistant.chat_entrypoint</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Open the chat-channel entrypoint (classes A and B2 only). Requires identity.enabled.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>config_assistant.agent_entrypoint</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Let agents PROPOSE config changes (classes A and B2 only, never auto-applied, always human-reviewed). The most exposed entrypoint: an agent prompt carries third-party text. Off by default.</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -7181,6 +8513,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -7189,24 +8522,28 @@
 <tr>
 <td><code>scraper.screenshot.max_edge_px</code></td>
 <td>int</td>
+<td>—</td>
 <td>Ceiling on web_screenshot's longest image edge in pixels. 0 means 4096; at most 4096.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>scraper.screenshot.max_bytes</code></td>
 <td>int</td>
+<td>—</td>
 <td>Ceiling on one web_screenshot image's encoded size in bytes. 0 means 5 MiB; at most 5 MiB.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>scraper.screenshot.max_tiles</code></td>
 <td>int</td>
+<td>—</td>
 <td>Ceiling on web_screenshot full_page tiles per call. 0 means 8; at most 8.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>scraper.screenshot.max_total_bytes</code></td>
 <td>int</td>
+<td>—</td>
 <td>Ceiling on all of one web_screenshot call's images together, in bytes. 0 means 16 MiB; at most 16 MiB (the agent bridge's read limit).</td>
 <td>—</td>
 </tr>
@@ -7218,6 +8555,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -7226,24 +8564,28 @@
 <tr>
 <td><code>web.writes</code></td>
 <td>string</td>
+<td>—</td>
 <td>Web write-action mode: off (default), on (per-project write_allowlist), or insecure (bypass the allowlist — dev only, requires insecure_ack).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>web.insecure_ack</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Must be true to activate web.writes=insecure. A deliberate second flag so the allowlist bypass cannot be enabled by a single value.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>web.submit_secret</code></td>
 <td>string</td>
+<td>—</td>
 <td>Daemon↔scraper web_submit capability secret attached as daemon_auth (prefer submit_secret_file). Required when web.writes is on/insecure.</td>
 <td><code>VORNIK_WEB_SUBMIT_SECRET</code></td>
 </tr>
 <tr>
 <td><code>web.submit_secret_file</code></td>
 <td>string</td>
+<td>—</td>
 <td>Path to a file holding the web_submit capability secret (preferred over inline submit_secret).</td>
 <td>—</td>
 </tr>
@@ -7255,6 +8597,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -7263,30 +8606,35 @@
 <tr>
 <td><code>broker.writes</code></td>
 <td>string</td>
+<td>—</td>
 <td>Broker write-action mode: off (default; delegating a workflow that proposes writes is refused and nothing approved executes) or on (writes execute after approval in /inbox, each also gated by its MCP server's broker_write declaration).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>broker.action_timeout</code></td>
 <td>string</td>
+<td>—</td>
 <td>Bound on one approved write's tool call (default 60s, at most 10m). A call that times out is recorded as unknown, never retried.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>broker.standing_grants.max_days</code></td>
 <td>int</td>
+<td>—</td>
 <td>Longest standing grant a person may set, in days (default and ceiling 7).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>broker.standing_grants.max_uses</code></td>
 <td>int</td>
+<td>—</td>
 <td>Most writes one standing grant may cover (default and ceiling 20).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>broker.standing_grants.max_live_per_project</code></td>
 <td>int</td>
+<td>—</td>
 <td>Most live standing grants per project (default and ceiling 10).</td>
 <td>—</td>
 </tr>
@@ -7298,6 +8646,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -7306,54 +8655,77 @@
 <tr>
 <td><code>agent_admin.enabled</code></td>
 <td>bool</td>
+<td>—</td>
 <td>Offer the agent admin verbs to agent admin keys on the companion endpoint. On by default: nothing is reachable without an agent admin key, which only an operator mints (vornikctl agent connect) and only after an approver device is paired (vornikctl pair-device). Set false to turn the verbs off.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>agent_admin.default_project_budget_usd</code></td>
 <td>float</td>
+<td>—</td>
 <td>Monthly budget of a project an agent creates (default 2). Raising a project's budget needs approval on an approver device.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>agent_admin.namespace_budget_usd</code></td>
 <td>float</td>
+<td>—</td>
 <td>Ceiling on the sum of an agent's project budgets until a device approves more (default 10).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>agent_admin.agent_image</code></td>
 <td>string</td>
+<td>—</td>
 <td>Runtime image of the roles an agent defines (default the standard agent image).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>agent_admin.private_api_hosts</code></td>
 <td>list</td>
+<td>—</td>
 <td>Intranet hosts an agent project's approved API or MCP server may reach on a private (RFC 1918, ULA or CGNAT 100.64.0.0/10) address. Each item is a host name or an IP literal, either with :port; an IPv6 literal takes its port in brackets. Hosts are compared without case or a trailing dot. The URL must be https, and an item with a port covers that port only. An item may instead be a mapping. host is as above. addresses lists CIDRs or addresses: every dial of the host must resolve inside them, public or private. projects lists the agent project IDs the item serves; absent, it serves every agent project, so name projects when more than one agent project exists. A listed host never reaches loopback, link-local or a metadata address, which cannot be listed. Each API or server still needs its approval on an approver device, which records the grant. Read at daemon start. Empty (the default): agent APIs and MCP servers reach public addresses only. Refused under hosting.mode managed.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>agent_admin.models</code></td>
 <td>list</td>
+<td>—</td>
 <td>Models an agent's roles may choose (empty, the default: none; every agent role runs on the global agent model). Whether each is local or remote is computed from where the chat router sends it: local only for an HTTP endpoint on a loopback or private address. A role on a remote model needs approval on an approver device, once per destination (sub-provider and endpoint host). Entries served by a command-line provider, with no route, or remote without an exact pricing.yaml entry are not offered; vornikctl doctor names them (agent_model_catalogue).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>agent_admin.models[].id</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>The model id as the chat router routes it (e.g. qwen3:35b, google/gemini-2.5-pro).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>agent_admin.models[].good_for</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>One plain line saying what the model is good for; describe_installation shows it to the agent.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>agent_admin.max_concurrent_tasks</code></td>
 <td>int</td>
+<td>—</td>
 <td>Highest maxConcurrentTasks update_project may set on an agent project (default 2, below the scheduler's default cap of 4, so one project cannot take every slot). scheduler.max_concurrent_tasks still caps all projects together. Raising a project's value needs approval on an approver device.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>agent_admin.max_role_tokens</code></td>
 <td>int</td>
+<td>—</td>
 <td>Highest max_tokens define_swarm may set on an agent role (default 32768). A value above the role's current one needs approval on an approver device.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>agent_admin.max_role_tool_iterations</code></td>
 <td>int</td>
+<td>—</td>
 <td>Highest max_tool_iterations define_swarm may set on an agent role (default 120). It caps the role's base budget; with tool_budget.enabled the executor may scale that base by up to tool_budget.max_factor. A value above the role's current one (30 when unset) needs approval on an approver device.</td>
 <td>—</td>
 </tr>
@@ -7365,6 +8737,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -7373,48 +8746,126 @@
 <tr>
 <td><code>github_app_registration.app_id</code></td>
 <td>int</td>
+<td>—</td>
 <td>The App's numeric id, written by the console's Create GitHub App.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>github_app_registration.slug</code></td>
 <td>string</td>
+<td>—</td>
 <td>The App's slug on GitHub (github.com/apps/<slug>).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>github_app_registration.owner</code></td>
 <td>string</td>
+<td>—</td>
 <td>The account or organisation that owns the App.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>github_app_registration.html_url</code></td>
 <td>string</td>
+<td>—</td>
 <td>The App's page on GitHub; installing starts at <html_url>/installations/new.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>github_app_registration.api_base_url</code></td>
 <td>string</td>
+<td>—</td>
 <td>GitHub's REST base for the App (empty: api.github.com; GitHub Enterprise: https://<host>/api/v3).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>github_app_registration.private_key_path</code></td>
 <td>string</td>
+<td>—</td>
 <td>The App's private key file, written 0600 by the console.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>github_app_registration.webhook_secret_credential</code></td>
 <td>string</td>
+<td>—</td>
 <td>The operator credential holding this App's webhook secret (default VORNIK_GITHUB_APP_WEBHOOK_SECRET for the single block, VORNIK_GITHUB_APP_WEBHOOK_SECRET_<app_id> for a list item).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>github_app_registration.allowed_accounts</code></td>
 <td>list</td>
+<td>—</td>
+<td>GitHub logins (users or organisations) whose installations of this App are onboarded; empty means the App's owner only.</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="github_app_registrations">github_app_registrations<a class="headerlink" href="#github_app_registrations" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+<th>Environment override</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>github_app_registrations[].app_id</code></td>
+<td>int</td>
+<td>per entry</td>
+<td>The App's numeric id, written by the console's Create GitHub App.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>github_app_registrations[].slug</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>The App's slug on GitHub (github.com/apps/<slug>).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>github_app_registrations[].owner</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>The account or organisation that owns the App.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>github_app_registrations[].html_url</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>The App's page on GitHub; installing starts at <html_url>/installations/new.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>github_app_registrations[].api_base_url</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>GitHub's REST base for the App (empty: api.github.com; GitHub Enterprise: https://<host>/api/v3).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>github_app_registrations[].private_key_path</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>The App's private key file, written 0600 by the console.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>github_app_registrations[].webhook_secret_credential</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>The operator credential holding this App's webhook secret (default VORNIK_GITHUB_APP_WEBHOOK_SECRET for the single block, VORNIK_GITHUB_APP_WEBHOOK_SECRET_<app_id> for a list item).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>github_app_registrations[].allowed_accounts</code></td>
+<td>list</td>
+<td>per entry</td>
 <td>GitHub logins (users or organisations) whose installations of this App are onboarded; empty means the App's owner only.</td>
 <td>—</td>
 </tr>
@@ -7426,6 +8877,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -7434,36 +8886,105 @@
 <tr>
 <td><code>gateway.enabled</code></td>
 <td>bool</td>
+<td><code>false</code></td>
 <td>Turn the query_api gateway integration on.</td>
 <td><code>VORNIK_GATEWAY_ENABLED</code></td>
 </tr>
 <tr>
 <td><code>gateway.address</code></td>
 <td>string</td>
+<td>—</td>
 <td>Base URL the daemon uses to reach the local gateway, e.g. http://127.0.0.1:8010.</td>
 <td><code>VORNIK_GATEWAY_ADDRESS</code></td>
 </tr>
 <tr>
 <td><code>gateway.token</code></td>
 <td>string</td>
+<td>—</td>
 <td>Internal daemon↔gateway key-auth secret (prefer token_file).</td>
 <td><code>VORNIK_GATEWAY_TOKEN</code></td>
 </tr>
 <tr>
 <td><code>gateway.token_file</code></td>
 <td>string</td>
+<td>—</td>
 <td>Path to a file holding the gateway token (preferred over inline token).</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>gateway.providers</code></td>
 <td>map</td>
+<td>—</td>
 <td>Registered API providers the agent may call by name.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>gateway.providers[].base_path</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Path prefix under the gateway for this provider's routes.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>gateway.providers[].allowed_methods</code></td>
+<td>list</td>
+<td>per entry</td>
+<td>HTTP methods permitted; GET/HEAD always allowed, writes require writes_enabled.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>gateway.providers[].writes_enabled</code></td>
+<td>bool</td>
+<td>per entry</td>
+<td>When false (default) only GET/HEAD are permitted regardless of allowed_methods. When true, writes are permitted for query_api calls the operator-chat dispatcher makes directly in its own turn; whether a call executed from WITHIN a task (the agent surface) may also write is governed by the separate daemon-wide gateway.agent_writes policy (off|user|all) — this per-provider flag and gateway.agent_writes are AND-gated, so a write needs BOTH. With gateway.agent_writes: off (the default) task-originated writes stay read-only regardless of this flag.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>gateway.providers[].description</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Human/LLM-facing description of what this provider offers.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>gateway.providers[].examples</code></td>
+<td>list</td>
+<td>per entry</td>
+<td>Optional endpoint hints surfaced by list_apis, e.g. "/geocode/json?address= — geocode an address". Omit for APIs the model already knows.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>gateway.providers[].disclosure</code></td>
+<td>struct</td>
+<td>—</td>
+<td>Marks this provider as a human-facing publication surface: writes are refused unless the request body carries the AI-disclosure notice.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>gateway.providers[].disclosure.required</code></td>
+<td>bool</td>
+<td>per entry</td>
+<td>When true, a write to this provider is refused unless the AI-disclosure notice appears in one of content_fields.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>gateway.providers[].disclosure.content_fields</code></td>
+<td>list</td>
+<td>per entry</td>
+<td>Top-level JSON body keys that must contain the disclosure, e.g. ["content"]. Required when required=true.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>gateway.providers[].disclosure.paths</code></td>
+<td>list</td>
+<td>per entry</td>
+<td>Path prefixes this gate applies to, e.g. ["/posts", "/comments"]. Empty gates EVERY write to the provider (fail-closed). Use it to exempt non-publishing writes such as votes or follows.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>gateway.agent_writes</code></td>
 <td>string</td>
+<td>—</td>
 <td>Tri-state policy for query_api writes from task-executing agents: off (default; task-originated writes refused — chat-direct writes unaffected), user (permit only when the task's request-root creation_source is USER, i.e. a human-initiated tree; autonomous/scheduled/route-rooted trees stay read-only), all (any task-originated write permitted). Always AND-gated by the provider's writes_enabled and the gateway route allowlist. 'all' is broad (a prompt-injected autonomous agent can write to every writes_enabled provider) and emits a load-time warning.</td>
 <td><code>VORNIK_GATEWAY_AGENT_WRITES</code></td>
 </tr>
@@ -7475,6 +8996,7 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
+<th>Default</th>
 <th>Description</th>
 <th>Environment override</th>
 </tr>
@@ -7483,6 +9005,7 @@
 <tr>
 <td><code>taint_lineage.enforcement_mode</code></td>
 <td>string</td>
+<td>—</td>
 <td>Daemon-default taint-lineage enforcement for autonomous writes: off (record only, never park/refuse), advisory (default; record + flag, never park/refuse), enforce (park tainted forge writes for operator review, synchronously refuse tainted query_api writes). Per-project overridable. Audit is always recorded regardless. Never LLM-settable.</td>
 <td><code>VORNIK_TAINT_LINEAGE_MODE</code></td>
 </tr>
