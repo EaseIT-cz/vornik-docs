@@ -3753,7 +3753,7 @@ scoped key, so it never needs your admin credentials.</p>
 </tr>
 <tr>
 <td><code>list</code></td>
-<td>list recent companion-created tasks for the project; an agent admin key may name another project of its own namespace with <code>project</code> (its slug or full id), or every project it can see with <code>project: "*"</code> (advertised as <code>companion-list-all-projects</code>)</td>
+<td>list recent companion-created tasks for the project; an agent admin key may name another project of its own namespace with <code>project</code> (its slug or full id), or every project it can see with <code>project: "*"</code> (advertised as <code>companion-list-all-projects</code>). Each row carries its <code>task_type</code>. With <code>task_type</code>, <code>list</code> returns only this key's tasks with exactly that <code>task_type</code>, in any project and of any age (at most the newest 1000, with <code>truncated: true</code> when there are more), so an empty answer means no such task: give each run its own <code>task_type</code> to find it again after a lost answer (advertised as <code>companion-list-task-type</code>; not combined with <code>project</code>)</td>
 </tr>
 <tr>
 <td><code>catalog</code></td>
