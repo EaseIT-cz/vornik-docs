@@ -3605,6 +3605,12 @@ from users (issue trackers, forums) and can change without notice.</p>
 <td><code>allow_loopback_redirects: true</code>; <code>redirect_presets: [cursor]</code></td>
 <td>reported</td>
 </tr>
+<tr>
+<td>Home Assistant</td>
+<td>registered by hand</td>
+<td><code>redirect_presets: [home-assistant]</code></td>
+<td>reported</td>
+</tr>
 </tbody>
 </table>
 <!-- connector-table:end -->
@@ -3615,11 +3621,18 @@ from users (issue trackers, forums) and can change without notice.</p>
   the person's own machine return to <code>http://127.0.0.1</code>, <code>http://[::1]</code> or
   <code>http://localhost</code> on any port. It is off by default. The proof-key
   check (PKCE) stays required, so a stolen sign-in code cannot be used
-  without the app's own secret.</li>
+  without the one-time code verifier that only the signing-in app holds.</li>
 <li><strong><code>redirect_presets</code></strong> adds a named app's return addresses on top of
-  the defaults, so you list nothing by hand. The one preset today is
-  <code>cursor</code>. Like any app-specific address, it can be claimed by another app
-  on the person's machine, so turn it on only for an app you use.</li>
+  the defaults, so you list nothing by hand. Two presets exist: <code>cursor</code>
+  adds <code>cursor://anysphere.cursor-mcp/oauth/callback</code>, and <code>home-assistant</code>
+  adds <code>https://my.home-assistant.io/redirect/oauth</code>. Turn a preset on only
+  for an app you use. Each carries its own risk. Cursor's <code>cursor://</code>
+  address can be claimed by another app on the person's machine. Home
+  Assistant's address is a page on a host the Home Assistant project runs,
+  not on the person's machine: turning it on trusts that host to pass the
+  sign-in code only to the person's own Home Assistant. Either way, the
+  person still approves each sign-in on the consent page, and the
+  proof-key check (PKCE) stays required.</li>
 </ul>
 <div class="highlight"><pre><span></span><code><span class="nt">companion</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">oauth</span><span class="p">:</span>
@@ -3650,6 +3663,18 @@ from users (issue trackers, forums) and can change without notice.</p>
 <li>Read what the app asks for, choose the repository scope its memory
    calls default to, and approve.</li>
 </ol>
+<p><strong>Home Assistant</strong> registers no client itself, so register one once and
+give Home Assistant its id:</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-fsS<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://vornik.example.com/oauth/register<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"client_name":"Home Assistant","redirect_uris":["https://my.home-assistant.io/redirect/oauth"],"token_endpoint_auth_method":"none"}'</span>
+</code></pre></div>
+<p>The answer holds a <code>client_id</code>. In Home Assistant, add it under
+Application Credentials with any text as the secret: Vornik's clients have
+no secret, so its token endpoint ignores one sent in the form. What proves
+the sign-in is the proof-key check (PKCE), which Vornik requires; a sign-in
+without it is refused. Then add the MCP integration with the connector
+address and sign in as in step 2.</p>
 <p>The app now lists Vornik's tools. Its access ends at the first of: you
 revoke it; it goes 30 days without refreshing; 90 days pass since you
 approved it. Then connect it again.</p>

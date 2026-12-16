@@ -3705,7 +3705,7 @@ scoped key, so it never needs your admin credentials.</p>
 </tr>
 <tr>
 <td><code>whoami</code></td>
-<td>show this key's project, the repo scope your calls resolve to right now, the database this daemon writes (so a destructive tool can verify its target instead of trusting a name you typed), and this project's embedding readiness — how much of its memory is semantically searchable, plus the embed-queue depth, so a caller can wait for ingest to finish instead of querying a half-indexed corpus. Also reports the daemon's build revision and its resolved embedding model, which a benchmark needs to attribute a run to a release and to an embedding space.</td>
+<td>show this key's project, the repo scope your calls resolve to right now, the database this daemon writes (so a destructive tool can verify its target instead of trusting a name you typed), the instance's role (<code>instance_role</code>: <code>production</code>, <code>test</code> or <code>dev</code> as the operator set it in config, or <code>unspecified</code>; models are told to trust it over the database, project or host name, and not to infer a role from those names when it is <code>unspecified</code>), and this project's embedding readiness — how much of its memory is semantically searchable, plus the embed-queue depth, so a caller can wait for ingest to finish instead of querying a half-indexed corpus. Also reports the daemon's build revision and its resolved embedding model, which a benchmark needs to attribute a run to a release and to an embedding space. And the key's spend: <code>budget_spent_usd</code> (lifetime, the figure the key's budget cap is checked against) and, for a capped key, <code>budget_remaining_usd</code>. A missing <code>budget_spent_usd</code> means the spend could not be read, never zero.</td>
 </tr>
 <tr>
 <td><code>report_problem</code></td>
@@ -4207,6 +4207,12 @@ about it is stricter:</p>
 <li><strong>Broker workflows only.</strong> A key on a broker project can run only workflows
   that declare a <code>broker:</code> block, and a broker workflow runs nowhere except in
   a broker project.</li>
+<li><strong>An answer that asks.</strong> A workflow whose answer asks the person something
+  sets <code>expects_reply: true</code> in its <code>egress</code> block. <code>catalog</code> lists it, and
+  <code>result</code>'s <code>egress</code> block always carries it (true or false), so a voice
+  client can listen for a reply instead of announcing. Vornik keeps no
+  conversation state: the reply is a new turn. An agent that sets it through
+  <code>define_workflow</code> needs the user's approval on their phone.</li>
 <li><strong>Typed inputs, no prompt.</strong> A broker workflow declares an <code>input_schema</code>.
   <code>delegate</code> takes <code>inputs</code> that must match it, and refuses a free-text
   <code>prompt</code>. Every string input must be bounded (<code>enum</code>, a date or time
@@ -4301,6 +4307,14 @@ tools (each must be one its other settings allow; any other call answers
 <code>TOOL_NOT_ALLOWED</code>). An OAuth member entry takes the same list as <code>tools:</code>.
 Like <code>--no-delegate</code>, <code>--tools</code> revokes a key from a daemon too old to
 honour it.</p>
+<p><strong>A longer default life for notes.</strong> A note saved with <code>remember</code> expires
+after 30 days unless the call passes <code>ttl_days</code>. A client that will not
+pass it on every call, such as a voice assistant, can be given a key-wide
+default: <code>vornikctl companion grant --remember-ttl-days 3650</code>, or
+<code>remember_default_ttl_days: 3650</code> on an OAuth member entry. The value is 0
+(the 30-day default) to 3650 days. A call's own <code>ttl_days</code> still wins. It
+changes only how long a note lasts, not how far it is trusted. Like
+<code>--tools</code>, the flag revokes a key from a daemon too old to honour it.</p>
 <p><strong>What this does and does not promise.</strong> The front agent never holds the
 credential and never sees content outside the declared egress schema. That is
 not the same as "nothing sensitive reaches it": a summary of a sensitive email

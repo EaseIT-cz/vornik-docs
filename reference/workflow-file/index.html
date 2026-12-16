@@ -3758,6 +3758,11 @@
 <td>Marks egress provenance as "third_party" (the default) or "first_party".</td>
 </tr>
 <tr>
+<td><code>broker.egress.expects_reply</code></td>
+<td>bool</td>
+<td>Says the answer asks the person something, so a voice client should listen for a reply (it opens a conversation instead of announcing). catalog and result carry it; Vornik keeps no conversation state.</td>
+</tr>
+<tr>
 <td><code>broker.proposes[].action</code></td>
 <td>string</td>
 <td>Names the proposal's action kind; it must be unique within the workflow.</td>

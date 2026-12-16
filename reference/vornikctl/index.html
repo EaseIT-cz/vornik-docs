@@ -10124,6 +10124,11 @@ LLM client's plugin store. The daemon stores only the sha256 hash.</p>
 <td>Do not print the secret: the key is used only through a GitHub Actions trust (vornikctl companion trust-github)</td>
 </tr>
 <tr>
+<td><code>--remember-ttl-days</code></td>
+<td><code>0</code></td>
+<td>Days a note saved with remember lasts when the call passes no ttl_days (0: the class default, 30 days for a note; at most 3650)</td>
+</tr>
+<tr>
 <td><code>--repo-scope</code></td>
 <td></td>
 <td>Default repo_scope stamped on memory calls that omit it (e.g. github.com/ORG/REPO). Recommended for clients without a SessionStart scope injector (Codex) so deposits can't land NULL-scoped. An explicit per-call repo_scope still overrides it.</td>
@@ -11050,7 +11055,10 @@ skopeo or systemctl, and no daemon request may run a program):
                         or a twin on the same provider (one quota for both)
   model_tiers           What each model tier roles name resolves to; warns on
                         a tier or role mapping that cannot take effect. A role
-                        on the setup model is never a warning</p>
+                        on the setup model is never a warning
+  role_output_cap       A role model with a declared reasoning level, or a
+                        fallback with no model_limits entry of its own, whose
+                        output cap (after the route's cap) is under 32768</p>
 <p>Cost &amp; budget:
   pricing_coverage      Models in swarm configs missing from pricing.yaml
   pricing_drift         Prices disagreeing with the pinned upstream snapshot

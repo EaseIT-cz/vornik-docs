@@ -2536,6 +2536,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#instance_role" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        instance_role
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#named_secrets" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3985,6 +3996,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#instance_role" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        instance_role
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#named_secrets" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4895,6 +4917,27 @@
 <td>bool</td>
 <td><code>false</code></td>
 <td>Refuse to START when a deployed config file cannot be loaded, instead of starting with that project dark. Default false.</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="instance_role">instance_role<a class="headerlink" href="#instance_role" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+<th>Environment override</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>instance_role</code></td>
+<td>string</td>
+<td>—</td>
+<td>What this instance is: production, test or dev. Empty (the default) means unspecified. Reported by the companion whoami tool, which tells models to trust it over the database, project or host name and, when it is unspecified, not to infer a role from those names. Restart to apply.</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -9392,6 +9435,13 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>companion.oauth.member_default.remember_default_ttl_days</code></td>
+<td>int</td>
+<td>—</td>
+<td>Days a note saved with remember lasts when the call passes no ttl_days (0: the class default, 30 days for a note; at most 3650). A call's own ttl_days still wins.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>companion.oauth.member_projects</code></td>
 <td>list</td>
 <td>—</td>
@@ -9455,6 +9505,13 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>companion.oauth.member_projects[].remember_default_ttl_days</code></td>
+<td>int</td>
+<td>per entry</td>
+<td>Days a note saved with remember lasts when the call passes no ttl_days (0: the class default, 30 days for a note; at most 3650). A call's own ttl_days still wins.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>companion.oauth.allowed_redirect_uris</code></td>
 <td>list</td>
 <td>—</td>
@@ -9479,7 +9536,7 @@
 <td><code>companion.oauth.redirect_presets</code></td>
 <td>list</td>
 <td>—</td>
-<td>Named apps whose return addresses are allowed on top of allowed_redirect_uris (or its defaults), without replacing them. Known presets: cursor, which adds cursor://anysphere.cursor-mcp/oauth/callback (Cursor also needs allow_loopback_redirects: true).</td>
+<td>Named apps whose return addresses are allowed on top of allowed_redirect_uris (or its defaults), without replacing them. Known presets: cursor, which adds cursor://anysphere.cursor-mcp/oauth/callback (Cursor also needs allow_loopback_redirects: true); home-assistant, which adds https://my.home-assistant.io/redirect/oauth.</td>
 <td>—</td>
 </tr>
 <tr>
