@@ -3756,6 +3756,14 @@ scoped key, so it never needs your admin credentials.</p>
 <td>answer a question your own task asked and resume it (<code>text</code> up to 4,000 characters; pass <code>checkpoint_id</code> to answer the question you saw). Not for approvals, budget or untrusted-content decisions, which the operator answers, nor for broker tasks</td>
 </tr>
 <tr>
+<td><code>subscribe</code></td>
+<td>agent admin keys only: register the key's one webhook for event notices, <code>{url, credential?, kinds}</code>. A new or changed URL or credential is approved on the paired phone first; changing only <code>kinds</code> applies at once. See "Event subscriptions" below</td>
+</tr>
+<tr>
+<td><code>unsubscribe</code></td>
+<td>agent admin keys only: delete the key's event subscription and withdraw any approval it waits on</td>
+</tr>
+<tr>
 <td><code>list</code></td>
 <td>list recent companion-created tasks for the project; an agent admin key may name another project of its own namespace with <code>project</code> (its slug or full id), or every project it can see with <code>project: "*"</code> (advertised as <code>companion-list-all-projects</code>). Each row carries its <code>task_type</code>. With <code>task_type</code>, <code>list</code> returns only this key's tasks with exactly that <code>task_type</code>, in any project and of any age (at most the newest 1000, with <code>truncated: true</code> when there are more), so an empty answer means no such task: give each run its own <code>task_type</code> to find it again after a lost answer (advertised as <code>companion-list-task-type</code>; not combined with <code>project</code>)</td>
 </tr>
@@ -4283,6 +4291,50 @@ check, not as the record. Delivery is retried on later passes and survives a
 daemon restart. The response to <code>delegate</code> says <code>"push": "registered"</code>, or
 <code>"not_registered"</code> if the webhook could not be stored (the task still runs;
 poll it). A <code>notify</code> the daemon refuses creates no task.</p>
+<p><strong>Event subscriptions.</strong> An agent admin key can register one webhook that
+hears about its whole namespace, not one task (when the daemon advertises
+<code>companion-subscribe</code>):</p>
+<div class="highlight"><pre><span></span><code>subscribe {url: "https://hooks.example/vornik", credential: "HOOK_TOKEN",
+           kinds: ["approval", "action", "run", "inbox", "credential", "connection"]}
+</code></pre></div>
+<ul>
+<li><strong>Who may subscribe.</strong> Only an agent admin key, because its new target is
+  approved on the paired phone. Any other key is refused with
+  <code>SUBSCRIBE_NEEDS_AGENT_ADMIN</code>. <code>credential</code> names a credential of the
+  key's namespace that holds the bearer; its value is read at each send, so
+  a rotated credential reaches the subscription. A token value is refused.</li>
+<li><strong>Approval.</strong> The first <code>subscribe</code>, and any later one with a new URL or
+  credential, answers <code>awaiting_approval</code> with an <code>approval_url</code>. Nothing is
+  sent to a URL before the user approves it there. While a new URL waits,
+  the approved one keeps receiving; if the user rejects the new URL, or the
+  request expires after 7 days, the old one stays. A rejected or expired
+  first request deletes the subscription. <code>unsubscribe</code> deletes it at any
+  time, and so does revoking the key; rotating the key carries it over.</li>
+<li><strong>The body.</strong> One POST per event: <code>{event_id, kind, state, subject_id,
+  project_id?}</code>, ids and closed states only. <code>subject_id</code> is the approval
+  request id, action id, task id, credential name or connection name.
+  <code>project_id</code> is absent for approvals and credentials.</li>
+<li><strong>What a key sees.</strong> Approvals and credentials of its own namespace;
+  actions, runs, inbox items and connections of its namespace's projects.
+  Never another namespace's events, and never a kind it did not subscribe.
+  A new subscription starts at the newest event: no backlog.</li>
+<li><strong>Delivery.</strong> In event order, at least once: dedupe on <code>event_id</code>. Each
+  POST is tried twice per pass with a 10 s timeout, redirects refused,
+  through the same address guard as other pushes (allowed private ranges
+  come from the key's home project). A failed event stops that
+  subscription's pass and is retried every pass; other subscriptions and
+  task pushes go on. After 7 days of failures the subscription is
+  <code>disabled</code>; <code>subscribe</code> again with the same URL resumes it from where it
+  stopped.</li>
+<li><strong>Gap.</strong> Events are kept 7 days. A subscriber that falls further behind
+  receives one <code>{kind: "gap", state: "events_lost", from_event_id,
+  to_event_id}</code> naming the lost window, then the events after it; re-read
+  state with <code>list_my_setup</code>, <code>status</code> or <code>list</code>.</li>
+<li><code>whoami</code> and <code>list_my_setup</code> show the subscription: <code>state</code>
+  (<code>pending_approval</code>, <code>active</code>, <code>disabled</code>), <code>kinds</code>, <code>url</code>, <code>pending_url</code>,
+  the credential name and <code>failing_since</code>, never a token. The doctor check
+  <code>companion_subscriptions</code> names failing, disabled and stuck ones.</li>
+</ul>
 <p>Pushes go to public addresses only, unless the project lists the private
 range the receiver lives in:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">companion_push</span><span class="p">:</span>
