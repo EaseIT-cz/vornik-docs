@@ -3288,6 +3288,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The name
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#new-features" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3327,7 +3338,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-name" class="md-nav__link">
+  <a href="#the-name_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         The name
@@ -3388,7 +3399,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-name_1" class="md-nav__link">
+  <a href="#the-name_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         The name
@@ -3449,7 +3460,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-name_2" class="md-nav__link">
+  <a href="#the-name_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         The name
@@ -3510,7 +3521,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-name_3" class="md-nav__link">
+  <a href="#the-name_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         The name
@@ -4054,6 +4065,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The name
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#new-features" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4093,7 +4115,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-name" class="md-nav__link">
+  <a href="#the-name_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         The name
@@ -4154,7 +4176,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-name_1" class="md-nav__link">
+  <a href="#the-name_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         The name
@@ -4215,7 +4237,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-name_2" class="md-nav__link">
+  <a href="#the-name_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         The name
@@ -4276,7 +4298,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-name_3" class="md-nav__link">
+  <a href="#the-name_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         The name
@@ -4806,6 +4828,8 @@ new behavior; those are called out below.</p>
 <li><strong>Claude Code users on companion plugin 0.51: update to 0.52.1.</strong> Claude Code 2.1.346 refused 0.51's MCP entry, so the companion tools were missing.</li>
 <li><strong>A push target an A2A client set on a reminder's task</strong> is now served by the companion pusher, in the companion envelope <code>{task_id, state}</code>, instead of the A2A one. We know of no client that does this.</li>
 </ul>
+<h3 id="the-name">The name<a class="headerlink" href="#the-name" title="Permanent link">&para;</a></h3>
+<p><strong>Cifa,</strong> the fifth and last release under the name, closing 2026. CIFA is <em>Calculatorul Institutului de Fizică Atomică</em>, the computer of the Institute of Atomic Physics at Măgurele, near Bucharest; CIFA-1, commissioned in April 1957, was Romania's first electronic computer. It had about 1,500 vacuum tubes, a 512-word magnetic-drum memory, 31-bit words and 16 instructions, and it managed about 50 operations a second. It ran about two hours a day for some two years, then was scrapped; nothing of it survives. Its builders made a small machine do real work, which is what this release's benchmark asks of a small model on one graphics card.</p>
 <h3 id="new-features">New features<a class="headerlink" href="#new-features" title="Permanent link">&para;</a></h3>
 <p><strong>Assistants that hear from Vornik</strong></p>
 <ul>
@@ -4845,7 +4869,7 @@ new behavior; those are called out below.</p>
 <h2 id="2026123-cifa">2026.12.3 — Cifa<a class="headerlink" href="#2026123-cifa" title="Permanent link">&para;</a></h2>
 <p>Vornik is now an MCP server that every major AI client can sign in to with OAuth: command-line clients sign in with a loopback callback, a machine signs in from any browser with a short code, and the Claude Code plugin can take its token from <code>vornikctl</code> instead of a companion key. The endpoint negotiates the protocol version and speaks MCP 2026-07-28 beside the older revisions. Agents can look at web pages, and a workflow can try up to five models at once and keep the one that passes the tests.</p>
 <p><strong>One change needs action before upgrading:</strong> a migration builds two indexes for the project page's counts, and writes to those tables wait while it builds — seconds on a small memory table, longer on a larger one. Run the upgrade in a quiet window; the rest of this release's migrations are additive.</p>
-<h3 id="the-name">The name<a class="headerlink" href="#the-name" title="Permanent link">&para;</a></h3>
+<h3 id="the-name_1">The name<a class="headerlink" href="#the-name_1" title="Permanent link">&para;</a></h3>
 <p><strong>Cifa,</strong> the fourth release under the name. CIFA is <em>Calculatorul Institutului de Fizică Atomică</em>, the computer of the Institute of Atomic Physics at Măgurele, near Bucharest; CIFA-1, Romania's first electronic computer, was commissioned in April 1957. Victor Toma (1922–2008) designed it; its logic design, begun in 1953, was presented at a symposium in Dresden in 1955. The team went on to CIFA-2 (1959), CIFA-3 (1961) and CIFA-4 (1962), and Bulgaria's first computer, Vitosha, was built on the CIFA-3 model. One machine started a line of computers; this release connects one server to every major AI client.</p>
 <h3 id="new-features_1">New features<a class="headerlink" href="#new-features_1" title="Permanent link">&para;</a></h3>
 <p><strong>AI clients and sign-in</strong></p>
@@ -4943,7 +4967,7 @@ models on llama.cpp work with Qwen-style chat templates.</p>
 project beside a registered GitHub App must name its own App (see Upgrade
 requirements). An additive migration records each GitHub repository
 binding's App.</p>
-<h3 id="the-name_1">The name<a class="headerlink" href="#the-name_1" title="Permanent link">&para;</a></h3>
+<h3 id="the-name_2">The name<a class="headerlink" href="#the-name_2" title="Permanent link">&para;</a></h3>
 <p><strong>Cifa,</strong> the third release under the name. CIFA-1, built at the Institute
 of Atomic Physics at Măgurele, near Bucharest, was Romania's first
 electronic computer, commissioned in April 1957. Victor Toma (1922–2008)
@@ -5205,7 +5229,7 @@ name that turned one computer into a series.</p>
 <p>Two behaviours change on their own: <code>vornikctl config reload</code> exits 1 when
 the daemon rejects a reload (it used to exit 0), and an additive migration
 records which provider received each model call.</p>
-<h3 id="the-name_2">The name<a class="headerlink" href="#the-name_2" title="Permanent link">&para;</a></h3>
+<h3 id="the-name_3">The name<a class="headerlink" href="#the-name_3" title="Permanent link">&para;</a></h3>
 <p><strong>Cifa,</strong> the second release under the name. CIFA-1, the computer of the
 Institute of Atomic Physics at Măgurele, near Bucharest, was Romania's
 first electronic computer, commissioned in April 1957. Victor Toma
@@ -5300,7 +5324,7 @@ project called <code>assistant</code> from that card, it stays; choose it again 
 <code>research-and-publish</code> workflows no longer ship: they needed a publishing
 service that a Vornik install does not include. If you use them, your
 installed copies stay as they are.</p>
-<h3 id="the-name_3">The name<a class="headerlink" href="#the-name_3" title="Permanent link">&para;</a></h3>
+<h3 id="the-name_4">The name<a class="headerlink" href="#the-name_4" title="Permanent link">&para;</a></h3>
 <p><strong>Cifa.</strong> CIFA stands for <em>Calculatorul Institutului de Fizică Atomică</em>,
 the computer of the Institute of Atomic Physics at Măgurele, near
 Bucharest. CIFA-1 was Romania's first electronic computer. Victor Toma
