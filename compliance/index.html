@@ -3586,7 +3586,7 @@
 
 
 <h1 id="compliance-status">Compliance status<a class="headerlink" href="#compliance-status" title="Permanent link">&para;</a></h1>
-<p><strong>Last updated:</strong> 5 December 2026</p>
+<p><strong>Last updated:</strong> 16 December 2026</p>
 <p>Where Vornik stands on the EU AI Act and GDPR, including what is not done.</p>
 <table>
 <thead>
@@ -3703,7 +3703,12 @@ such a deployment.</p>
   turn it on and choose the windows, starting from a recommended profile.
   Once it is on, a class with no window of its own is pruned on its
   compiled default, which <code>vornikctl doctor</code> lists. The doctor warns while
-  personal data is kept indefinitely.</li>
+  personal data is kept indefinitely. With the sweeper on, the push
+  addresses and bearer tokens an assistant registers are deleted 7 days
+  after no push can use them, and the event notices assistants subscribe
+  to are kept 7 days; neither has a setting. A memory note expires after
+  30 days unless the call or its key sets a longer life, at most 3,650
+  days.</li>
 <li><strong>Breach handling.</strong> A breach ledger (<code>vornikctl incident</code>): the 72-hour
   clock runs from awareness; the authority and data-subject thresholds are
   asked separately. PostgreSQL only; SQLite: not yet.</li>
@@ -3785,7 +3790,7 @@ was sent.</p>
 <h2 id="contact">Contact<a class="headerlink" href="#contact" title="Permanent link">&para;</a></h2>
 <p>Security issues: <a href="../security/">security</a>. Compliance and data protection:
 <strong>enterprise@vornik.io</strong>.</p>
-<!-- summary-reviewed-through: 2026.12.3 -->
+<!-- summary-reviewed-through: 2026.12.4 -->
 
 
 

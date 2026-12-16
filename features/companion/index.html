@@ -4326,7 +4326,7 @@ hears about its whole namespace, not one task (when the daemon advertises
   task pushes go on. After 7 days of failures the subscription is
   <code>disabled</code>; <code>subscribe</code> again with the same URL resumes it from where it
   stopped.</li>
-<li><strong>Gap.</strong> Events are kept 7 days. A subscriber that falls further behind
+<li><strong>Gap.</strong> With retention on (<code>retention.enabled</code>, off by default), events are kept 7 days; with it off they are not pruned. A subscriber that falls further behind
   receives one <code>{kind: "gap", state: "events_lost", from_event_id,
   to_event_id}</code> naming the lost window, then the events after it; re-read
   state with <code>list_my_setup</code>, <code>status</code> or <code>list</code>.</li>

@@ -2731,6 +2731,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#agent-quality-on-a-small-model-three-attempts-instincts-and-the-baseline-2026-12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Agent quality on a small model: three attempts, instincts and the baseline (2026-12)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Agent quality on a small model: three attempts, instincts and the baseline (2026-12)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#method-and-details" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Method and details
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#agent-learning-instincts-and-healing-on-a-small-open-weight-model-2026-11" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3392,6 +3420,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#agent-quality-on-a-small-model-three-attempts-instincts-and-the-baseline-2026-12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Agent quality on a small model: three attempts, instincts and the baseline (2026-12)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Agent quality on a small model: three attempts, instincts and the baseline (2026-12)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#method-and-details" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Method and details
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#agent-learning-instincts-and-healing-on-a-small-open-weight-model-2026-11" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3513,6 +3569,12 @@ a result, because two systems whose intervals overlap have not been separated.</
 </thead>
 <tbody>
 <tr>
+<td>Agent quality on a small model: three attempts, instincts and the baseline</td>
+<td><code>2026.12.2-157-ge9112b7f3</code> (C; A and B on earlier builds)</td>
+<td>hidden tests passed: A Baseline 51.8%, B Instincts 54.0%, C Three attempts 56.6%, no difference significant; tasks completed: C 97.8% against A 92.7% (p 0.0044); tokens per run: A 1.34M, B 1.22M, C 4.94M; B used fewer than A on 85 of 137 tasks (p 0.006)</td>
+<td><a href="#agent-quality-on-a-small-model-three-attempts-instincts-and-the-baseline-2026-12">below</a></td>
+</tr>
+<tr>
 <td>Memory retrieval, LongMemEval, 120 items, cold corpus</td>
 <td>2026.11.7</td>
 <td>recall 0.9851, precision 0.9854, MRR 0.9958, sd 0.0000 (unchanged since 2026.9.4)</td>
@@ -3544,6 +3606,320 @@ a result, because two systems whose intervals overlap have not been separated.</
 </tr>
 </tbody>
 </table>
+<h2 id="agent-quality-on-a-small-model-three-attempts-instincts-and-the-baseline-2026-12">Agent quality on a small model: three attempts, instincts and the baseline (2026-12)<a class="headerlink" href="#agent-quality-on-a-small-model-three-attempts-instincts-and-the-baseline-2026-12" title="Permanent link">&para;</a></h2>
+<p><strong>The answer.</strong> We gave a small open-weight model, <code>Qwen4-35B-A3B</code>, 137 coding
+tasks, run locally on one RTX 3090 graphics card (24 GB). The model has 35B
+parameters but uses only about 3B for each token, so it runs fast on one
+card. Each task ran twice in three configurations of Vornik. Community is
+Vornik's free build; Enterprise is the paid build.</p>
+<ul>
+<li><strong>A Baseline:</strong> the Enterprise build with every Enterprise feature off,
+  the shipped default, standing in for Community.</li>
+<li><strong>B Instincts</strong> (Enterprise): the same, plus instincts, lessons Vornik
+  learned from earlier tasks.</li>
+<li><strong>C Three attempts</strong> (Community): the whole pipeline runs three times
+  per task; Vornik keeps the attempt whose code passes the other attempts'
+  tests.</li>
+</ul>
+<p>What we found:</p>
+<ul>
+<li><strong>Instincts came close to three attempts on under a quarter of the tokens.</strong> B's
+  code passed the hidden tests in 54.0% of runs, C's in 56.6%: too close for
+  this study to tell apart. B used 1.22M tokens per run, C 4.94M.</li>
+<li><strong>Instincts used fewer tokens than the baseline</strong> on 85 of the 137 tasks,
+  8.6% fewer on average. That most tasks got cheaper is clear; how much
+  cheaper on average is not.</li>
+<li><strong>Both pass a little more often than the baseline</strong> (A: 51.8%), but
+  neither gain is large enough for this study to confirm.</li>
+<li><strong>Three attempts finish more tasks:</strong> 97.8% of C's runs completed against
+  92.7% of A's. This difference is confirmed.</li>
+</ul>
+<p>We measured no other agent tool: these figures compare Vornik's own
+settings, not Vornik with anything else.</p>
+<p>A run <em>passes</em> when its code passes tests the agents never saw. It
+<em>completes</em> when its workflow reaches its successful end; a completed run
+can still fail the tests.</p>
+<p><img alt="Hidden tests passed against tokens per run, Qwen4-35B-A3B, 274 runs per arm, each dot with its 95% interval. A Baseline: 51.8% (44.0 to 59.7) at 1.34M tokens. B Instincts: 54.0% (46.4 to 61.6) at 1.22M. C Three attempts: 56.6% (48.8 to 64.3) at 4.94M." src="../../assets/benchmark-small-model-qwen4.svg" /></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Hidden tests passed</th>
+<th>Tasks completed</th>
+<th>Tokens per run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A Baseline</td>
+<td>51.8% (142 of 274 runs)</td>
+<td>92.7% (254)</td>
+<td>1.34M</td>
+</tr>
+<tr>
+<td>B Instincts (Enterprise)</td>
+<td>54.0% (148)</td>
+<td>95.3% (261)</td>
+<td>1.22M</td>
+</tr>
+<tr>
+<td>C Three attempts (Community)</td>
+<td>56.6% (155)</td>
+<td>97.8% (268)</td>
+<td>4.94M</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How sure we are.</strong></p>
+<ul>
+<li><strong>Confirmed:</strong> C completes more tasks than A. C did better on 16 tasks and
+  worse on 3.</li>
+<li><strong>Fewer tokens on most tasks, confirmed; the size of the saving, not:</strong>
+  B used fewer tokens than A on 85 of the 137 tasks. We checked this after
+  the study rather than planning it, so treat it as a strong hint. B's
+  average saving (115K tokens per run, 8.6%) is not confirmed.</li>
+<li><strong>Not confirmed:</strong> any difference in passing the hidden tests. The study
+  was planned to catch a gain of 14.3 points. The gains it saw were 2.2 to
+  4.7 points, too small to tell from chance. Between B and C it could not
+  catch a gap smaller than about 8 points.</li>
+<li><strong>One model, one task set.</strong> These figures say nothing about a stronger
+  model.</li>
+</ul>
+<p><strong>Getting more out of a small model.</strong> A small model on one card has
+little room for wasted turns. All three configurations ran with these
+settings, so the study cannot say what each one adds:</p>
+<ul>
+<li><strong>Dynamic tool budgets</strong> (Community) give a role fewer tool calls on an
+  easy task and more on a hard one (0.25× to 2×), so a small model does not
+  loop on an easy task. See
+  <a href="../../guides/cost-and-caching/#dynamic-per-role-tool-budgets">dynamic per-role tool budgets</a>.</li>
+<li><strong>Speed-aware timeouts</strong> (Community) stretch step deadlines to the
+  model's declared speed, so a local model is not cut off by limits set for
+  faster hardware. See
+  <a href="../../guides/inference-speed-timeouts/#then-enable-what-it-scales">timeouts on your own hardware</a>.</li>
+<li><strong>Optional work off</strong> (Community): narration, memory titles, search
+  reranking and similar side calls do not use the local model, so they do
+  not queue for the GPU the task needs. See
+  <a href="../../guides/inference-speed-timeouts/#what-binds-on-a-slow-backend">what binds on a slow backend</a>.</li>
+<li><strong>Instinct guidance</strong> (Enterprise) turns what Vornik has learned into
+  six kinds of help: failure playbooks, architect evidence priors, memory
+  hygiene, learned tool budgets, application feedback and lift evaluation.
+  All of them read learned instincts, so they acted only in B. See <a href="../../features/instinct/#what-consumes-instincts">what consumes instincts</a>
+  and the <a href="../../reference/configuration/#instinct"><code>instinct</code> configuration keys</a>.</li>
+</ul>
+<p>The two features the study compared:</p>
+<ul>
+<li><strong>Three attempts with a cross-test decider</strong> (Community). A step runs its
+  work several times (<code>attempts</code>). A <code>decide</code> step in <code>cross_test</code> mode
+  runs each attempt's code against the other attempts' tests and keeps the
+  one that holds up; no model makes the choice. A small model's runs vary,
+  so choosing among three lets a good run win. See the <code>attempts</code> and
+  <code>decide</code> keys in the <a href="../../reference/workflow-file/">workflow file reference</a>.</li>
+<li><strong>Instincts</strong> (Enterprise) learn from the deployment's own task history
+  and offer the lessons to later tasks, including on step retries. In B,
+  they acted in 53 of the 274 measured runs. See the
+  <a href="../../features/instinct/">instinct layer</a>.</li>
+</ul>
+<p><strong>No published score to compare with.</strong> On 16 December 2026, nobody had
+published a score for <code>Qwen4-35B-A3B</code> on Aider Polyglot or on Exercism's
+Go and Python exercises. Aider's leaderboard had no entry for it, and
+Qwen's model card reports other benchmarks (both checked that day). To compare with an Aider
+score later: 41 of our 137 tasks (20 Go, 21 Python) are in Aider
+Polyglot's list, and they are much harder than the rest.</p>
+<table>
+<thead>
+<tr>
+<th>Hidden tests passed</th>
+<th>A Baseline</th>
+<th>B Instincts</th>
+<th>C Three attempts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The 41 tasks in Aider Polyglot's list</td>
+<td>28.0%</td>
+<td>25.6%</td>
+<td>31.7%</td>
+</tr>
+<tr>
+<td>The other 96 tasks</td>
+<td>62.0%</td>
+<td>66.1%</td>
+<td>67.2%</td>
+</tr>
+</tbody>
+</table>
+<p>Aider's score also measures something else: one model edits the code, sees
+its failing tests once and gets a second try. Our runs never see the
+grading tests.</p>
+<h3 id="method-and-details">Method and details<a class="headerlink" href="#method-and-details" title="Permanent link">&para;</a></h3>
+<p><strong>Tasks.</strong> The 137 measured tasks of <code>polyglot-go-python-v3</code>: Exercism's Go
+(75) and Python (62) exercises. Each ran twice per arm, 274 runs per arm.</p>
+<p><strong>Setup.</strong></p>
+<ul>
+<li>Model: <code>Qwen4-35B-A3B</code> on the QEngine server, one RTX 3090 (24 GB).
+  Context: 122,880 tokens. Reasoning: off. Every role used this model.</li>
+<li>Sampling: Vornik sends no sampling parameters, so a proxy set
+  temperature 0.7, top_p 0.8 and top_k 20 for every arm.</li>
+<li>Workflow: <code>dev-pipeline</code> (analyze, implement, test, review, report).</li>
+<li>B's warm-up: 40 tasks outside the measured set, three times each, with
+  learning after every 5 runs.</li>
+<li>Retries: when C's decider finds no winner, the task fails. The ordinary
+  task retry then runs three fresh attempts, just as a failed A or B task
+  runs its pipeline again.</li>
+<li>C's build already had the decider fixes that shipped in 2026.12.3 (14
+  December 2026).</li>
+</ul>
+<p><strong>The arms differ in more than the feature:</strong> builds, power caps, and time
+limits (C's task could run 6 hours, A's pipeline 2). So wall-clock times
+are not compared.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Build</th>
+<th>GPU power cap</th>
+<th>Engine</th>
+<th>Shared the engine with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td><code>2026.12.1-143-ge224ccfac</code></td>
+<td>300 W</td>
+<td>older than B's</td>
+<td>three other arms of the 2026-11 <a href="#agent-learning-instincts-and-healing-on-a-small-open-weight-model-2026-11">learning study</a></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>2026.12.2-96-g52f7eaf92</code></td>
+<td>240 W</td>
+<td>newer than A's</td>
+<td>one other arm, for part of its run</td>
+</tr>
+<tr>
+<td>C</td>
+<td><code>2026.12.2-157-ge9112b7f3</code></td>
+<td>240 W</td>
+<td>B's build</td>
+<td>nothing</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tokens</strong> are prompt plus completion tokens, summed over every execution
+of a run, for all three arms alike.</p>
+<p>A's and B's counts come from the harness journals (32 of A's runs and 25 of
+B's took more than one execution). C's come from the bench database, over
+each run's parent task and its attempts' child tasks (610 executions),
+because the journals record only the parent. For the same reason the
+harness measured no cost, time or tool calls for C, and this section
+publishes none for any arm.</p>
+<p>Medians per run: A 1,083,092, B 990,244, C 3,123,862. C used 4.0 times B's
+mean (4.94M against 1.22M) and 3.2 times its median.</p>
+<p><strong>The test.</strong> Registered on 12 December, before C's measured runs began.
+For each task we averaged its two runs, then compared the arms task by
+task (137 pairs). An exact two-sided sign test counts how many tasks each
+arm won, at α 0.025, planned to catch a 14.3-point gain. It was registered as
+directional, not confirmatory, because the arms differ in more than the
+feature (above). The B − A rows come from B's own registered study, which
+used the same A runs. The token row was not registered.</p>
+<table>
+<thead>
+<tr>
+<th>Comparison</th>
+<th>Measure</th>
+<th>Mean difference</th>
+<th>95% interval</th>
+<th>Tasks better / worse</th>
+<th>Sign test p</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C − A</td>
+<td>hidden tests passed</td>
+<td>+4.7 pts</td>
+<td>+0.2 to +9.3</td>
+<td>21 / 11</td>
+<td>0.11</td>
+<td>not significant</td>
+</tr>
+<tr>
+<td>C − A</td>
+<td>tasks completed</td>
+<td>+5.1 pts</td>
+<td>+1.9 to +8.4</td>
+<td>16 / 3</td>
+<td>0.0044</td>
+<td>significant</td>
+</tr>
+<tr>
+<td>C − B</td>
+<td>hidden tests passed</td>
+<td>+2.6 pts</td>
+<td>−2.4 to +7.5</td>
+<td>21 / 14</td>
+<td>0.31</td>
+<td>not significant</td>
+</tr>
+<tr>
+<td>C − B</td>
+<td>tasks completed</td>
+<td>+2.6 pts</td>
+<td>+0.2 to +4.9</td>
+<td>9 / 2</td>
+<td>0.065</td>
+<td>not significant</td>
+</tr>
+<tr>
+<td>B − A</td>
+<td>hidden tests passed</td>
+<td>+2.2 pts</td>
+<td>−3.1 to +7.5</td>
+<td>22 / 17</td>
+<td>0.52</td>
+<td>not significant</td>
+</tr>
+<tr>
+<td>B − A</td>
+<td>tasks completed</td>
+<td>+2.6 pts</td>
+<td>−1.6 to +6.7</td>
+<td>17 / 10</td>
+<td>0.25</td>
+<td>not significant</td>
+</tr>
+<tr>
+<td>B − A <em>(not registered)</em></td>
+<td>tokens per run</td>
+<td>−114,804</td>
+<td>−245,121 to +15,513</td>
+<td>85 fewer / 52 more</td>
+<td>0.0061</td>
+<td>fewer on most tasks; average not established</td>
+</tr>
+</tbody>
+</table>
+<p>A result is significant only below p 0.025. The verdict rests on the sign
+test, which counts tasks. An interval that
+only just excludes zero (C − A on hidden tests) does not override it.</p>
+<p><strong>One lost run.</strong> A harness stop lost one failed C run, which was re-run
+and passed. Counted as failed instead, C passes 56.2% and completes 97.4%.
+C − A on tasks completed stays significant (p 0.012), and no other
+comparison changes its result.</p>
+<p><strong>Evidence:</strong> the per-arm summaries for
+<a href="../evidence/small-model-qwen4-A.summary.json">A</a>,
+<a href="../evidence/small-model-qwen4-B3.summary.json">B</a> and
+<a href="../evidence/small-model-qwen4-D.summary.json">C</a> (each arm's build, settings
+and totals), and
+<a href="../evidence/small-model-qwen4-paired.json"><code>small-model-qwen4-paired.json</code></a>
+(every task's mean per arm, the tests above and the lost-run check;
+everything here can be recomputed from it). The pre-registration and these
+files call B and C <code>B3</code> and <code>D</code>. The arm letters are this section's own:
+in the 2026-11 <a href="#agent-learning-instincts-and-healing-on-a-small-open-weight-model-2026-11">learning study</a>, C is healing.</p>
 <h2 id="agent-learning-instincts-and-healing-on-a-small-open-weight-model-2026-11">Agent learning — instincts and healing on a small open-weight model (2026-11)<a class="headerlink" href="#agent-learning-instincts-and-healing-on-a-small-open-weight-model-2026-11" title="Permanent link">&para;</a></h2>
 <p><strong>Result.</strong> On <code>gemma-4-26b-a4b</code>, a 26B model with about 4B parameters active
 per token, run locally on one GPU, neither of Vornik's learning features made a
