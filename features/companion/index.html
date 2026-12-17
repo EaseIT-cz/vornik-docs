@@ -3681,7 +3681,7 @@ scoped key, so it never needs your admin credentials.</p>
 <tbody>
 <tr>
 <td><code>recall</code></td>
-<td>semantic search over the project's memory (ranked snippets + provenance)</td>
+<td>semantic search over the project's memory (ranked snippets + provenance; each hit carries its author, below; optional <code>author_id</code> filter)</td>
 </tr>
 <tr>
 <td><code>remember</code></td>
@@ -3689,11 +3689,11 @@ scoped key, so it never needs your admin credentials.</p>
 </tr>
 <tr>
 <td><code>recent_memory</code></td>
-<td>the most recently learned chunks, newest first</td>
+<td>the most recently learned chunks, newest first (each carries its author; optional <code>author_id</code> filter)</td>
 </tr>
 <tr>
 <td><code>list_scopes</code></td>
-<td>list the repo scopes the project's memory is partitioned into</td>
+<td>list the repo scopes the project's memory is partitioned into, and the live chunk count per author key</td>
 </tr>
 <tr>
 <td><code>memory_correct</code></td>
@@ -3701,7 +3701,7 @@ scoped key, so it never needs your admin credentials.</p>
 </tr>
 <tr>
 <td><code>memory_list</code></td>
-<td>what the key's project memory holds, newest first, a page at a time (short id, age, source, origin, snippet), or a search; carries <code>export_url</code>, the link to the memory page on the paired approver device</td>
+<td>what the key's project memory holds, newest first, a page at a time (short id, age, source, origin, author, snippet), or a search; optional <code>author_id</code> filter; carries <code>export_url</code>, the link to the memory page on the paired approver device</td>
 </tr>
 <tr>
 <td><code>whoami</code></td>
@@ -4183,10 +4183,26 @@ still closes a fence, which is what the marker is there to catch.</p>
 <li><strong>architectural review</strong> — a second opinion on a diff, PR, or design doc
   (handy as a pre-merge gate),</li>
 <li><strong>test-coverage audit</strong>, <strong>doc review</strong>, <strong>data validation</strong>,</li>
-<li><strong>research gather</strong> and <strong>report summarize</strong>, and</li>
+<li><strong>research gather</strong> and <strong>report summarize</strong>,</li>
+<li><strong>contract review</strong> — a contract's legal substance, read as the
+  counterparty's lawyer would (below), and</li>
 <li><strong>RAG ingest</strong> — bulk-load files into the project's memory.</li>
 </ul>
-<p><code>catalog</code> lists exactly which of these your key is allowed to run. When you're
+<p><code>catalog</code> lists exactly which of these your key is allowed to run. A key
+minted with a <code>--workflows</code> list never gains a workflow added later: to use
+a new one, mint a key that lists it, or one without <code>--workflows</code>.</p>
+<p><strong>Contract review</strong> answers what a doc review does not: is this the right
+instrument, or is it doing another contract's job; what is each party's
+regulatory role (GDPR controller, processor or sub-processor, sector
+secrecy); do the data flows, places of processing and sub-processors match
+what the contract promises; what would the other side refuse; and where do
+we over-commit. Attach the contract <strong>and</strong> its context: the counterparty's
+profile, the proposal, and your own legal records (sub-processor list,
+decision log). It also searches the project's memory for those records,
+and says when it found none. The contract goes to the model your
+<code>complex</code> tier names, which may be a remote provider; the review is not
+stored in project memory. It is not legal advice, and it says when human
+counsel must read the contract. When you're
 about to delegate something vornik may already know, <code>delegate</code> can surface a
 hint from memory first, so you don't spend compute re-deriving it.</p>
 <p><strong>Vornik agents cannot browse.</strong> An agent can only act through the tools its
@@ -4426,6 +4442,26 @@ corrected as wrong stays forgotten even if the same text is stored again (a
 reworded note is a new memory). Since 0.15.0, <code>/vornik-memory</code> pages
 through everything Vornik keeps and <code>/vornik-memory export</code> prints the link
 to the approver device's memory page.</p>
+<p><strong>Who wrote a memory.</strong> Every chunk records the id of the key that
+deposited it, set by the daemon from the authenticated key; a workflow's
+chunks record the key that created the task. Results show the key's current
+name and id: <code>author</code> and <code>author_id</code> for a deposit, <code>requested_by</code> and
+<code>requested_by_id</code> for a workflow's output, which an agent wrote at that
+key's request. No chunk stores a copy of a name, so renaming a key changes
+what every result shows, and a deleted key, or a key of another project,
+reads as unknown. A <code>remember</code> call cannot set or change any of this: an
+<code>author</code> or <code>author_id</code> argument is refused. <code>recall</code>, <code>recent_memory</code> and
+<code>memory_list</code> take an <code>author_id</code> filter, which matches a key id, never a
+name; on <code>recall</code>, and on <code>memory_list</code> with a <code>query</code>, it applies to the
+top 50 hits, and <code>recall</code> reports how many of those it withheld
+(<code>author_withheld</code>). <code>list_scopes</code> returns <code>authors</code>: each key's id, current
+name and live chunk count. Key names reach every reader of the project,
+models included, so name keys without personal names if that matters to
+you; <code>companion.author_attribution: false</code> hides authorship from every
+result and stops recording it (the read side takes effect after a
+restart). Chunks written before this was recorded were backfilled where one
+key's deposit matched the chunk exactly, or where a workflow's task named
+its creator.</p>
 <p><strong>Seeing and exporting memory, from any assistant.</strong> <code>memory_list</code> works the
 same for Claude Code, Codex and Hermes: it lists what Vornik's memory holds
 for the key's own project, never another project, and never what a broker

@@ -8307,6 +8307,20 @@
 <td>Measurement window in hours (0 = the confidence model's evidence-freshness horizon, else the decay half-life).</td>
 <td>—</td>
 </tr>
+<tr>
+<td><code>instinct.admission.replay_verified</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Show only lessons that replays of their source failure proved (default off).</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>instinct.admission.max_replays</code></td>
+<td>int</td>
+<td>—</td>
+<td>Most replay tasks one judging pass starts (0 = 40).</td>
+<td>—</td>
+</tr>
 </tbody>
 </table>
 <h2 id="intentjudge">intentjudge<a class="headerlink" href="#intentjudge" title="Permanent link">&para;</a></h2>
@@ -9551,6 +9565,13 @@
 <td>bool</td>
 <td>—</td>
 <td>Accept clients that identify themselves by the https URL of a client metadata document (CIMD; unset: on). The redirect URIs still must be in allowed_redirect_uris.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>companion.author_attribution</code></td>
+<td>bool</td>
+<td>—</td>
+<td>Record the API key that deposits each memory chunk, so recall, recent_memory and memory_list show its current name and filter by key id (on by default). Off stops recording, hides authorship from every result on the next request, and refuses an author_id filter; recorded ids stay.</td>
 <td>—</td>
 </tr>
 </tbody>
