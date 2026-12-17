@@ -4304,7 +4304,9 @@ Pushes carry ids and closed states only, with <code>Authorization: Bearer &lt;to
 if you gave one; fetch anything else with <code>status</code> or <code>result</code>. A push can
 arrive twice or report only the latest state, so treat it as a prompt to
 check, not as the record. Delivery is retried on later passes and survives a
-daemon restart. The response to <code>delegate</code> says <code>"push": "registered"</code>, or
+daemon restart. After 10 failed passes (at least 5 minutes) a push is given
+up, and that also survives a restart; the task's next state is pushed again,
+and the doctor's <code>companion_push_abandoned</code> check names what was given up. The response to <code>delegate</code> says <code>"push": "registered"</code>, or
 <code>"not_registered"</code> if the webhook could not be stored (the task still runs;
 poll it). A <code>notify</code> the daemon refuses creates no task.</p>
 <p><strong>Event subscriptions.</strong> An agent admin key can register one webhook that
@@ -4342,7 +4344,7 @@ hears about its whole namespace, not one task (when the daemon advertises
   task pushes go on. After 7 days of failures the subscription is
   <code>disabled</code>; <code>subscribe</code> again with the same URL resumes it from where it
   stopped.</li>
-<li><strong>Gap.</strong> With retention on (<code>retention.enabled</code>, off by default), events are kept 7 days; with it off they are not pruned. A subscriber that falls further behind
+<li><strong>Gap.</strong> Events are kept 7 days, whether or not <code>retention.enabled</code> is set. A subscriber that falls further behind
   receives one <code>{kind: "gap", state: "events_lost", from_event_id,
   to_event_id}</code> naming the lost window, then the events after it; re-read
   state with <code>list_my_setup</code>, <code>status</code> or <code>list</code>.</li>

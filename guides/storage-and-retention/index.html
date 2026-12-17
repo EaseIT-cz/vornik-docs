@@ -3835,6 +3835,12 @@ vornikctl<span class="w"> </span>retention<span class="w"> </span>upgrade-dumps<
 <p>With <code>retention.enabled: false</code> (the default) the task-trace cache and the
 project summaries keep their copies indefinitely. Upgrade dumps are still
 pruned, but only when an upgrade runs.</p>
+<p>The fixed-grace cleanups run either way: expired sign-in sessions,
+expired or revoked API keys, used pairing codes, the companion sign-in
+codes and tokens, push targets of finished tasks (with their bearer
+tokens) and companion events. Each goes 7 days after it falls due, except
+companion sign-in codes (1 day) and companion clients unused for 30 days. They have
+no setting: they bound stored credentials and dead rows, not your data.</p>
 </div>
 <h3 id="per-project-overrides">Per-project overrides<a class="headerlink" href="#per-project-overrides" title="Permanent link">&para;</a></h3>
 <p>Any of these thresholds can be set on an individual project's config to
