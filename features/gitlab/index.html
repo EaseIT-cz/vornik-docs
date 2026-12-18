@@ -2243,6 +2243,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pipeline-outcomes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pipeline outcomes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-deliveries-are-verified" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3454,6 +3465,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pipeline-outcomes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pipeline outcomes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-deliveries-are-verified" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3546,8 +3568,12 @@ same endpoint as any other webhook source. Measured against GitLab CE 19.7.0.</p
 <td>yes, in the same thread, with a reply workflow</td>
 </tr>
 <tr>
-<td>Pipeline outcomes, Vornik's commit status</td>
-<td>not yet</td>
+<td>Pipeline outcomes in reviews (failed jobs, a pipeline artifact)</td>
+<td>yes, from pipelines of the merge request or of its branch</td>
+</tr>
+<tr>
+<td>Vornik's status on the commit</td>
+<td>yes, as a commit status (no line annotations: findings are discussions)</td>
 </tr>
 <tr>
 <td>Issue grooming</td>
@@ -3594,7 +3620,8 @@ onto them.</p>
    daemon warns about it at startup.
 4. <strong>Add the webhook in GitLab:</strong> <em>Settings → Webhooks</em>. URL:
    <code>https://&lt;your daemon&gt;/api/v1/webhooks/&lt;projectId&gt;/gitlab</code>. Triggers:
-   <strong>Merge request events</strong>, <strong>Comments</strong>, <strong>Issues events</strong>. Give the hook
+   <strong>Merge request events</strong>, <strong>Comments</strong>, <strong>Issues events</strong>, and
+   <strong>Pipeline events</strong> for pipeline outcomes. Give the hook
    a <strong>signing token</strong> (<code>whsec_</code> followed by a base64 key; the API field is
    <code>signing_token</code>) and put the same value in the daemon's secrets as
    <code>GITLAB_WEBHOOK_SIGNING_TOKEN</code>. Keep SSL verification on.</p>
@@ -3633,6 +3660,24 @@ mention is ignored.</p>
 <p>Use a project or group access token: its user is a bot, which is one of
 the two guards against Vornik answering itself. With a person's token,
 only the handle removal remains.</p>
+<h2 id="pipeline-outcomes">Pipeline outcomes<a class="headerlink" href="#pipeline-outcomes" title="Permanent link">&para;</a></h2>
+<p>Turn on <code>forge.ci</code> (the keys are on <a href="../forge/">Forge on GitHub</a>, "Reading
+CI outcomes"; they behave the same). A finished pipeline is recorded, a
+failed one triggers a review of its merge request, and the review shows
+the failing jobs. Three GitLab differences:</p>
+<ul>
+<li>A pipeline run for the merge request names it. A branch pipeline does
+  not, so Vornik looks for the one open merge request whose latest commit
+  the pipeline ran; when two match, or none, the outcome is recorded
+  without a merge request rather than attached to a guess.</li>
+<li><code>artifact_name</code> matches a job's <code>artifacts:name</code> (for example <code>sarif</code>
+  for <code>artifacts: {name: sarif, paths: [sarif.json]}</code>).</li>
+<li>Every path in <code>workflow_paths</code> is <code>.gitlab-ci.yml</code>: GitLab runs one
+  pipeline definition per project.</li>
+</ul>
+<p>GitLab can retry a pipeline under the same id. Vornik records the
+pipeline's state when it reads it, so a retried pipeline's latest outcome
+replaces the first.</p>
 <h2 id="how-deliveries-are-verified">How deliveries are verified<a class="headerlink" href="#how-deliveries-are-verified" title="Permanent link">&para;</a></h2>
 <p>A webhook source's <code>verify</code> names the check:</p>
 <table>
