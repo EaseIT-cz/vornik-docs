@@ -4693,6 +4693,13 @@ reading.
 <li><strong>A source acts only on its own repositories</strong> when it names <code>repos</code>
   (GitHub's <code>repository.full_name</code>, or GitLab's project path). A delivery
   for another repository is acknowledged and recorded as filtered.</li>
+<li><strong>Comment commands and mention answers need standing.</strong> On GitLab the
+  daemon asks for the author's role on each one: Developer or higher, or
+  it is dropped; a failed check drops it too. Notes by bots and by the
+  token's own user are dropped before any task. A mention's text reaches
+  the answering agent fenced as untrusted data; the answer is scanned for
+  secrets before it is posted, and the bot's handle is removed from it, so
+  an answer cannot trigger another.</li>
 <li><strong>The GitLab client reaches public addresses only,</strong> unless the
   project's <code>forge.gitlab.allowed_cidrs</code> names private ranges; then only
   the instance's own host may resolve into them, never loopback,

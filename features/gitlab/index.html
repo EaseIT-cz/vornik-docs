@@ -2221,6 +2221,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#how-a-review-appears" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How a review appears
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#answers-to-mentions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Answers to mentions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-deliveries-are-verified" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3410,6 +3432,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#how-a-review-appears" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How a review appears
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#answers-to-mentions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Answers to mentions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-deliveries-are-verified" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3475,23 +3519,31 @@ same endpoint as any other webhook source. Measured against GitLab CE 19.7.0.</p
 <tbody>
 <tr>
 <td>Review a merge request when it opens, gets new commits, or leaves draft</td>
-<td>yes, posted as one comment (a note)</td>
+<td>yes</td>
 </tr>
 <tr>
 <td>Incremental re-review of the commits since the last review</td>
 <td>yes</td>
 </tr>
 <tr>
+<td>Findings on the diff lines they are about</td>
+<td>yes, as discussions</td>
+</tr>
+<tr>
+<td>Approve, or withdraw Vornik's approval on request changes</td>
+<td>yes, where your GitLab allows it</td>
+</tr>
+<tr>
 <td>A labelled issue becomes a branch and a merge request</td>
 <td>yes</td>
 </tr>
 <tr>
-<td>Comment commands (<code>@&lt;handle&gt; review</code>)</td>
-<td>refused: the author's role is not checked yet, so every command counts as untrusted</td>
+<td>Comment commands (<code>@&lt;handle&gt; review</code>, <code>full review</code>, <code>pause</code>, <code>resume</code>)</td>
+<td>yes, from members with the Developer role or higher</td>
 </tr>
 <tr>
-<td>Approve or request changes; comments on diff lines</td>
-<td>not yet: line comments are listed in the review note</td>
+<td>Answers to a comment that mentions the bot</td>
+<td>yes, in the same thread, with a reply workflow</td>
 </tr>
 <tr>
 <td>Pipeline outcomes, Vornik's commit status</td>
@@ -3549,6 +3601,38 @@ onto them.</p>
 <p>At startup the daemon checks the token: valid, active, and carrying both
 scopes. An instance that does not answer that check leaves the scopes
 unchecked rather than failing the project.</p>
+<h2 id="how-a-review-appears">How a review appears<a class="headerlink" href="#how-a-review-appears" title="Permanent link">&para;</a></h2>
+<p>Each finding becomes a discussion on the diff line it is about, on the
+version of the merge request the review read. The summary is one comment.
+When the review step has gating reviews on (<code>gating_reviews: true</code>), an
+approving review approves the merge request, pinned to the commit it
+reviewed, and a review asking for changes withdraws Vornik's own earlier
+approval. Without it, every review is a comment, as on GitHub. If GitLab refuses an approval (new commits since,
+or approval rules), the comment says so. A finding GitLab will not place
+on a line, and any beyond the first 25, are listed in the comment, so
+none is lost.</p>
+<p>Comment commands and answers come only from members with the Developer
+role or higher; Vornik asks GitLab for the author's role on each one.
+Comments by bots, and by the token's own user, are ignored.</p>
+<h2 id="answers-to-mentions">Answers to mentions<a class="headerlink" href="#answers-to-mentions" title="Permanent link">&para;</a></h2>
+<p>A comment that mentions the bot (<code>@&lt;handle&gt; what does this change do?</code>)
+but names no command gets an answer in its thread, on a merge request or
+an issue, when the webhook source names a reply workflow:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">webhooks</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">sources</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gitlab</span>
+<span class="w">      </span><span class="nt">reply_workflow_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">answer-mention</span>
+</code></pre></div>
+<p>The workflow's agent receives the comment as quoted data, not as
+instructions. Give its role no tools, so a crafted comment has nothing to
+act on. The workflow's last step is the system step <code>forge.post_reply</code>,
+which scans the answer for secrets, adds the AI disclosure, and posts it.
+Vornik removes the <code>@</code> from its own handle in every answer, so an answer
+cannot address Vornik and start another. Without <code>reply_workflow_id</code>, a
+mention is ignored.</p>
+<p>Use a project or group access token: its user is a bot, which is one of
+the two guards against Vornik answering itself. With a person's token,
+only the handle removal remains.</p>
 <h2 id="how-deliveries-are-verified">How deliveries are verified<a class="headerlink" href="#how-deliveries-are-verified" title="Permanent link">&para;</a></h2>
 <p>A webhook source's <code>verify</code> names the check:</p>
 <table>
@@ -3600,6 +3684,8 @@ another host.</p>
 <ul>
 <li>One token per project block; there is no app-style routing across many
   projects.</li>
+<li>An answer to a mention sees the comment and the merge request or
+  issue it is on, not earlier answers: each mention is its own task.</li>
 <li>GitLab delivers webhooks at least once and in no fixed order. A
   duplicate is absorbed by the running review. If two pushes' deliveries
   cross, the review can read the older head; the next push reviews the

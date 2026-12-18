@@ -3918,6 +3918,11 @@
 <td>Opts this source out of the secret-leak Block-mode scan, for signed payloads that legitimately contain long high-entropy tokens. Off by default, so unconfigured sources keep the protection.</td>
 </tr>
 <tr>
+<td><code>webhooks.sources[].reply_workflow_id</code></td>
+<td>string</td>
+<td>Workflow that answers a comment mentioning the bot without a command; its last step posts the answer in the comment's thread. Only authors with Developer standing (on GitLab) get an answer. Empty filters such mentions, as before.</td>
+</tr>
+<tr>
 <td><code>webhooks.sources[].change_request_workflow_id</code></td>
 <td>string</td>
 <td>Workflow that receives deliveries the forge classifier flags as a change request, such as an opened PR or MR, while issues use workflow_id. Empty sends every delivery to workflow_id.</td>
