@@ -1859,6 +1859,8 @@
       
         
       
+        
+      
     
     
     
@@ -2115,6 +2117,34 @@
     
   
     Forge — GitHub automation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/gitlab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forge on GitLab
   
 
     
@@ -3118,6 +3148,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#generic-webhook-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Generic webhook sources
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-registered-github-apps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3811,6 +3852,17 @@
     <span class="md-ellipsis">
       
         Forge review publication
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#generic-webhook-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Generic webhook sources
       
     </span>
   </a>
@@ -4622,6 +4674,30 @@ reading.
   committed to a public repository; rotate any exposed credential. Detection
   matches known shapes, so a credential in a shape it does not know can still
   be published.</li>
+</ul>
+<h3 id="generic-webhook-sources">Generic webhook sources<a class="headerlink" href="#generic-webhook-sources" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Every delivery is verified before its content is parsed,</strong> by the mode its source
+  names. <code>hmac</code> (the default) checks an HMAC-SHA256 of the body.
+  <code>standard_webhooks</code> checks the Standard Webhooks signature GitLab sends
+  when its hook has a signing token: an HMAC-SHA256 over the delivery id,
+  timestamp and body, then a timestamp within 5 minutes of the daemon's
+  clock; the HMAC is checked first, so a stale answer tells a sender
+  without the key nothing. <code>gitlab_token</code> compares GitLab's shared secret
+  header. All three compare in constant time.</li>
+<li><strong><code>gitlab_token</code> is the weaker mode.</strong> It proves the sender knows the
+  secret, not that the body is unaltered, and has no replay window; TLS
+  protects the body in transit. It exists for GitLab instances that cannot
+  sign, and its refusals are recorded under their own code so an operator
+  can see which sources use it.</li>
+<li><strong>A source acts only on its own repositories</strong> when it names <code>repos</code>
+  (GitHub's <code>repository.full_name</code>, or GitLab's project path). A delivery
+  for another repository is acknowledged and recorded as filtered.</li>
+<li><strong>The GitLab client reaches public addresses only,</strong> unless the
+  project's <code>forge.gitlab.allowed_cidrs</code> names private ranges; then only
+  the instance's own host may resolve into them, never loopback,
+  link-local or a metadata address. It follows no redirect, so its token
+  is never sent to another host.</li>
 </ul>
 <h3 id="the-registered-github-apps">The registered GitHub Apps<a class="headerlink" href="#the-registered-github-apps" title="Permanent link">&para;</a></h3>
 <ul>

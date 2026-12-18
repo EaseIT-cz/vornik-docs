@@ -14,7 +14,7 @@
         <link rel="prev" href="../cluster/">
       
       
-        <link rel="next" href="../companion/">
+        <link rel="next" href="../gitlab/">
       
       
         
@@ -1861,6 +1861,8 @@
       
         
       
+        
+      
     
     
     
@@ -2344,6 +2346,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gitlab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forge on GitLab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -4076,10 +4106,11 @@ not <em>start</em> a review on its own.</p>
 <li>Automated PRs are always <strong>drafts</strong> — promotion to ready is a human action.</li>
 <li>Re-running a flow is idempotent: it matches the deterministic branch name and
   only short-circuits on an <em>open</em> PR (a closed or merged one yields a fresh PR).</li>
-<li>Provider support is GitHub today; the provider interface is built to be
-  provider-neutral. Per-installation rate-limit buckets and PR inline
-  (per-line) review comments are not yet implemented — reviews are posted at the
-  PR level.</li>
+<li>Providers: GitHub, and GitLab with the gaps <a href="../gitlab/">Forge on GitLab</a>
+  lists. On GitHub, calls are paced per installation (a rate-limited answer
+  holds every call until the wait GitHub asked for, and writes are spaced a
+  second apart), and a review's line comments are posted on the diff lines,
+  falling back to the review body when GitHub refuses them.</li>
 </ul>
 <h2 id="issue-triage-through-the-app">Issue triage through the App<a class="headerlink" href="#issue-triage-through-the-app" title="Permanent link">&para;</a></h2>
 <p>Task agents can inspect issues through <code>forge_list_issues</code>, <code>forge_get_issue</code>,
