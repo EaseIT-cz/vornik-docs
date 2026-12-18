@@ -8732,8 +8732,8 @@
 <tr>
 <td><code>admin.enabled</code></td>
 <td>bool</td>
-<td><code>false</code></td>
-<td>Turns the admin surface on. When false, every admin page answers 404 rather than 403, so its existence is not disclosed. Default false.</td>
+<td><code>true</code></td>
+<td>Turns the admin surface on. Default true: every admin page still needs an admin key, an admin session or, on a managed instance, the owner's read. Set false to hide it: every admin page then answers 404 rather than 403, so its existence is not disclosed.</td>
 <td>—</td>
 </tr>
 <tr>

@@ -3148,6 +3148,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-admin-console" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The admin console
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#generic-webhook-sources" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3852,6 +3863,17 @@
     <span class="md-ellipsis">
       
         Forge review publication
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-admin-console" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The admin console
       
     </span>
   </a>
@@ -4674,6 +4696,14 @@ reading.
   committed to a public repository; rotate any exposed credential. Detection
   matches known shapes, so a credential in a shape it does not know can still
   be published.</li>
+</ul>
+<h3 id="the-admin-console">The admin console<a class="headerlink" href="#the-admin-console" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>On by default since 2026-12-18, behind the same checks.</strong> Every
+  <code>/ui/admin/</code> page needs an admin key, an admin session or, on a managed
+  instance, the owner's read-only access. <code>admin.enabled: false</code> hides the
+  console: every page then answers 404, so a probe cannot tell it exists.
+  With the default, a probe sees 401 or 403 instead.</li>
 </ul>
 <h3 id="generic-webhook-sources">Generic webhook sources<a class="headerlink" href="#generic-webhook-sources" title="Permanent link">&para;</a></h3>
 <ul>
