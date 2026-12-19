@@ -4238,6 +4238,16 @@
 <td>Most close proposals a grooming run submits, 1 to 500; required when close_batches_enabled is on.</td>
 </tr>
 <tr>
+<td><code>forge.issues.customer_lines_enabled</code></td>
+<td>bool</td>
+<td>Lets the grooming run add a plain-words 'For the customer' line at the top of an open issue that has none, at most max_customer_lines_per_run per run. It never replaces a line a person wrote.</td>
+</tr>
+<tr>
+<td><code>forge.issues.max_customer_lines_per_run</code></td>
+<td>int</td>
+<td>Most customer lines the grooming run adds in one run, 1 to 500; required when customer_lines_enabled is on.</td>
+</tr>
+<tr>
 <td><code>forge.issues.max_reads_per_run</code></td>
 <td>int</td>
 <td>Raises one task's forge read budget above the default 100 calls. Zero keeps the default of 100; the byte ceiling is unchanged.</td>
