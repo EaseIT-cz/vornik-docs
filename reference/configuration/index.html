@@ -6300,6 +6300,20 @@
 <td>Directory holding the vornik-upgrade-backup-* directories (empty = the daemon user's home).</td>
 <td>—</td>
 </tr>
+<tr>
+<td><code>retention.backup_dir</code></td>
+<td>string</td>
+<td>—</td>
+<td>Directory for scheduled backups (empty = ~/vornik-backups). Only vornik-scheduled-*.tgz archives in it are ever pruned.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>retention.backup_keep</code></td>
+<td>int</td>
+<td>—</td>
+<td>Scheduled backups kept, newest first (0 = 7; at least 2).</td>
+<td>—</td>
+</tr>
 </tbody>
 </table>
 <h2 id="ai_disclosure">ai_disclosure<a class="headerlink" href="#ai_disclosure" title="Permanent link">&para;</a></h2>

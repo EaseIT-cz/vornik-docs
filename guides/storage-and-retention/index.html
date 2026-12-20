@@ -1644,6 +1644,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Backup and restore">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scheduled-backups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scheduled backups
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#backing-up-by-hand" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backing up by hand
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3673,6 +3701,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Backup and restore">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scheduled-backups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scheduled backups
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#backing-up-by-hand" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backing up by hand
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3955,6 +4011,37 @@ PostgreSQL. Three differences:</p>
 </ul>
 <hr />
 <h2 id="backup-and-restore">Backup and restore<a class="headerlink" href="#backup-and-restore" title="Permanent link">&para;</a></h2>
+<h3 id="scheduled-backups">Scheduled backups<a class="headerlink" href="#scheduled-backups" title="Permanent link">&para;</a></h3>
+<p>From 2027.1.0 the installer and the updater set up a daily backup. A user
+timer, <code>vornik-backup.timer</code>, runs <code>vornikctl backup --scheduled</code> at 03:30 at
+low CPU and disk priority. Each run:</p>
+<ul>
+<li>writes a restorable archive named <code>vornik-scheduled-&lt;date&gt;.tgz</code> into
+  <code>retention.backup_dir</code> (default <code>~/vornik-backups</code>), mode 0600;</li>
+<li>checks the archive reads to the end before keeping it;</li>
+<li>deletes the oldest scheduled archives beyond <code>retention.backup_keep</code>
+  (default 7, at least 2).</li>
+</ul>
+<p>Only <code>vornik-scheduled-*</code> archives are ever deleted: a backup you make by hand
+is kept until you remove it. If either unit file already exists, the
+installer leaves both alone. <code>vornikctl doctor</code> reports the newest archive's
+age, and warns when it is more than 26 hours old.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">retention</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">backup_dir</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/srv/vornik-backups</span><span class="w">   </span><span class="c1"># empty = ~/vornik-backups</span>
+<span class="w">  </span><span class="nt">backup_keep</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">14</span><span class="w">                   </span><span class="c1"># 0 = 7</span>
+</code></pre></div>
+<p>The archive holds the secret store's key, so treat it as you treat the host.
+Nothing copies it off the machine. To keep a copy elsewhere, sync the
+directory, for example <code>rsync -a ~/vornik-backups/ backup-host:vornik/</code>.</p>
+<p>To turn scheduled backups off: <code>systemctl --user disable --now
+vornik-backup.timer</code> (the doctor then reports them as turned off, not as a
+problem). On a machine without systemd user units, such as macOS, schedule the
+same command yourself, for example with cron:</p>
+<div class="highlight"><pre><span></span><code>30 3 * * * . ~/.config/vornik/shell-env.sh &amp;&amp; ~/.local/bin/vornikctl backup --scheduled
+</code></pre></div>
+<p>To test a restore without touching the live system, restore an archive into a
+scratch database and compare row counts with the live one.</p>
+<h3 id="backing-up-by-hand">Backing up by hand<a class="headerlink" href="#backing-up-by-hand" title="Permanent link">&para;</a></h3>
 <p><code>vornikctl backup</code> captures a complete snapshot you can restore later.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Auto-named archive in the current directory</span>
 vornikctl<span class="w"> </span>backup
@@ -3982,6 +4069,11 @@ contains projects or tasks, so you don't accidentally clobber a live system:</p>
 </code></pre></div>
 <p>If you genuinely intend to re-apply into a populated database, add
 <code>--allow-non-empty</code>.</p>
+<p>A restore onto a fresh install, whose daemon has already created its schema,
+is refused too. Add <code>--clean</code>: it drops Vornik's objects in the same
+transaction as the restore, so a failed restore still changes nothing. The
+archived <code>config.yaml</code> and <code>configs/</code> are not applied; compare them with your
+current configuration and merge what you need.</p>
 <div class="admonition warning">
 <p class="admonition-title">Stop the daemon before restoring</p>
 <p>Restoring into a database the daemon is actively using has undefined
