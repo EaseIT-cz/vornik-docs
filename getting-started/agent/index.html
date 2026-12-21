@@ -452,10 +452,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#a0-check-what-is-already-here" class="md-nav__link">
+  <a href="#a0-ask-first-then-check-what-is-already-here" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A0. Check what is already here
+        A0. Ask first, then check what is already here
       
     </span>
   </a>
@@ -511,6 +511,17 @@
     <span class="md-ellipsis">
       
         A5. First task
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#connect-to-an-existing-vornik-managed-or-on-another-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Connect to an existing Vornik (managed or on another machine)
       
     </span>
   </a>
@@ -3528,10 +3539,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#a0-check-what-is-already-here" class="md-nav__link">
+  <a href="#a0-ask-first-then-check-what-is-already-here" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A0. Check what is already here
+        A0. Ask first, then check what is already here
       
     </span>
   </a>
@@ -3593,6 +3604,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#connect-to-an-existing-vornik-managed-or-on-another-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Connect to an existing Vornik (managed or on another machine)
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3630,9 +3652,12 @@ the result, and stops when a check fails.</p>
 <li><strong>Your LLM key.</strong> You type it where the agent tells you. The agent never
   shows it in chat (ground rule 2 below).</li>
 </ul>
-<p>Every call below goes to your own daemon on <code>localhost</code>. Call
-<code>setup/apply</code> only on <code>localhost</code>, never through a public hostname: on an install
-with authentication off it answers any caller that reaches it.</p>
+<p>If you already have a Vornik (a managed instance, or one on another machine),
+your agent asks you first and connects to it instead of installing ("Connect
+to an existing Vornik", at the end of Runbook A).</p>
+<p>Every setup call below targets your own daemon on <code>localhost</code>, never a public
+hostname: with authentication off an install answers any caller that reaches
+it.</p>
 <p>Paths such as <code>deployments/podman/quickstart.sh</code> are in the public repository,
 <a href="https://github.com/EaseIT-cz/vornik">github.com/EaseIT-cz/vornik</a>. On macOS or
 Windows, follow https://docs.vornik.io/getting-started/ instead.</p>
@@ -3680,8 +3705,35 @@ projects.</p>
    stop and point your user at <code>docs/public/getting-started/index.md</code>.</li>
 </ol>
 <h2 id="runbook-a-zero-hello-world">Runbook A — zero → hello world<a class="headerlink" href="#runbook-a-zero-hello-world" title="Permanent link">&para;</a></h2>
-<h3 id="a0-check-what-is-already-here">A0. Check what is already here<a class="headerlink" href="#a0-check-what-is-already-here" title="Permanent link">&para;</a></h3>
-<p>Before anything else, ask the local daemon whether Vornik is set up:</p>
+<h3 id="a0-ask-first-then-check-what-is-already-here">A0. Ask first, then check what is already here<a class="headerlink" href="#a0-ask-first-then-check-what-is-already-here" title="Permanent link">&para;</a></h3>
+<p>Before anything else, ask your user:</p>
+<blockquote>
+<p>Do you already have a Vornik: one your company or a provider runs for you
+(a managed instance, for example <code>https://&lt;name&gt;.vornik.cloud</code>), or one on
+another machine?</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>answer</th>
+<th>you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>yes</td>
+<td>follow "Connect to an existing Vornik" at the end of this runbook with the address your user gives; do not install</td>
+</tr>
+<tr>
+<td>no, or not sure</td>
+<td>check this machine, below</td>
+</tr>
+</tbody>
+</table>
+<p>Do not read an absent local daemon as proof your user has no Vornik: theirs
+may live on another machine. If the check below finds nothing and your user
+was not sure, ask again before you install.</p>
+<p>Then ask the local daemon whether Vornik is set up:</p>
 <div class="highlight"><pre><span></span><code><span class="o">[</span><span class="w"> </span>-r<span class="w"> </span>~/.config/vornik/shell-env.sh<span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>.<span class="w"> </span>~/.config/vornik/shell-env.sh
 curl<span class="w"> </span>-sS<span class="w"> </span>http://localhost:8080/api/v1/setup/status<span class="w"> </span>-H<span class="w"> </span><span class="s2">"X-API-Key: </span><span class="si">${</span><span class="nv">VORNIK_API_KEY</span><span class="k">:-</span><span class="si">}</span><span class="s2">"</span>
 </code></pre></div>
@@ -3856,6 +3908,46 @@ vornikctl<span class="w"> </span>task<span class="w"> </span>tail<span class="w"
 answer after <code>--- persisted ---</code> (<code>task get</code> does not show it). Show your
 user the answer and the chat UI:
 <code>http://localhost:8080/ui/projects/assistant-project/chat</code>.</p>
+<h3 id="connect-to-an-existing-vornik-managed-or-on-another-machine">Connect to an existing Vornik (managed or on another machine)<a class="headerlink" href="#connect-to-an-existing-vornik-managed-or-on-another-machine" title="Permanent link">&para;</a></h3>
+<p>Use this instead of A1 to A5 when your user already has a Vornik. Its
+operator runs it: never run the installer, <code>setup/*</code> calls or restarts
+against it. Set its address, then check it answers:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">VORNIK_URL</span><span class="o">=</span><span class="s2">"https://&lt;the address your user gave&gt;"</span>
+curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">"</span><span class="nv">$VORNIK_URL</span><span class="s2">/readyz"</span>
+<span class="c1"># → {"status":"ready",...}</span>
+</code></pre></div>
+<p><strong>If not:</strong> stop and show your user the response; a managed instance's
+operator fixes it.</p>
+<ol>
+<li><strong>A key.</strong> Your user signs in to the console at <code>$VORNIK_URL/ui/companion</code>
+   and chooses <strong>Create a companion key</strong>. It is shown once. They give it to
+   the plugin or their shell profile themselves, never in chat (ground rule
+   2, above).</li>
+<li><strong>Connect your client:</strong></li>
+<li><strong>Claude Code:</strong> <code>claude plugin marketplace add EaseIT-cz/vornik</code>, then
+     <code>claude plugin install vornik-companion@vornik</code>. When the plugin asks,
+     your user enters the address and the key.</li>
+<li>
+<p><strong>Codex:</strong> your user puts <code>export VORNIK_URL=...</code> and
+     <code>export VORNIK_COMPANION_TOKEN=...</code> in their shell profile and opens a
+     new shell (or sources the profile), then:</p>
+<div class="highlight"><pre><span></span><code>codex<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>vornik<span class="w"> </span>--url<span class="w"> </span><span class="s2">"</span><span class="nv">$VORNIK_URL</span><span class="s2">/api/v1/mcp/companion"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--bearer-token-env-var<span class="w"> </span>VORNIK_COMPANION_TOKEN
+</code></pre></div>
+<p>Before the first session, add to <code>~/.codex/config.toml</code> (Codex asks
+ before every MCP call otherwise, and <code>codex exec</code> refuses them;
+ measured with Codex 0.162.0):</p>
+<p><div class="highlight"><pre><span></span><code><span class="k">[mcp_servers.vornik]</span>
+<span class="n">default_tools_approval_mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"approve"</span>
+</code></pre></div>
+   - <strong>claude.ai or chatgpt.com:</strong> no key. Add a custom connector with the
+ URL <code>$VORNIK_URL/api/v1/mcp/companion</code> and sign in to Vornik when asked.
+3. <strong>Check:</strong> in a new session, ask the assistant to call Vornik's <code>whoami</code>.
+   It names your user's project. If it answers 401 or 403, the key is wrong
+   or revoked: your user creates a new one at <code>/ui/companion</code>; do not retry
+   the same key.</p>
+</li>
+</ol>
 
 
 
