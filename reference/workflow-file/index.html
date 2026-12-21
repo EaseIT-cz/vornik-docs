@@ -3748,6 +3748,11 @@
 <td>When true, makes inputArtifacts mandatory for companion delegate() calls targeting this workflow; artifact-less delegations are rejected up front.</td>
 </tr>
 <tr>
+<td><code>context_inputs</code></td>
+<td>list</td>
+<td>The task-context keys (for example a REST caller's --context-json) that reach this workflow's agents, rendered into each step's prompt as a 'Task inputs' block. Undeclared keys reach no agent. System keys (prompt, args, repo_scope and the like) are refused.</td>
+</tr>
+<tr>
 <td><code>ingest_input_artifacts</code></td>
 <td>bool</td>
 <td>When true, the executor ingests the task's staged input artifacts directly into project RAG memory after the workflow completes, without an agent copy step. When false or unset, this deterministic ingest does not run.</td>

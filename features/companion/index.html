@@ -4554,6 +4554,21 @@ counts what the key has spent across the tasks it created, including tasks it
 created through the REST API rather than <code>delegate</code>; the per-key row on
 <a href="../../guides/observability/#spend-per-api-key"><code>/ui/spend</code></a> is the same
 attribution, over a wider set of rows.</p>
+<p><strong>Change a key's spend cap without a new key.</strong> At the cap, <code>delegate</code> is
+refused with <code>BUDGET_EXCEEDED</code>; raise the cap and the key works again. Anyone
+who may create companion keys in the project can change one; a key can never
+change its own.</p>
+<ul>
+<li>Console: the companion page (Manage, then Connect an assistant) shows each
+  key's spend against its cap, with <strong>Change cap</strong>; the project's Keys page has
+  the same field. Leave it empty for no cap.</li>
+<li>CLI: <code>vornikctl key update -p &lt;project&gt; --budget-usd 40 &lt;keyID&gt;</code>, or
+  <code>--no-budget-cap</code>.</li>
+<li>API: <code>PUT /api/v1/projects/&lt;project&gt;/keys/&lt;keyID&gt;/budget</code> with
+  <code>{"budgetCapUsd": 40}</code>, or <code>null</code> for no cap.</li>
+</ul>
+<p>A cap below what the key has already spent stops it at once. Each change is
+recorded in the admin audit.</p>
 <p>On the <strong>client</strong> side, set the companion bearer token and install the plugin:</p>
 <div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">VORNIK_COMPANION_TOKEN</span><span class="o">=</span><span class="s2">"sk-vornik-companion-…"</span><span class="w">   </span><span class="c1"># the key from `companion grant`</span>
 </code></pre></div>

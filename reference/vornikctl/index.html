@@ -3333,6 +3333,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vornikctl-config-mcp-server-ensure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl config mcp-server-ensure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vornikctl-config-reload" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6516,6 +6527,17 @@
     <span class="md-ellipsis">
       
         vornikctl config keys
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-config-mcp-server-ensure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl config mcp-server-ensure
       
     </span>
   </a>
@@ -10608,6 +10630,50 @@ deploy the binary that knows the key first, then the config.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="vornikctl-config-mcp-server-ensure">vornikctl config mcp-server-ensure<a class="headerlink" href="#vornikctl-config-mcp-server-ensure" title="Permanent link">&para;</a></h2>
+<p>Add a daemon-wide MCP server to config.yaml unless one with that name exists</p>
+<p>Add a daemon-wide MCP server entry (mcp.servers) to config.yaml when no
+entry with the same name exists. An existing entry is left exactly as it is.
+The daemon reads the change at its next reload or restart. A project still
+reaches the server only through its own mcp.servers subscription.</p>
+<div class="highlight"><pre><span></span><code>vornikctl config mcp-server-ensure [flags]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--config</code></td>
+<td></td>
+<td>config.yaml to edit (default: the one the daemon reads)</td>
+</tr>
+<tr>
+<td><code>--name</code></td>
+<td></td>
+<td>server name</td>
+</tr>
+<tr>
+<td><code>--timeout-seconds</code></td>
+<td><code>0</code></td>
+<td>per-request timeout (0: the daemon's default)</td>
+</tr>
+<tr>
+<td><code>--transport</code></td>
+<td></td>
+<td>transport: sse, http or stdio</td>
+</tr>
+<tr>
+<td><code>--url</code></td>
+<td></td>
+<td>server URL</td>
+</tr>
+</tbody>
+</table>
 <h2 id="vornikctl-config-reload">vornikctl config reload<a class="headerlink" href="#vornikctl-config-reload" title="Permanent link">&para;</a></h2>
 <p>Trigger a configuration reload</p>
 <p>Trigger a manual reload of the daemon config and registry. Equivalent
@@ -11922,6 +11988,9 @@ per invocation:</p>
 <p>To flip git-push access on a key use one of the mutually exclusive flags:</p>
 <p>--allow-push              grant git-push access over HTTPS
   --disallow-push           revoke git-push access</p>
+<p>To change a key's lifetime spending cap:</p>
+<p>--budget-usd N            set the cap to N USD (above 0)
+  --no-budget-cap           clear the cap</p>
 <p>Add / remove modes fetch the current list, mutate, and PUT the
 result — last writer wins on concurrent edits. Set mode is the
 raw PUT.</p>
@@ -11935,7 +12004,9 @@ read the project's tasks, memory or keys over the REST API.</p>
   vornikctl key update -p my-project --set-workflows=research-gather,rag-ingest <keyID>
   vornikctl key update -p my-project --set-workflows='' <keyID>   # = every project workflow
   vornikctl key update -p my-project --allow-push <keyID>
-  vornikctl key update -p my-project --disallow-push <keyID></p>
+  vornikctl key update -p my-project --disallow-push <keyID>
+  vornikctl key update -p my-project --budget-usd=40 <keyID>
+  vornikctl key update -p my-project --no-budget-cap <keyID></p>
 <div class="highlight"><pre><span></span><code>vornikctl key update &lt;keyID&gt; [flags]
 </code></pre></div>
 <table>
@@ -11958,6 +12029,11 @@ read the project's tasks, memory or keys over the REST API.</p>
 <td>Grant git-push access over HTTPS to this key.</td>
 </tr>
 <tr>
+<td><code>--budget-usd</code></td>
+<td><code>0</code></td>
+<td>Set the key's lifetime spending cap in USD (above 0); the key's spend is counted as delegate's budget check counts it</td>
+</tr>
+<tr>
 <td><code>--disallow-push</code></td>
 <td><code>false</code></td>
 <td>Revoke git-push access over HTTPS from this key.</td>
@@ -11966,6 +12042,11 @@ read the project's tasks, memory or keys over the REST API.</p>
 <td><code>--json</code></td>
 <td><code>false</code></td>
 <td>Emit JSON instead of human text</td>
+</tr>
+<tr>
+<td><code>--no-budget-cap</code></td>
+<td><code>false</code></td>
+<td>Clear the key's spending cap</td>
 </tr>
 <tr>
 <td><code>--remove-workflow</code></td>
