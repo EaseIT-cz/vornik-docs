@@ -3807,11 +3807,11 @@ scoped key, so it never needs your admin credentials.</p>
 </tr>
 <tr>
 <td><code>skill_search</code></td>
-<td>find active/trusted knowledge skills by scope, domain, role (needs <code>skill_read</code>)</td>
+<td>find the built-in skills, and with <code>skill_read</code> the project's active and trusted knowledge skills, by scope, domain, role</td>
 </tr>
 <tr>
 <td><code>skill_get</code></td>
-<td>fetch one knowledge skill's full body (needs <code>skill_read</code>)</td>
+<td>fetch one skill's full body: a built-in (<code>builtin:&lt;name&gt;</code>) with any key, a project skill with <code>skill_read</code></td>
 </tr>
 <tr>
 <td><code>skill_list</code></td>
@@ -4563,9 +4563,10 @@ install it from the bundled plugin marketplace for a persistent setup.
 From plugin version 0.48.0 the environment variables are optional for Claude
 Code. When <code>VORNIK_URL</code> and <code>VORNIK_COMPANION_TOKEN</code> are unset, Claude Code
 asks for both when it enables the plugin, and keeps the key in your system's
-credential store. When set, the environment variables win. A hosted instance's
-<strong>Connect your companion</strong> page (<code>/ui/companion</code>) creates the key and shows
-these steps. oh-my-pi (omp) can install the same plugin; from version
+credential store. When set, the environment variables win. The console's
+<strong>Connect your companion</strong> page (<code>/ui/companion</code>, Manage → Connect an
+assistant) creates the key, in a project you may use, and shows these steps;
+on a server you run, <code>vornikctl companion grant</code> does the same. oh-my-pi (omp) can install the same plugin; from version
 0.50.14 it carries an entry omp can read, and in omp both <code>VORNIK_URL</code> and
 <code>VORNIK_COMPANION_TOKEN</code> must be set, since omp has no options dialog for
 the plugin. Once

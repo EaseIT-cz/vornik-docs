@@ -2288,6 +2288,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#built-in-skills" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Built-in skills
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cross-project-global-skills" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2299,10 +2310,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#capabilities-access" class="md-nav__link">
+  <a href="#capabilities-and-access" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Capabilities &amp; access
+        Capabilities and access
       
     </span>
   </a>
@@ -3421,6 +3432,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#built-in-skills" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Built-in skills
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cross-project-global-skills" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3432,10 +3454,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#capabilities-access" class="md-nav__link">
+  <a href="#capabilities-and-access" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Capabilities &amp; access
+        Capabilities and access
       
     </span>
   </a>
@@ -3462,71 +3484,74 @@
 <h1 id="knowledge-skills">Knowledge skills<a class="headerlink" href="#knowledge-skills" title="Permanent link">&para;</a></h1>
 <div class="admonition note">
 <p class="admonition-title">Community Edition</p>
-<p>The knowledge-skill store, capture, approval over Telegram/Slack, and
-injection into swarm roles are all in the free <strong>Community Edition</strong>.
-The web-UI review inbox is an Enterprise convenience.</p>
+<p>The knowledge-skill store, capture, approval over Telegram or Slack, and
+injection into swarm roles are in the free <strong>Community Edition</strong>. The
+web-UI review inbox is an Enterprise convenience.</p>
 </div>
-<p>A <strong>knowledge skill</strong> is a piece of reusable, instructional know-how — a
-troubleshooting flow, a non-obvious fix, a deploy/verify sequence — captured
-once and then applied automatically by future agent runs. It is the
-<code>SKILL.md</code> shape (a short frontmatter + a Markdown body) that an agent reads
-and follows.</p>
-<p>Knowledge skills are <strong>daemon-owned</strong>: authored from any client (Claude Code,
-Codex) and, once approved, served to your vornik swarm roles <em>and</em> every
-companion client. They are distinct from <code>SWARM-SKILL.md</code> capability skills
-(a packaged workflow + roles you install) and share no storage with project
-RAG memory — memory holds <em>facts</em>, skills hold <em>procedures</em>.</p>
+<p>A <strong>knowledge skill</strong> is a reusable procedure: a troubleshooting flow, a
+non-obvious fix, a deploy-and-verify sequence. It is captured once, then
+applied by later agent runs. Its shape is <code>SKILL.md</code>: a short frontmatter and
+a Markdown body an agent reads and follows.</p>
+<p>Vornik's daemon owns the skills. Any client (Claude Code, Codex, a claude.ai
+or chatgpt.com connector) can propose one; once approved, it is served to
+your swarm roles and to every companion client. Two things are different:</p>
+<ul>
+<li><code>SWARM-SKILL.md</code> <strong>capability skills</strong> package a workflow and its roles,
+  and you install them.</li>
+<li><strong>Project memory</strong> holds facts; skills hold procedures. They share no
+  storage.</li>
+</ul>
+<p>Vornik also ships <strong>built-in skills</strong>: the procedures its plugins carry, such
+as troubleshooting Vornik or reporting a problem. See <a href="#built-in-skills">Built-in
+skills</a>.</p>
 <h2 id="the-loop">The loop<a class="headerlink" href="#the-loop" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>propose (draft) → operator approves → active → injected into roles → matures on use
 </code></pre></div>
 <ol>
-<li><strong>Propose.</strong> A skill can be created by:</li>
-<li>You, explicitly: <code>/skill-propose</code> in Claude Code (or <code>skill_propose</code>
-     over MCP in Codex).</li>
-<li>Your companion session, automatically: when you and the model work out
-     something durable and reusable, it proposes a draft on its own
-     (vornik never sees your transcript — only the resulting proposal).</li>
-<li>A completed vornik swarm task: a lightweight distiller reviews it and,
-     if there's reusable know-how, proposes a draft.</li>
+<li><strong>Propose.</strong> A draft comes from one of three places:</li>
+<li>you: <code>/skill-propose</code> in Claude Code, or the <code>skill_propose</code> tool in
+     any other client;</li>
+<li>your companion session, on its own, when you and the model work out
+     something durable and reusable. Vornik never sees your transcript, only
+     the proposal;</li>
+<li>a completed swarm task: a lightweight distiller reviews it and proposes
+     a draft when it finds reusable know-how.</li>
 </ol>
-<p>Every proposal lands as a <strong>draft</strong> and never takes effect on its own.</p>
+<p>Every proposal lands as a <strong>draft</strong> and has no effect on its own.</p>
 <ol>
 <li>
-<p><strong>Approve (the human gate).</strong> An operator reviews drafts and approves or
-   rejects them. Approving activates the skill; rejecting retires it. No
-   skill is ever auto-activated — this is the safety valve, because an
-   active skill injects as trusted guidance into swarm roles.</p>
+<p><strong>Approve.</strong> An operator approves or rejects each draft. Approving
+   activates it; rejecting retires it. Nothing activates automatically,
+   because an active skill reaches swarm roles as trusted guidance.</p>
 </li>
 <li>
-<p><strong>Inject.</strong> Active (and trusted) skills relevant to a role are added to
-   that role's context when a task runs, so the agent applies your captured
-   procedures without rediscovering them.</p>
+<p><strong>Inject.</strong> When a task runs, the active and trusted skills relevant to
+   each role are added to that role's context.</p>
 </li>
 <li>
-<p><strong>Mature.</strong> vornik tracks how a skill performs: a skill that keeps helping
-   is promoted <code>active → trusted</code>; one that keeps getting corrected or goes
-   unused decays to <code>retired</code>. Promotion and decay never <em>activate</em> anything
-   — they only reorder already-approved skills.</p>
+<p><strong>Mature.</strong> A skill that keeps helping is promoted from <code>active</code> to
+   <code>trusted</code>. One that keeps being corrected, or goes unused, decays to
+   <code>retired</code>. Promotion and decay never activate anything; they only reorder
+   approved skills.</p>
 </li>
 </ol>
 <h2 id="approving-skills">Approving skills<a class="headerlink" href="#approving-skills" title="Permanent link">&para;</a></h2>
-<p>Pick whichever surface suits you — they all apply the same decision:</p>
+<p>Every surface applies the same decision:</p>
 <ul>
-<li><strong>Telegram / Slack.</strong> A periodic "N skills to review" message arrives with
-  <strong>Approve / Reject</strong> buttons. Tap to decide — no key handling. Any allowed
-  operator can approve. This is the Community-Edition path.</li>
-<li><strong>Companion command.</strong> <code>/skill-list maturity=draft</code> to see pending drafts,
-  then <code>/skill-approve &lt;id&gt;</code> (needs a key with the <code>skill_admin</code> capability).</li>
-<li><strong>Web UI (Enterprise).</strong> The <strong>Manage → Skills</strong> page (<code>/ui/admin/skills</code>)
-  is a full skills browser across all projects, with maturity tabs
-  (Pending review / Active / Trusted / Retired / All) and per-skill usage
-  counters. Pending drafts carry Approve / Reject; any skill carries a
-  Make global / Make project-only toggle; active/trusted skills can be
-  retired.</li>
+<li><strong>Telegram or Slack</strong> (Community Edition). A periodic "N skills to review"
+  message carries <strong>Approve</strong> and <strong>Reject</strong> buttons. Any allowed operator
+  can tap them; no key is involved.</li>
+<li><strong>Companion command.</strong> <code>/skill-list maturity=draft</code> lists pending drafts;
+  <code>/skill-approve &lt;id&gt;</code> approves one. It needs a key with <code>skill_admin</code>.</li>
+<li><strong>Web UI (Enterprise).</strong> <strong>Manage → Skills</strong> (<code>/ui/admin/skills</code>) browses
+  skills across all projects, by maturity (Pending review, Active, Trusted,
+  Retired, All), with usage counters. Drafts carry Approve and Reject; every
+  skill carries Make global and Make project-only; active and trusted skills
+  can be retired.</li>
 </ul>
 <h2 id="client-tools">Client tools<a class="headerlink" href="#client-tools" title="Permanent link">&para;</a></h2>
-<p>Available in Claude Code (as <code>/skill-*</code> commands) and Codex (as <code>skill_*</code>
-MCP tools):</p>
+<p>Claude Code offers these as <code>/skill-*</code> commands; every other client calls
+them as MCP tools.</p>
 <table>
 <thead>
 <tr>
@@ -3543,17 +3568,17 @@ MCP tools):</p>
 </tr>
 <tr>
 <td><code>skill_search</code></td>
-<td>find active/trusted skills</td>
-<td><code>skill_read</code></td>
+<td>find built-in skills, and the project's active and trusted skills</td>
+<td>none for built-ins; <code>skill_read</code> for project skills</td>
 </tr>
 <tr>
 <td><code>skill_get</code></td>
-<td>read a skill's full body</td>
-<td><code>skill_read</code></td>
+<td>read one skill's full body</td>
+<td>none for a built-in; <code>skill_read</code> for a project skill</td>
 </tr>
 <tr>
 <td><code>skill_list</code></td>
-<td>list skills by maturity</td>
+<td>list the project's skills by maturity</td>
 <td><code>skill_read</code></td>
 </tr>
 <tr>
@@ -3568,50 +3593,112 @@ MCP tools):</p>
 </tr>
 <tr>
 <td><code>skill_set_global</code></td>
-<td>set/clear cross-project reach</td>
+<td>set or clear cross-project reach</td>
 <td><code>skill_admin</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="cross-project-global-skills">Cross-project (global) skills<a class="headerlink" href="#cross-project-global-skills" title="Permanent link">&para;</a></h2>
-<p>By default a knowledge skill is <strong>project-scoped</strong> — it injects only into its
-home project's roles. Mark a skill <strong>global</strong> and it injects into <strong>every</strong>
-project's roles instead, so a procedure captured once (say, from your
-<code>companion-&lt;you&gt;</code> project) reaches your autonomy roles across projects.</p>
+<h2 id="built-in-skills">Built-in skills<a class="headerlink" href="#built-in-skills" title="Permanent link">&para;</a></h2>
+<p>The Claude Code and Codex plugins carry Vornik's own procedures as skills. A
+client connected only through a claude.ai or chatgpt.com connector installs
+no plugin, so the daemon serves the same texts as <strong>built-in skills</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>builtin:configure-vornik</code></td>
+<td>changing a deployment: projects, swarms, workflows, models, secrets, channels</td>
+</tr>
+<tr>
+<td><code>builtin:delegate</code></td>
+<td>deciding whether and how to send work to a Vornik workflow</td>
+</tr>
+<tr>
+<td><code>builtin:develop-with-memory</code></td>
+<td>changing code in a repository whose memory is in Vornik</td>
+</tr>
+<tr>
+<td><code>builtin:knowledge</code></td>
+<td>capturing or finding a knowledge skill</td>
+</tr>
+<tr>
+<td><code>builtin:report-problem</code></td>
+<td>reporting a Vornik bug as an anonymised issue the user reviews first</td>
+</tr>
+<tr>
+<td><code>builtin:troubleshoot-vornik</code></td>
+<td>Vornik is down, degraded, or a task failed</td>
+</tr>
+<tr>
+<td><code>builtin:validate-install</code></td>
+<td>checking an install or upgrade, read-only</td>
+</tr>
+<tr>
+<td><code>builtin:vornik-admin</code></td>
+<td>setting up automations with the admin tools</td>
+</tr>
+<tr>
+<td><code>builtin:vornik-docs</code></td>
+<td>answering how a feature, key or command works, from the docs</td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li><strong>Create global:</strong> <code>skill_propose</code> with <code>global: true</code> (<code>/skill-propose</code>
-  documents the flag). Honored only on a fresh create.</li>
-<li><strong>Promote/demote an existing skill</strong> from any of three surfaces, all of
-  which flip the same flag without changing the skill's maturity:<ul>
-<li><strong>Companion:</strong> <code>/skill-set-global &lt;id&gt;</code> (Claude Code) or the
-  <code>skill_set_global</code> MCP tool (Codex).</li>
-<li><strong>CLI:</strong> <code>vornikctl knowledge set-global &lt;id&gt;</code> /
+<li><strong>Every key can read them.</strong> They are product documentation, not project
+  data, so they need no <code>skill_read</code>. A key without <code>skill_read</code> sees only
+  built-ins in <code>skill_search</code>, nothing of the project's skills.</li>
+<li><strong>The index comes with the connection.</strong> Vornik's server instructions list
+  the built-ins a key's role uses, one line each, so the assistant knows
+  which to read. The bodies are fetched on demand with <code>skill_get</code>.</li>
+<li><strong>A broker-project key gets none.</strong> It serves one request and is offered
+  only the tools its broker skill uses.</li>
+<li><strong>They never inject into swarm roles</strong> and do not appear in <code>skill_list</code>
+  or the review inbox.</li>
+</ul>
+<p>The same texts reach every way of connecting: the plugins, a connector, the
+stdio bridge, or a direct MCP URL with your own key.</p>
+<h2 id="cross-project-global-skills">Cross-project (global) skills<a class="headerlink" href="#cross-project-global-skills" title="Permanent link">&para;</a></h2>
+<p>A knowledge skill is <strong>project-scoped</strong> by default: it injects only into its
+home project's roles. A <strong>global</strong> skill injects into every project's roles,
+so a procedure captured once (for example in your <code>companion-&lt;you&gt;</code> project)
+reaches your autonomy roles everywhere.</p>
+<ul>
+<li><strong>Create one global:</strong> <code>skill_propose</code> with <code>global: true</code>. The flag is
+  honoured only when the skill is created.</li>
+<li><strong>Change an existing skill's reach</strong> from any of three surfaces. Each
+  flips the same flag and leaves the skill's maturity alone:<ul>
+<li><strong>Companion:</strong> <code>/skill-set-global &lt;id&gt;</code> in Claude Code, or the
+  <code>skill_set_global</code> tool.</li>
+<li><strong>CLI:</strong> <code>vornikctl knowledge set-global &lt;id&gt;</code> and
   <code>vornikctl knowledge set-project &lt;id&gt;</code>.</li>
-<li><strong>Web UI (Enterprise):</strong> the <strong>Make global / Make project-only</strong>
-  buttons on the <strong>Manage → Skills</strong> inbox.</li>
+<li><strong>Web UI (Enterprise):</strong> <strong>Make global</strong> and <strong>Make project-only</strong> in
+  <strong>Manage → Skills</strong>.</li>
 </ul>
 </li>
 </ul>
-<p>Because an approved global skill fires in every project, every review surface
-labels a global draft <strong>"affects ALL projects"</strong> so the approver decides its
-blast radius knowingly. Marking a skill global is a <code>skill_admin</code> action and
-only affects a skill in the key's own project. Non-global skills stay isolated
-to their project.</p>
-<h2 id="capabilities-access">Capabilities &amp; access<a class="headerlink" href="#capabilities-access" title="Permanent link">&para;</a></h2>
-<p>Skill access is gated per companion key by three capabilities —
-<code>skill_read</code>, <code>skill_write</code>, and <code>skill_admin</code> (the approval gate,
-deliberately opt-in so a client can propose but not self-approve). Grant them
-either way:</p>
+<p>An approved global skill fires in every project, so every review surface
+labels a global draft <strong>"affects ALL projects"</strong>. Making a skill global needs
+<code>skill_admin</code> and works only on a skill in the key's own project. Other
+skills stay in their project.</p>
+<h2 id="capabilities-and-access">Capabilities and access<a class="headerlink" href="#capabilities-and-access" title="Permanent link">&para;</a></h2>
+<p>Three capabilities gate a companion key's access to project skills:
+<code>skill_read</code>, <code>skill_write</code> and <code>skill_admin</code>. <code>skill_admin</code> is the approval
+gate, opt-in so that a client can propose but not approve its own drafts.
+Grant them in either place:</p>
 <ul>
 <li><strong>CLI:</strong> <code>vornikctl companion grant --project &lt;p&gt; --client claude-code
-  --skill-all</code> (or <code>--skill-read</code> / <code>--skill-write</code> / <code>--skill-admin</code>
-  individually; <code>--skill-write</code> implies <code>--skill-read</code>).</li>
-<li><strong>Web UI (Enterprise):</strong> <strong>Manage → Keys &amp; access</strong> (<code>/ui/admin/keys</code>) has a
-  per-key capability toggle for memory + skill flags — grant or revoke a
-  role in the browser, no re-mint required.</li>
+  --skill-all</code>, or <code>--skill-read</code>, <code>--skill-write</code> and <code>--skill-admin</code> one at
+  a time. <code>--skill-write</code> implies <code>--skill-read</code>.</li>
+<li><strong>Web UI (Enterprise):</strong> <strong>Manage → Keys &amp; access</strong> (<code>/ui/admin/keys</code>)
+  toggles each key's memory and skill capabilities, with no new key needed.</li>
 </ul>
-<p>Capabilities are read live on every request, so a grant takes effect on the
-key's next call.</p>
+<p>Capabilities are read on every request, so a grant takes effect on the key's
+next call.</p>
 
 
 
