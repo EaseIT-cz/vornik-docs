@@ -4257,6 +4257,31 @@ operator decided it needs, and a model sees only what reaches its container.</p>
 <li><strong>Per-project scoping</strong> on every project resource. A project-scoped key
   that asks for another project's object gets "not found", not "forbidden",
   so existence does not leak.</li>
+<li><strong>A project user edits text through a project copy.</strong> A console user
+  who is not an administrator reads the swarm and workflows their projects
+  use, and nothing else: another project's definition answers "not found".
+  They may change only text the agents read: display names, descriptions
+  and prompts. Routing, roles, tools, models, limits and every other field
+  are taken from the definition, whatever the form sends. The first save
+  writes a copy that their project owns and points the project at it; the
+  shared definition and every other project are unchanged, and no other
+  project may reference the copy. A save that does not load is undone.
+  Each save is audited, and repeated failures pause that project's saves
+  for ten minutes.
+  What it does not cover: a prompt can ask an agent to do anything its
+  tools allow, so a project user who edits prompts directs their project's
+  agents as fully as one who submits tasks.</li>
+<li><strong>A companion call ticket is one tool call.</strong> A companion key can mint a
+  ticket (<code>call_ticket</code>) that stands for it for one <code>delegate</code> call, once,
+  within 5 minutes; a key holds at most 10 unused. A ticket reaches only the
+  companion endpoint, and only that one call: listing tools, minting another
+  ticket or any other tool is refused, and it is spent at authentication, so
+  a refused request spends it too. Only its SHA-256 is stored, and no log
+  carries it. It exists for the Claude Code plugin's file commands, which
+  Claude Code gives no key.
+  What it does not cover: the ticket passes through the assistant's context
+  and, for a moment, one local command line; whoever reads it first can make
+  that one call.</li>
 <li><strong>Agent keys reach only the agent route set</strong>, on every listener (TCP and
   the unix socket), and cannot post as the operator.</li>
 <li><strong>A database key's flags bind it on every route.</strong> A key minted with
@@ -4451,7 +4476,10 @@ reading.
 </li>
 <li><strong>Backups.</strong> Every backup archive is readable by its owner only. A
     <em>restorable</em> backup also carries the secret store's key; it is as
-    sensitive as the secrets. A restore writes secrets only into the
+    sensitive as the secrets. The daily scheduled backup (since 2026.12.7)
+    is restorable, so <code>retention.backup_dir</code> holds that key in each of the
+    newest <code>retention.backup_keep</code> archives (7 by default); keep the
+    directory as private as the secret store. A restore writes secrets only into the
     directory provisioning created and never through a link inside it.</li>
 <li><strong>The owner export:</strong><ul>
 <li><strong>Contents.</strong> It leaves out the secrets, redacts the configuration,
@@ -5084,7 +5112,7 @@ reading.
 <h2 id="reporting">Reporting<a class="headerlink" href="#reporting" title="Permanent link">&para;</a></h2>
 <p>See <a href="../security/">Security policy</a> for how to report a vulnerability and
 which versions are supported.</p>
-<!-- summary-reviewed-through: 2026.12.6 -->
+<!-- summary-reviewed-through: 2026.12.7 -->
 
 
 

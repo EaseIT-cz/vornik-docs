@@ -3746,6 +3746,10 @@ scoped key, so it never needs your admin credentials.</p>
 <td>queue an async task on vornik; returns a task id and a poll hint. For a broker workflow that proposes no writes, <code>max_age_seconds</code> (up to 900) reuses your own run of the same workflow with the same inputs started at most that long ago, instead of running it again (<code>reused: true</code>, <code>as_of</code>)</td>
 </tr>
 <tr>
+<td><code>call_ticket</code></td>
+<td>a one-use ticket for one <code>delegate</code> call by this key, valid for 5 minutes. The Claude Code plugin's <code>/upload</code> and <code>/rag-ingest</code> ask for one when Claude Code keeps the key from them (a key saved only in the plugin's options); they send the files with it. A ticket cannot call any other tool or mint another ticket; a key holds at most 10 unused</td>
+</tr>
+<tr>
 <td><code>status</code></td>
 <td>check a delegated task's status and attempt number; after a failed attempt it also names the step that failed and its error class, so you can see a retry is running. Outside a broker project a failed task's last error is included, redacted: a line that holds a secret reads <code>[withheld: secret]</code> (<code>result</code> returns it the same way). While the task runs it carries <code>progress</code>: the running step, its position (step 2 of 3) and when it started. A task held because an interrupted config change is waiting for the operator carries <code>paused</code>: the journal id, since when, and who resolves it (the operator, on their approver device or on the host; the assistant cannot); for a task your key started, <code>spent_usd</code> gives what its steps cost</td>
 </tr>

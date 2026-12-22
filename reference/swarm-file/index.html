@@ -3323,6 +3323,16 @@
 <td>Unique identifier for the swarm; required.</td>
 </tr>
 <tr>
+<td><code>owner_project</code></td>
+<td>string</td>
+<td>The project that owns this definition, a project copy made when one of its users edited a shared one. Only that project may reference it.</td>
+</tr>
+<tr>
+<td><code>copied_from</code></td>
+<td>string</td>
+<td>The id of the shared definition this project copy was made from.</td>
+</tr>
+<tr>
 <td><code>displayName</code></td>
 <td>string</td>
 <td>Human-readable name for the swarm.</td>
