@@ -1364,6 +1364,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#using-an-anthropic-api-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Using an Anthropic API key
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#seeing-the-effect" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3472,6 +3483,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#using-an-anthropic-api-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Using an Anthropic API key
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#seeing-the-effect" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3616,29 +3638,106 @@ limits.</p>
 keys and defaults.</p>
 <hr />
 <h2 id="prompt-caching">Prompt caching<a class="headerlink" href="#prompt-caching" title="Permanent link">&para;</a></h2>
-<p>Most agent turns re-send the same system prompt and tool descriptions on every
-request. Provider-native prompt caching lets the model reuse that unchanged
-prefix instead of re-processing it, which can cut LLM cost substantially on
-busy projects.</p>
-<p>Caching is supported on Anthropic and AWS Bedrock model backends. Other
-backends (Google Vertex, OpenAI-compatible HTTP endpoints, and local Ollama)
-simply ignore the setting — there is no cost or behavior change if you enable
-it while using them.</p>
+<p>Every agent turn sends the system prompt, the tool descriptions and the whole
+conversation again. Provider-native prompt caching lets the model reuse the
+part it has already seen instead of processing it at full price.</p>
+<p>Some providers cache only the part a request marks. The setting below makes
+vornik mark it. Others cache by themselves, with or without the setting.</p>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Caching</th>
+<th>What the setting adds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude, with a subscription or an Anthropic API key</td>
+<td>marked</td>
+<td>the system prompt and the conversation are cached</td>
+</tr>
+<tr>
+<td>AWS Bedrock, Claude</td>
+<td>marked</td>
+<td>the system prompt and the conversation are cached</td>
+</tr>
+<tr>
+<td>AWS Bedrock, Amazon Nova</td>
+<td>marked</td>
+<td>the system prompt is cached</td>
+</tr>
+<tr>
+<td>AWS Bedrock, newer models such as Amazon Ergo, GLM 5.3 and Kimi K3</td>
+<td>automatic</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td>OpenRouter, Claude and some Qwen models</td>
+<td>marked</td>
+<td>the system prompt and the conversation are cached</td>
+</tr>
+<tr>
+<td>OpenRouter, any model</td>
+<td>automatic for most vendors</td>
+<td>a session id that keeps a role's requests on one upstream provider</td>
+</tr>
+<tr>
+<td>Google Vertex (Gemini), Ollama, Ollama Cloud</td>
+<td>automatic</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td>OpenAI-compatible HTTP endpoints</td>
+<td>depends on the server; OpenAI, vLLM and llama.cpp are automatic</td>
+<td>a cache key, which OpenAI uses for routing</td>
+</tr>
+<tr>
+<td>Claude CLI, Codex CLI</td>
+<td>managed by the CLI</td>
+<td>nothing</td>
+</tr>
+</tbody>
+</table>
+<p>Older Bedrock models, such as GLM 5, Kimi K2.5, Qwen3 and DeepSeek, list no
+caching in their AWS model cards. The Qwen models marked on OpenRouter are
+<code>qwen3-max</code>, <code>qwen-plus</code>, <code>qwen3.6-plus</code>, <code>qwen3-coder-plus</code> and
+<code>qwen3-coder-flash</code>. To get OpenRouter's caching, configure the <code>openrouter</code>
+provider, not a generic HTTP endpoint.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">chat</span><span class="p">:</span>
 <span class="w">  </span><span class="c1"># Off by default. Recommended value: "auto".</span>
-<span class="w">  </span><span class="c1">#   "auto"   - cache the system prompt on every request automatically.</span>
+<span class="w">  </span><span class="c1">#   "auto"   - cache the system prompt and the conversation automatically.</span>
 <span class="w">  </span><span class="c1">#   "prefix" - only cache requests the caller explicitly marks.</span>
 <span class="w">  </span><span class="nt">prompt_cache_mode</span><span class="p">:</span><span class="w"> </span><span class="s">"auto"</span>
 </code></pre></div>
-<p>Because the setting is a no-op on backends that don't support caching, it is
-safe to turn on globally and let only the projects that benefit pick it up.</p>
+<p>It is safe to turn on globally: a provider that takes no marks is sent none.
+Writing to the cache on Claude, or on Qwen through OpenRouter, costs 1.25 times
+the normal input price and reading costs less than the normal price, so the
+saving comes from repeated turns. Turning the setting off does not stop a
+provider that caches by itself.</p>
 <div class="admonition note">
 <p class="admonition-title">Provider caches have a short lifetime</p>
-<p>Cached prefixes are held by the provider for a few minutes between hits. A
+<p>Many providers hold a cached prefix for only a few minutes between hits. A
 project that runs only occasionally (for example, an autonomy loop that
 ticks every half hour) may let the cache expire between turns and see
 little or no saving. Busy, frequently-running projects benefit the most.</p>
 </div>
+<h3 id="using-an-anthropic-api-key">Using an Anthropic API key<a class="headerlink" href="#using-an-anthropic-api-key" title="Permanent link">&para;</a></h3>
+<p>Give the key to the <code>anthropic</code> provider. The same key on the <code>http</code> provider
+gets no caching, because Anthropic caches on its native API only.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">chat</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">provider</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">router</span>
+<span class="w">  </span><span class="nt">prompt_cache_mode</span><span class="p">:</span><span class="w"> </span><span class="s">"auto"</span>
+<span class="w">  </span><span class="nt">router</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">anthropic</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">      </span><span class="nt">api_key</span><span class="p">:</span><span class="w"> </span><span class="s">"${ANTHROPIC_API_KEY}"</span><span class="w">   </span><span class="c1"># keep the value in ~/.config/vornik/secrets/</span>
+<span class="w">      </span><span class="nt">model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">claude-opus-5-6</span>
+</code></pre></div>
+<p>Restart the daemon to apply it. Models whose name starts with <code>claude-</code> then
+use the key. If a Claude subscription is also enabled, it keeps them; to use
+the key instead, add <code>{ prefix: "claude-", kind: "anthropic" }</code> under
+<code>chat.router.routes</code>.</p>
 <h3 id="seeing-the-effect">Seeing the effect<a class="headerlink" href="#seeing-the-effect" title="Permanent link">&para;</a></h3>
 <p>The spend dashboard at <code>/ui/spend</code> adds two columns once caching is on: a
 cache hit ratio and an estimated dollar saving versus the uncached rate. If a

@@ -3535,7 +3535,7 @@
 <p>You will supply synthetic notes, delegate a summarization workflow, do another small piece of work while it runs, and return for the result. This task needs neither browsing nor RAG.</p>
 <h2 id="2-confirm-the-operator-handoff">2. Confirm the operator handoff<a class="headerlink" href="#2-confirm-the-operator-handoff" title="Permanent link">&para;</a></h2>
 <p>Ask the operator for the service URL, training project ID, your individual companion credential through a secure channel, and confirmation that <code>companion-report-summarize</code> is available. The operator must provision a functioning deployment and summarizer role first.</p>
-<p>For an operator on the Vornik host, Runbook B in the repository's <a href="https://github.com/EaseIT-cz/vornik/blob/main/AGENTS.md"><code>AGENTS.md</code></a> uses the same steps. Replace the config path if the daemon reads another tree:</p>
+<p>For an operator on the Vornik host, Runbook B in the repository's <a href="https://github.com/EaseIT-cz/vornik/blob/main/AGENTS-SETUP.md"><code>AGENTS-SETUP.md</code></a> uses the same steps. Replace the config path if the daemon reads another tree:</p>
 <div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>init<span class="w"> </span>project<span class="w"> </span>--template<span class="w"> </span>companion<span class="w"> </span>vornik-101<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--config-dir<span class="w"> </span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.config/vornik/configs"</span>
 vornikctl<span class="w"> </span>config<span class="w"> </span>reload

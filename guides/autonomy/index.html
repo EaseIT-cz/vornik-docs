@@ -3788,6 +3788,15 @@ copies.</p>
 <li><strong>Circuit breaker.</strong> A daemon-level breaker
   (<code>autonomy.circuit_breaker.*</code>) automatically disables a project's autonomy if
   it sees sustained failures, and alerts you.</li>
+<li><strong>Outage alert.</strong> <code>autonomy.preCheck</code> names a check that runs before each
+  tick and can skip it. When the check finds a service the project needs
+  unreachable on 2 ticks in a row, you get one alert, and one more message
+  when the service answers again. Ticks skipped for another reason, such as
+  the wrong time of day, do not count. Change the number with
+  <code>autonomy.preCheckAlertAfter</code>. The alert goes to the project's
+  operators through <code>steering_operator_alert</code>; without that setting the outage
+  is only recorded, as <code>DEPENDENCY_DOWN</code> in
+  <code>vornikctl autonomy evaluations -p &lt;project&gt;</code>.</li>
 </ul>
 <h3 id="observe-first">Observe first<a class="headerlink" href="#observe-first" title="Permanent link">&para;</a></h3>
 <p>With <code>autonomy.observe: true</code>, autonomy runs every tick and every check as

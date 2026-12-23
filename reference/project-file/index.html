@@ -3408,6 +3408,11 @@
 <td>Wall-clock buffer the market-hours pre-check requires between now and market close; if less remains, the tick is skipped so the workflow does not run past the close. Go duration string; defaults to 12m.</td>
 </tr>
 <tr>
+<td><code>autonomy.preCheckAlertAfter</code></td>
+<td>int</td>
+<td>How many consecutive ticks must find a service the pre-check needs unreachable before the operator is alerted. Absent or 0 means 2; at most 100. Ticks skipped for another reason, such as a closed market, do not count. Alerts go to steering_operator_alert.</td>
+</tr>
+<tr>
 <td><code>autonomy.contextFilePath</code></td>
 <td>string</td>
 <td>Workspace-relative path the daemon reads when injecting project context into the autonomy lead's prompt. Empty keeps the default .autonomy/PROJECT_CONTEXT.md; set it to PROJECT_CONTEXT.md to use the legacy root-level path.</td>

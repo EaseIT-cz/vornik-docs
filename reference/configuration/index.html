@@ -6924,6 +6924,41 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>chat.router.anthropic.enabled</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Enable Claude with an Anthropic API key, on Anthropic's native API, where prompt caching works.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.anthropic.api_key</code></td>
+<td>string</td>
+<td>—</td>
+<td>Anthropic API key. Required when this sub-provider is enabled; write it as ${ANTHROPIC_API_KEY} and keep the value in the secrets directory.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.anthropic.endpoint</code></td>
+<td>string</td>
+<td>—</td>
+<td>Base URL of the Messages API. Empty uses https://api.anthropic.com; set it only for a proxy.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.anthropic.model</code></td>
+<td>string</td>
+<td>—</td>
+<td>Default Claude model, e.g. claude-opus-5-6. A role that names its own model overrides it per call.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.anthropic.max_tokens</code></td>
+<td>int</td>
+<td>—</td>
+<td>Output-token cap per call. 0 inherits chat.max_tokens; if both are 0, 16000. The model's thinking counts toward it.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>chat.router.codex_cli.enabled</code></td>
 <td>bool</td>
 <td><code>false</code></td>

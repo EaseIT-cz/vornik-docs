@@ -4539,6 +4539,9 @@ reading.
 <li>People are user accounts; API keys, chat identities (Telegram, Slack,
   e-mail) and devices map to accounts. Single sign-on via OIDC is
   <strong>(Enterprise)</strong>.</li>
+<li>A sign-in finds its account by the provider and the provider's own id for
+  the person, never by email or name. The email shown to an administrator is
+  marked verified only when the provider said so at the last sign-in.</li>
 <li>Chat channels have sender allowlists that fail closed when empty (a Slack
   direct message is gated by the sender list, not the channel list).</li>
 <li><strong>Non-operators see scrubbed task text.</strong> Task errors, status text, input

@@ -2333,6 +2333,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#telling-who-a-waiting-account-belongs-to" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Telling who a waiting account belongs to
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#owning-an-api-key" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3410,6 +3421,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#telling-who-a-waiting-account-belongs-to" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Telling who a waiting account belongs to
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#owning-an-api-key" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3498,16 +3520,53 @@ they do not hold:</p>
    (<em>Account → Link a channel</em>) or <code>vornikctl account link-code</code>. Codes are
    high-entropy, single-use, stored only as a hash, and expire after
    <code>identity.link_code_ttl</code> (default ten minutes).</li>
-<li>In the chat channel, the sender redeems it: <code>/account link &lt;code&gt;</code>.</li>
+<li>In the chat channel, the sender redeems it: <code>/link &lt;code&gt;</code> on Telegram,
+   <code>/vornik link &lt;code&gt;</code> on Slack (or your deployment's own Slack command).</li>
 </ol>
 <p>The binding is the channel <strong>plus the installation</strong> (the Slack workspace, the
 Telegram bot) <strong>plus the immutable sender id</strong> — never a display name, email
-or chat id, all of which can be reused by someone else. <code>/account status</code>
-shows what the sender is bound to; <code>/account unlink</code> removes the binding and
-ends the sender's access through that channel.</p>
-<p>The existing Telegram <code>/link</code> command is unrelated: it consolidates a person's
-<em>profile</em> across channels for personalisation and grants nothing. A profile
-link never becomes an account binding.</p>
+or chat id, all of which can be reused by someone else. The person sees their
+bindings, and removes one, under <em>My account</em> in the console; an administrator
+does it on the accounts page or with <code>vornikctl account unlink</code>. Removing a
+binding ends access through that channel.</p>
+<p>On Telegram, <code>/link</code> also accepts the older code that joins a person's
+<em>profile</em> across channels for personalisation. That code grants nothing and
+never becomes an account binding.</p>
+<h2 id="telling-who-a-waiting-account-belongs-to">Telling who a waiting account belongs to<a class="headerlink" href="#telling-who-a-waiting-account-belongs-to" title="Permanent link">&para;</a></h2>
+<p>Someone who signs in for the first time through an identity provider
+(Enterprise) gets an account with no access. The accounts page
+(<code>/ui/operator/accounts</code>) lists it first, marked <em>awaiting access</em>. <code>vornikctl
+account list</code> and <code>vornikctl account show &lt;id&gt;</code> print the same details.</p>
+<p>Beside the name you see the email address the provider sent:</p>
+<table>
+<thead>
+<tr>
+<th>shown</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ada@acme.example</code> verified</td>
+<td>the provider says it checked that this person controls the address</td>
+</tr>
+<tr>
+<td><code>ada@acme.example</code> not verified</td>
+<td>the provider sent the address but did not vouch for it; treat it as a claim</td>
+</tr>
+<tr>
+<td>no email on record</td>
+<td>the provider sent none. GitHub sign-in and chat channels record none</td>
+</tr>
+</tbody>
+</table>
+<p>Decide on the domain of a <strong>verified</strong> address. A name proves nothing: people
+choose their own.</p>
+<p>Vornik records the name and address again at every successful sign-in, so an
+account created before the provider sent them shows them after the person's
+next sign-in. A name an administrator typed is not replaced. Vornik never uses
+a name or address to find or join accounts, and recording them changes no
+access.</p>
 <h2 id="owning-an-api-key">Owning an API key<a class="headerlink" href="#owning-an-api-key" title="Permanent link">&para;</a></h2>
 <p>An operator can assign an API key to an account (<code>vornikctl account grant-key</code>,
 or the key's row in the console). Ownership <strong>narrows</strong>, never widens: a key's
