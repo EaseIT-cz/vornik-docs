@@ -3563,7 +3563,7 @@ state: <strong>leases</strong> (lease status and recent lease transitions — th
 diagnosing stuck or lost work), the stuck-execution <strong>watchdog</strong>, <strong>MCP</strong> server
 reachability, <strong>runtime</strong> probes, and <strong>cluster</strong> leader/heartbeat status.</p>
 <h2 id="spend-and-cost-efficiency">Spend and cost-efficiency<a class="headerlink" href="#spend-and-cost-efficiency" title="Permanent link">&para;</a></h2>
-<p>The spend dashboard (<code>/ui/spend</code>) slices cost by window (24h / 7d / 30d),
+<p>The spend dashboard (<code>/ui/spend</code>) slices cost by window (24h / 7d / 14d / 30d),
 project, source, task, role+model, and <strong>API key</strong>. Alongside total cost and
 token counts it surfaces a few efficiency signals.</p>
 <p>Embedding spend appears under the role <strong>Memory · Embedder</strong> and the source
@@ -3572,10 +3572,16 @@ ingest and retrieval cost, not only what chat cost. The LLM reranker that
 reorders recall candidates appears as <strong>Memory · Reranker</strong> (source <strong>Memory
 reranking</strong>).</p>
 <ul>
-<li><strong>Input ratio</strong> — prompt tokens as a share of total; a persistently high ratio
+<li><strong>How each cost is known</strong> — a line under the total splits it into charged by
+  the provider, calculated from prices, and self-hosted; a table compares charged
+  with calculated per model
+  (<a href="../cost-and-caching/#where-a-cost-figure-comes-from">where a cost figure comes from</a>).</li>
+<li><strong>Input ratio</strong> — prompt tokens as a share of prompt and completion tokens.
+  Input served from a provider's cache is not counted. A persistently high ratio
   flags context bloat.</li>
-<li><strong>Cache hit ratio</strong> and <strong>dollars saved</strong> — how much
-  <a href="../cost-and-caching/">prompt/embedding caching</a> is actually saving.</li>
+<li><strong>Cache hit ratio</strong> and <strong>dollars saved</strong> — how much the provider's
+  <a href="../cost-and-caching/">prompt caching</a> is actually saving. The embedding cache
+  and Vornik's own response cache have their own tiles.</li>
 <li><strong>Estimated token counts</strong> — a <code>~</code> before a token figure means at least one
   call behind that line reported no token count, so the total is partly derived
   from text length rather than measured by the provider. Embedding backends

@@ -1446,6 +1446,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#where-a-cost-figure-comes-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where a cost figure comes from
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#hard-spend-caps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3565,6 +3576,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#where-a-cost-figure-comes-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where a cost figure comes from
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#hard-spend-caps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3907,6 +3929,42 @@ you need one.</p>
 <p>The per-project task-creation limiter warns as you approach the cap (logged
 and surfaced in the UI) and only blocks once you exceed it, so you get a heads
 up before requests start failing.</p>
+<hr />
+<h2 id="where-a-cost-figure-comes-from">Where a cost figure comes from<a class="headerlink" href="#where-a-cost-figure-comes-from" title="Permanent link">&para;</a></h2>
+<p>Every call's cost has one of three sources. The spend page shows the total of
+each under <strong>Total spend</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>charged by provider</td>
+<td>the cost the provider sent with its reply; today OpenRouter does</td>
+</tr>
+<tr>
+<td>calculated</td>
+<td>tokens × the model's price in <code>pricing.yaml</code></td>
+</tr>
+<tr>
+<td>self-hosted</td>
+<td>the same calculation for a model you run yourself; nobody bills for it</td>
+</tr>
+</tbody>
+</table>
+<p>Spend and caps count the provider's cost when there is one and the calculated
+cost otherwise. Vornik stores both, and the spend page compares them per model: a
+steady difference means the price in <code>pricing.yaml</code> is wrong. With your own
+vendor key on OpenRouter, the cost is OpenRouter's fee plus the vendor's charge
+when the reply gives both; otherwise it is calculated.</p>
+<p>A model counts as self-hosted when it answers from the same machine or a private
+IP address. Set <code>notional: true</code> on its <code>pricing.yaml</code> entry when your own server
+has a public address or a host name, and <code>notional: false</code> when a local relay
+passes calls to a paid provider. A subscription's calls count as calculated.
+Calls recorded before 2027.1.0 show as "not recorded".</p>
 <hr />
 <h2 id="hard-spend-caps">Hard spend caps<a class="headerlink" href="#hard-spend-caps" title="Permanent link">&para;</a></h2>
 <p>The strongest cost control is a per-project USD cap. Caps are set in the
