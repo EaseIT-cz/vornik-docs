@@ -3539,7 +3539,12 @@ connection on a Vornik page, and the app receives tokens that expire
 <li>Version 2026.12.3 or later.</li>
 </ul>
 <h2 id="turn-it-on">Turn it on<a class="headerlink" href="#turn-it-on" title="Permanent link">&para;</a></h2>
-<p>In <code>config.yaml</code>:</p>
+<p>On the setup page (<code>/ui/setup</code>), open <strong>Connect AI apps</strong>, enter the public
+address and choose what an app may do. Vornik restarts itself once, about 30
+seconds, and shows the address to give the app. By default an app can search
+the project's memory and save notes to it; letting it start work is a separate
+choice and needs a spending limit. (From version 2027.1.0.)</p>
+<p>Or set it in <code>config.yaml</code>, which also covers several projects and other apps:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">companion</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">oauth</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>

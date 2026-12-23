@@ -4224,7 +4224,11 @@ operator decided it needs, and a model sees only what reaches its container.</p>
   static keys) that stops at the first refusal. Key comparison is constant-time, and so are the other
   secret checks (the metrics scrape token, the broker's internal key, admin
   key rotation): they compare fixed-length digests, so timing reveals
-  neither a secret's content nor its length.</li>
+  neither a secret's content nor its length.
+  Only an administrator turns the companion OAuth endpoints on, in <code>config.yaml</code> or on the
+  setup page. The setup page lets a person's app search and save memory in
+  one project; starting work is a separate choice there and needs a spending
+  limit.</li>
 <li><strong>The model APIs the daemon serves never forward a provider's error
   text.</strong> The Ollama-compatible API answers a failed upstream call with a
   closed error class. The chat proxy's OpenAI chat completions, Anthropic

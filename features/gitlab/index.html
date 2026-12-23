@@ -3634,8 +3634,9 @@ version of the merge request the review read. The summary is one comment.
 When the review step has gating reviews on (<code>gating_reviews: true</code>), an
 approving review approves the merge request, pinned to the commit it
 reviewed, and a review asking for changes withdraws Vornik's own earlier
-approval. Without it, every review is a comment, as on GitHub. If GitLab refuses an approval (new commits since,
-or approval rules), the comment says so. A finding GitLab will not place
+approval. Without it, every review is a comment, as on GitHub. If GitLab
+refuses an approval (new commits since, or approval rules), or Vornik cannot
+confirm it, the comment says so. A finding GitLab will not place
 on a line, and any beyond the first 25, are listed in the comment, so
 none is lost.</p>
 <p>Comment commands and answers come only from members with the Developer
@@ -3710,7 +3711,11 @@ replaces the first.</p>
 the hook's <strong>secret token</strong>. A refused delivery is answered 401 and
 recorded under its own code (<code>invalid_standard_webhook</code>,
 <code>invalid_gitlab_token</code>) in the project's webhook events. A delivery GitLab
-retries carries the same <code>webhook-id</code>, so it creates no second task.</p>
+retries carries the same <code>webhook-id</code>, so it creates no second task. The
+daemon logs a warning at start when <code>secret_env</code> does not hold a signing
+token, because every delivery would be refused.</p>
+<p>Use an <code>https</code> address in <code>base_url</code>. Over <code>http</code> the access token travels
+unencrypted; the daemon warns at start and does not refuse it.</p>
 <h2 id="a-self-managed-instance-on-a-private-network">A self-managed instance on a private network<a class="headerlink" href="#a-self-managed-instance-on-a-private-network" title="Permanent link">&para;</a></h2>
 <p>The daemon refuses to connect to private addresses unless told to. Name
 the instance's range:</p>

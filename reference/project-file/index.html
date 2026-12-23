@@ -4100,7 +4100,7 @@
 <tr>
 <td><code>forge.gitlab.base_url</code></td>
 <td>string</td>
-<td>GitLab instance URL. Empty uses https://gitlab.com; set it for a self-managed instance.</td>
+<td>GitLab instance URL. Empty uses https://gitlab.com; set it for a self-managed instance. Use https: over http the access token travels unencrypted, and the daemon logs a warning at start.</td>
 </tr>
 <tr>
 <td><code>forge.gitlab.token_env</code></td>
