@@ -4191,10 +4191,11 @@ idempotency key. Route closing requests to one instance in an HA deployment.
 Within that instance, close calls are serialized and retries/restarts reconcile
 the deterministic App-authored comment marker. This does not claim distributed
 exactly-once posting.</p>
-<p>Issue lists default to page 1 with 30 entries and accept at most page 10 and
-100 entries per page. Labels scan at most ten pages of 100. Issue and comment
+<p>Issue lists default to page 1 with 30 entries and accept at most page 15 and
+100 entries per page. Labels scan at most 15 pages of 100. Issue and comment
 text is clipped to 16 KiB on a UTF-8 boundary; comments are capped at 100.
-Results report truncation and next-page information. Raw upstream pages over
+Results report truncation, next-page information and whether more issues
+follow past the page limit. Raw upstream pages over
 1 MiB are rejected instead of returning broken or silently partial JSON.</p>
 <p>Each write requires a durable pending tool-audit record before contacting
 GitHub, followed by a success or error record. Missing audit storage blocks the

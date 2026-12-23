@@ -3942,7 +3942,12 @@ with no error at all. The skill then pins the apply loop — validate with
 <code>vornikctl doctor</code>, <code>vornikctl config reload</code>, then <strong>confirm</strong> with
 <code>vornikctl config reload-status</code>, where validation errors actually surface —
 and the restart-versus-reload boundary: systemd resolves the daemon's
-environment only at start, so unit and env-file edits need a restart.</p>
+environment only at start, so unit and env-file edits need a restart.
+Most settings in the config file need one too.</p>
+<p>It also helps you choose a model for every assistant role and every memory
+step, the knowledge graph included. It lists what each one uses now, suggests
+one with the reason, asks before any work goes to a remote provider, tests the
+model with one call, and then switches it and checks.</p>
 <p><strong><code>develop-with-memory</code></strong> (Claude Code, Codex, and Hermes with a memory key) —
 changing code in any repository: recall before reading code, design before
 changing it, keep memory current. Every <code>recall</code> answer carries a
@@ -4682,33 +4687,101 @@ itself enabled so its skill remains available:</p>
 <h2 id="from-a-github-actions-job-without-a-stored-secret">From a GitHub Actions job, without a stored secret<a class="headerlink" href="#from-a-github-actions-job-without-a-stored-secret" title="Permanent link">&para;</a></h2>
 <p>A workflow can call the companion with the ID token GitHub issues to its run
 instead of a key's secret, so nothing secret is stored in the repository.
-Bind a key to one workflow file on one branch:</p>
+You bind a key to one workflow file on one branch. The key's project,
+workflows, budget, expiry and revocation apply as usual. It works with
+github.com, not with GitHub Enterprise Server.</p>
+<p><strong>1. Make the key and the trust.</strong> On the Vornik host, for the repository
+<code>acme/app</code> and a Vornik at <code>https://vornik.example.org</code>:</p>
 <div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>companion<span class="w"> </span>grant<span class="w"> </span>-p<span class="w"> </span>ci-review<span class="w"> </span>--client<span class="w"> </span>github-actions<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--workflows<span class="w"> </span>companion-architectural-review<span class="w"> </span>--budget-usd<span class="w"> </span><span class="m">10</span><span class="w"> </span>--oidc-only
 vornikctl<span class="w"> </span>companion<span class="w"> </span>trust-github<span class="w"> </span>--key<span class="w"> </span>&lt;key<span class="w"> </span>id&gt;<span class="w"> </span>-p<span class="w"> </span>ci-review<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--repo<span class="w"> </span>acme/app<span class="w"> </span>--repo-id<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>gh<span class="w"> </span>api<span class="w"> </span>repos/acme/app<span class="w"> </span>--jq<span class="w"> </span>.id<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--ref<span class="w"> </span>refs/heads/main<span class="w"> </span>--workflow<span class="w"> </span>.github/workflows/review.yml
+<span class="w">    </span>--ref<span class="w"> </span>refs/heads/main<span class="w"> </span>--workflow<span class="w"> </span>.github/workflows/vornik-review.yml<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--audience<span class="w"> </span>https://vornik.example.org
 </code></pre></div>
-<p><code>--oidc-only</code> never prints the key's secret. The trust's audience defaults to
-the Vornik URL <code>vornikctl</code> talks to. In the workflow:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">permissions</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">id-token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">write</span>
-<span class="nt">steps</span><span class="p">:</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
-<span class="w">      </span><span class="no">TOKEN=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \</span>
-<span class="w">        </span><span class="no">"$ACTIONS_ID_TOKEN_REQUEST_URL&amp;audience=https://vornik.example.org" | jq -r .value)</span>
-<span class="w">      </span><span class="no">curl -fsS -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \</span>
-<span class="w">        </span><span class="no">-d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"whoami","arguments":{}}}' \</span>
-<span class="w">        </span><span class="no">https://vornik.example.org/api/v1/mcp/companion</span>
+<p><code>--oidc-only</code> never prints the key's secret. <code>--audience</code> is the public
+<code>https://</code> address of your Vornik, and the workflow must ask for exactly the
+same text. Without the flag it is the address <code>vornikctl</code> itself uses, which on
+the host is usually <code>http://localhost:8080</code> and is refused.</p>
+<p><strong>2. Add the workflow</strong> as <code>.github/workflows/vornik-review.yml</code> on <code>main</code>. It
+reviews the last commit and prints the result:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Vornik review</span>
+<span class="nt">on</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">push</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">branches</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">main</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">workflow_dispatch</span><span class="p">:</span>
+
+<span class="nt">permissions</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">contents</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span>
+<span class="w">  </span><span class="nt">id-token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">write</span><span class="w"> </span><span class="c1"># lets the job ask GitHub for its ID token</span>
+
+<span class="nt">jobs</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">review</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
+<span class="w">    </span><span class="nt">timeout-minutes</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30</span>
+<span class="w">    </span><span class="nt">env</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">VORNIK_URL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://vornik.example.org</span>
+<span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v4</span>
+<span class="w">        </span><span class="nt">with</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">fetch-depth</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Review the last commit</span>
+<span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
+<span class="w">          </span><span class="no">set -euo pipefail</span>
+<span class="w">          </span><span class="no"># call TOOL ARGUMENTS_JSON: prints the tool's answer. It asks for a</span>
+<span class="w">          </span><span class="no"># new token each time, because a token lasts only minutes.</span>
+<span class="w">          </span><span class="no">call() {</span>
+<span class="w">            </span><span class="no">local token answer</span>
+<span class="w">            </span><span class="no">token=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \</span>
+<span class="w">              </span><span class="no">"$ACTIONS_ID_TOKEN_REQUEST_URL&amp;audience=$VORNIK_URL" | jq -er .value)</span>
+<span class="w">            </span><span class="no">answer=$(jq -n --arg tool "$1" --argjson args "$2" \</span>
+<span class="w">                </span><span class="no">'{jsonrpc:"2.0",id:1,method:"tools/call",params:{name:$tool,arguments:$args}}' |</span>
+<span class="w">              </span><span class="no">curl -fsS -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \</span>
+<span class="w">                </span><span class="no">-d @- "$VORNIK_URL/api/v1/mcp/companion")</span>
+<span class="w">            </span><span class="no">jq -er 'if .error or .result.isError then error(tostring) else .result.content[0].text end' &lt;&lt;&lt;"$answer"</span>
+<span class="w">          </span><span class="no">}</span>
+<span class="w">          </span><span class="no">call whoami '{}'</span>
+<span class="w">          </span><span class="no">git show --stat --patch HEAD &gt; full.diff</span>
+<span class="w">          </span><span class="no">head -c 60000 full.diff &gt; change.diff # a longer change is cut</span>
+<span class="w">          </span><span class="no">args=$(jq -n --rawfile diff change.diff \</span>
+<span class="w">            </span><span class="no">'{workflow:"companion-architectural-review",prompt:("Review this change:\n" + $diff)}')</span>
+<span class="w">          </span><span class="no">task=$(call delegate "$args" | jq -er .task_id)</span>
+<span class="w">          </span><span class="no">while true; do</span>
+<span class="w">            </span><span class="no">out=$(call result "{\"task_id\":\"$task\",\"wait_seconds\":25}")</span>
+<span class="w">            </span><span class="no">if jq -e .complete &lt;&lt;&lt;"$out" &gt;/dev/null; then break; fi</span>
+<span class="w">            </span><span class="no">sleep 5</span>
+<span class="w">          </span><span class="no">done</span>
+<span class="w">          </span><span class="no">jq -r '.artifacts[]?.content // empty' &lt;&lt;&lt;"$out"</span>
+<span class="w">          </span><span class="no">jq -e '.status == "COMPLETED"' &lt;&lt;&lt;"$out" &gt;/dev/null</span>
 </code></pre></div>
-<p>Every claim must match: the repository (by its numeric id and its name), the
-ref, the workflow file and the event (by default <code>push</code>, <code>schedule</code>,
-<code>workflow_dispatch</code>). A run on another branch, a fork or a pull request gets
-a 401. <code>vornikctl companion trusts -p ci-review</code> lists the trusts and when
-each last served a request; <code>vornikctl companion untrust &lt;trust id&gt;</code> removes
-one. Only <code>pull_request_target</code> serves a pull request, and only when you name
-it with <code>--event</code>: it runs the base branch's workflow file, so name it only
-for a workflow that never runs the pull request's code.</p>
+<p><strong>3. Check it.</strong> Run the workflow by hand from <code>main</code>: <code>whoami</code> prints the
+key's project, and <code>vornikctl companion trusts -p ci-review</code> shows when the
+trust last served a request. Run it from another branch: the first call fails
+with a 401.</p>
+<p><strong>What must match.</strong> The repository's numeric id and its name, the ref, the
+workflow file, the audience and the event (by default <code>push</code>, <code>schedule</code>,
+<code>workflow_dispatch</code>) must all match exactly. A run on another branch, a fork or
+a pull request gets a 401. After you rename the repository, make a new trust.
+The 401 never says why; the Vornik log does, on a line that says
+<code>GitHub Actions token refused</code>. Wait 30 seconds before you retry a 401: 15
+within 5 minutes lock the runner's address out for 15 minutes.</p>
+<p><strong>What to know before you trust a workflow:</strong></p>
+<ul>
+<li>Anyone who can push to the branch can use the key. For a tag
+  (<code>--ref refs/tags/&lt;tag&gt;</code>) that is anyone who can move the tag. Protect it.</li>
+<li>A re-run uses the workflow file of its original commit, for up to 30 days.
+  After you fix a flaw in the workflow, remove the trust and use a new file
+  name if an old version must not run again.</li>
+<li>Only <code>pull_request_target</code> serves a pull request, and only when you name it
+  with <code>--event</code>. It runs the default branch's workflow file, so name it only
+  for a workflow that never runs the pull request's code.</li>
+<li>A GitHub environment on the job is not checked, so its approval rules do not
+  protect the key by themselves.</li>
+<li>Someone who reads a token from a job's log can use the key until that token
+  expires.</li>
+</ul>
+<p><code>vornikctl companion untrust &lt;trust id&gt; -p ci-review</code> removes a trust, and
+revoking the key ends all of them; both take effect on the next request.</p>
 
 
 

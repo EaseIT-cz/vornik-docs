@@ -4949,8 +4949,13 @@ reading.
     a fall-through to another credential.
   - <code>pull_request</code> is refused as an event (its ref never names a branch).
     <code>pull_request_target</code> is allowed only when the operator names it,
-    because it serves the base branch's identity to a job that may run a
+    because it serves the default branch's identity to a job that may run a
     pull request's code.
+  - Vornik fetches GitHub's keys at most once in 30 seconds, whatever tokens
+    it is sent.
+  - <strong>Does not cover:</strong> the job's GitHub environment and the repository
+    owner's numeric id are not checked, and a token can be used again until
+    it expires.
 - <strong>The plugins keep hint state only in the plugin's own data directory</strong>
   (or the user's runtime directory when the user owns it), never in a shared
   temp path, and refuse a state directory that is a symlink or that another

@@ -3929,9 +3929,10 @@ trails, and the usage ledger.</p>
 <div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">extversion</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">pg_extension</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">extname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'vector'</span><span class="p">;</span>
 </code></pre></div>
 <p><strong>Reference:</strong> pgvector present; migrations applied to the current head; the
-embedding column's dimension matching the configured embedding model. A dimension
-mismatch fails <strong>every</strong> insert, so it presents as a total memory outage rather than
-as degraded quality.</p>
+embedding column's dimension matching the configured embedding model. With a
+mismatch no vector can be stored: from 2027.1.0 setup refuses it, and one set by hand
+leaves memory on keyword search, with one error in the log and new notes waiting for
+vectors. Before that, every vector insert failed.</p>
 <p><strong>The database name carries no meaning.</strong> Installs are routinely named for their
 history rather than their role, and a name that reads like a test database is
 frequently the production one. Never infer an environment from a name — and never
