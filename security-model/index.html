@@ -5066,11 +5066,15 @@ reading.
 <li>Release and Community-export builds start from empty module, build and
   tool caches and run <code>go mod verify</code> before building. <code>govulncheck</code> and CodeQL
   run in CI.</li>
-<li>Only the pinned agent image may run. An image provenance record lets the
-  daemon compare running images to a release; a packaged host without the
-  record reports that it cannot verify rather than passing. Locally built
-  images are recorded by source commit only, because their digests differ
-  per host.</li>
+<li>Only the pinned agent image may run. The package carries an image record that
+  names its release. <code>vornikctl doctor</code> compares each image with it: the
+  published agent image by its version label, a locally built image by its
+  source commit. Without a record, doctor says what it could not verify. This finds an
+  outdated image. It does not prove where an image came from, because whoever
+  builds an image writes its labels.</li>
+<li>Each release carries the published agent image's digests, signed with the
+  release key (<code>vornik-agent-digests.txt</code> and <code>.asc</code>). To be sure of the image,
+  verify that signature and pull the image by its digest.</li>
 <li>The Community export is scanned for leaked private material before
   publication.</li>
 </ul>
