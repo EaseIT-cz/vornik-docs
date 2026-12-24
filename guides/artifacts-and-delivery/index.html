@@ -3835,12 +3835,12 @@ the scheduled task's own artifacts would attach the router's bookkeeping and
 none of the report. Per-step agent transcripts (<code>&lt;step&gt;-response.md</code>) are
 excluded everywhere: they record how a step answered, not what the run
 produced.</p>
-<p>On email, the attachment size cap (configurable, below) applies to a task's
-completion message and to a file you send from the web UI: over-cap attachments
-are <strong>skipped and logged, but the message is still sent</strong>. Files sent with
-<code>send_artifact</code> or <code>render_document</code>, and files attached to scheduled updates,
-are not checked against the cap. Incoming mail whose attachments exceed it is
-dropped.</p>
+<p>On email, the attachment size cap (configurable, below) applies to every file
+Vornik sends. On a task's completion message, and on a file you send from the
+web UI, over-cap attachments are <strong>skipped and logged, but the message is still
+sent</strong>. <code>send_artifact</code> and <code>render_document</code> refuse an over-cap file and name
+the limit. A scheduled update sends its other files and says which one is
+missing. Incoming mail whose attachments exceed the cap is dropped.</p>
 <h2 id="files-going-in-two-different-mechanisms">Files going IN: two different mechanisms<a class="headerlink" href="#files-going-in-two-different-mechanisms" title="Permanent link">&para;</a></h2>
 <p>Files reach an agent by one of two paths, and they are <strong>not</strong> interchangeable. A
 customer built a workflow and a gate against the wrong one, which is a documentation

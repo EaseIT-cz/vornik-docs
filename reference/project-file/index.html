@@ -3458,6 +3458,16 @@
 <td>Workflow that a backlog-mode tick dispatches to. Empty falls back to the project's defaultWorkflowId; an unknown ID logs and produces a registry validation warning, and at tick time the manager skips the tick and leaves the item pending rather than using the default.</td>
 </tr>
 <tr>
+<td><code>missions.workflows</code></td>
+<td>list</td>
+<td>The workflows a mission of this project may start; any other is refused. Empty allows every workflow the project can run. A workflow it starts may still hand work to others.</td>
+</tr>
+<tr>
+<td><code>missions.max_open_tasks</code></td>
+<td>int</td>
+<td>How many tasks one mission of this project may have open at a time, 1 to 5. 0 or unset means 5.</td>
+</tr>
+<tr>
 <td><code>permissions.secrets</code></td>
 <td>list</td>
 <td>Lists the names of secrets this project can access.</td>

@@ -4320,7 +4320,8 @@ vornikctl<span class="w"> </span>companion<span class="w"> </span>grant<span cla
 task finishes or the time runs out, so a chat agent does not have to poll.</p>
 <p><strong>Completion push.</strong> A harness that can receive a webhook passes
 <code>notify: {url, token}</code> to <code>delegate</code> (when the daemon advertises
-<code>companion-push</code>). Vornik then POSTs <code>{task_id, state}</code> when the task ends,
+<code>companion-push</code>). Vornik then POSTs <code>{task_id, state}</code> when the task ends
+(<code>COMPLETED</code>, <code>FAILED</code>, <code>CANCELLED</code>, or <code>CLOSED</code> for one closed while it waited),
 and <code>{task_id, action_id, action, state}</code> when a proposed write changes state.
 While the task waits on you it also POSTs <code>{task_id, state: "input-required",
 checkpoint_id}</code> once per question it asks, and <code>{task_id, state:

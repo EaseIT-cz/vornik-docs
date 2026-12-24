@@ -4115,7 +4115,8 @@ not <em>start</em> a review on its own.</p>
 <h2 id="issue-triage-through-the-app">Issue triage through the App<a class="headerlink" href="#issue-triage-through-the-app" title="Permanent link">&para;</a></h2>
 <p>Task agents can inspect issues through <code>forge_list_issues</code>, <code>forge_get_issue</code>,
 and <code>forge_list_labels</code>. The daemon calls GitHub with the App's installation
-token; the agent receives bounded, marked untrusted text. Pull requests are
+token; the agent receives bounded, marked untrusted text. An issue names its
+assignees, and the filter <code>unassigned: true</code> lists only issues nobody has. Pull requests are
 excluded. The calling role must explicitly list each tool in <code>allowedTools</code>.</p>
 <p>Start with a report that proposes labels and duplicate references. With a
 configured <code>forge:</code> block, scope reads to your configured repo:</p>
