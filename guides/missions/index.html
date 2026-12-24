@@ -3703,8 +3703,12 @@ only an administrator sees it. Four stages stand side by side:</p>
   saved, and you see the current values. <code>vornikctl mission edit</code> has no such check: the
   last edit wins.</li>
 <li><strong>Dollars</strong> at the top are the whole project's, because the limits count those. Under
-  Results is what this mission cost with all its jobs. "Not billed" is what a self-hosted model
-  would have cost. A model without a price counts as $0.</li>
+  Results is what this mission cost with all its jobs. Work on a self-hosted model counts at
+  the price you set for the model. A model without a price counts as $0.</li>
+<li><strong>A result</strong> says which pull request the job opened, or "nothing opened" when it found
+  nothing to change. Whether the pull request was merged since is on its own page.</li>
+<li><strong>A question</strong> says first what the mission needs, then the answers you can give and why it
+  asks. You can always answer in your own words.</li>
 <li>The page updates itself every 10 seconds. A mission keeps no list of what it will do next,
   so "Next up" is often empty.</li>
 </ul>

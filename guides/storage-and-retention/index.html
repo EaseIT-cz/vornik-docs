@@ -3910,6 +3910,8 @@ has its own age threshold in days.</p>
   posture for most deployments. Long-term memory is product data, not
   throwaway logs — set a finite value only if storage pressure forces it.</p>
 </li>
+<li>Text a task read from outside is kept with the task while <code>taint_lineage.mode</code> is <code>judge</code>,
+  after secrets are removed, and is deleted with it (<code>tasks_days</code>). <code>enforce</code> keeps a hash.</li>
 <li><code>task_messages_days: 0</code> means chat history is pruned only when its parent
   task is pruned. Set it explicitly to trim chat faster than tasks.</li>
 </ul>
