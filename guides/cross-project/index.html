@@ -1024,6 +1024,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#calls-from-a-mission" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calls from a mission
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#depth-and-cycle-safety" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3497,6 +3508,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#calls-from-a-mission" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calls from a mission
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#depth-and-cycle-safety" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3605,8 +3627,8 @@ ends, then goes where the call's outcome sends it:</p>
 </thead>
 <tbody>
 <tr>
-<td>completed: the callee finished and its result passed <code>expect.schema</code></td>
-<td>continues at <code>on_success</code>; later steps read the result's <code>data</code> as <code>${outputs.&lt;step-id&gt;.&lt;field&gt;}</code></td>
+<td>completed: the callee finished, and its result passed <code>expect.schema</code> if you set one</td>
+<td>continues at <code>on_success</code>; later steps read the result as <code>${outputs.&lt;step-id&gt;.&lt;field&gt;}</code>, for an ordinary agent <code>${outputs.&lt;step-id&gt;.message}</code></td>
 </tr>
 <tr>
 <td>rejected (an empty, unreadable or schema-invalid result), failed, or timed out</td>
@@ -3618,22 +3640,34 @@ ends, then goes where the call's outcome sends it:</p>
 </tr>
 </tbody>
 </table>
-<p><code>vornikctl cpc list</code> shows each call's status and error. A caller that was
-already waiting when you upgraded finishes under the old rule, which resumed
-at <code>on_success</code> whatever the call returned.</p>
-<div class="highlight"><pre><span></span><code><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">enrich</span>
-<span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">call_project</span>
-<span class="w">  </span><span class="nt">target_project</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">research-desk</span>
-<span class="w">  </span><span class="nt">target_workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">summarize</span>
-<span class="w">  </span><span class="nt">payload</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="s">"${outputs.fetch.url}"</span><span class="w">      </span><span class="c1"># interpolate an earlier step's output</span>
-<span class="w">  </span><span class="nt">expect</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">schema</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">summary-v1</span><span class="w">               </span><span class="c1"># optional result-schema check</span>
-<span class="w">  </span><span class="nt">timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5m</span><span class="w">                        </span><span class="c1"># optional</span>
-<span class="w">  </span><span class="nt">cancel_on_timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">            </span><span class="c1"># optional; cancel the callee if it overruns</span>
-<span class="w">  </span><span class="nt">on_success</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">publish</span>
-<span class="w">  </span><span class="nt">on_fail</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">handle-error</span>
+<p><code>vornikctl cpc list</code> shows each call's status and error. A caller
+that was already waiting when you upgraded to 2027.1.0 does not get its answer:
+cancel it and start it again.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">steps</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">enrich</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">call_project</span>
+<span class="w">    </span><span class="nt">target_project</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">research-desk</span>
+<span class="w">    </span><span class="nt">target_workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">summarize</span>
+<span class="w">    </span><span class="nt">payload</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">prompt</span><span class="p">:</span><span class="w"> </span><span class="s">"Summarize</span><span class="nv"> </span><span class="s">the</span><span class="nv"> </span><span class="s">page."</span><span class="w">    </span><span class="c1"># what the called agent is asked to do</span>
+<span class="w">      </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="s">"${outputs.fetch.url}"</span><span class="w">      </span><span class="c1"># interpolate an earlier step's output</span>
+<span class="w">    </span><span class="nt">files</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">page.md</span><span class="p p-Indicator">]</span><span class="w">                   </span><span class="c1"># optional; files that earlier steps wrote</span>
+<span class="w">    </span><span class="nt">expect</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">schema</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">summary-v1</span><span class="w">               </span><span class="c1"># optional; leave out for an ordinary answer</span>
+<span class="w">    </span><span class="nt">timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5m</span><span class="w">                        </span><span class="c1"># optional</span>
+<span class="w">    </span><span class="nt">cancel_on_timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">            </span><span class="c1"># optional; cancel the callee if it overruns</span>
+<span class="w">    </span><span class="nt">on_success</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">publish</span>
+<span class="w">    </span><span class="nt">on_fail</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">handle-error</span>
 </code></pre></div>
+<p><strong>What the called agent reads.</strong> <code>payload.prompt</code> is its request, and the other fields
+follow it as JSON. Without a <code>prompt</code> it is told which project asks. <code>files</code> names up to
+10 files that earlier steps wrote to <code>artifacts/out/</code>, at most 5 MB together. The called
+task gets copies as its input files. When a file is missing or they are too large, the
+call is not made and the step fails.</p>
+<p><strong>What comes back.</strong> Without <code>expect.schema</code>, the result the called workflow ends with is
+the answer; it must be a JSON object, and when it has a <code>data</code> field, that field is the
+answer. The called agent's log of tool calls is never passed on. With it, the result must be an object with that <code>schema</code> and a <code>status</code>, and
+its <code>data</code> is the answer.</p>
 <p><code>payload</code> values support <code>${outputs.&lt;step-id&gt;.&lt;field&gt;}</code> from earlier <code>agent</code>,
 <code>system</code>, <code>plan</code>, <code>spawn_project</code>, <code>a2a_call</code> and <code>call_project</code> steps. A
 reference that can never resolve is refused when the workflow loads: one to a
@@ -3675,6 +3709,16 @@ until it lists the callers it trusts. So both projects must opt in — the calle
 <span class="nt">acceptCallsFrom</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">reporting</span>
 </code></pre></div>
+<h3 id="calls-from-a-mission">Calls from a mission<a class="headerlink" href="#calls-from-a-mission" title="Permanent link">&para;</a></h3>
+<p>A <a href="../missions/">mission</a> stays in its project unless you list where its tasks may call:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">missions</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">call_projects</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">research-desk</span><span class="p p-Indicator">]</span><span class="w">     </span><span class="c1"># default: none</span>
+</code></pre></div>
+<p>Both allowlists above apply as well. The called task belongs to the mission: its tokens
+count, and stopping the mission stops it. What it read from outside counts for the caller
+too, so in <code>enforce</code> and <code>judge</code> the caller's next write is held or judged for it. The
+called task runs with the rights and the budget of its own project. A mission cannot use
+<code>spawn_project</code>.</p>
 <h3 id="depth-and-cycle-safety">Depth and cycle safety<a class="headerlink" href="#depth-and-cycle-safety" title="Permanent link">&para;</a></h3>
 <p>Call chains are bounded so a misconfigured graph can't recurse forever:</p>
 <ul>
@@ -3689,17 +3733,18 @@ was blocked and why.</p>
 <h2 id="spawn_project-create-a-new-project-on-demand"><code>spawn_project</code>: create a new project on demand<a class="headerlink" href="#spawn_project-create-a-new-project-on-demand" title="Permanent link">&para;</a></h2>
 <p><code>spawn_project</code> instantiates a fresh project from a registered template and,
 optionally, kicks off its first task:</p>
-<div class="highlight"><pre><span></span><code><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">onboard</span>
-<span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">spawn_project</span>
-<span class="w">  </span><span class="nt">template</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">customer-workspace</span>
-<span class="w">  </span><span class="nt">params</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">acme-corp</span>
-<span class="w">  </span><span class="nt">initial_task</span><span class="p">:</span><span class="w">                       </span><span class="c1"># optional</span>
-<span class="w">    </span><span class="nt">workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bootstrap</span>
-<span class="w">    </span><span class="nt">payload</span><span class="p">:</span>
-<span class="w">      </span><span class="nt">tier</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">standard</span>
-<span class="w">  </span><span class="nt">on_success</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">notify</span>
-<span class="w">  </span><span class="nt">on_fail</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">handle-error</span>
+<div class="highlight"><pre><span></span><code><span class="nt">steps</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">onboard</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">spawn_project</span>
+<span class="w">    </span><span class="nt">template</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">customer-workspace</span>
+<span class="w">    </span><span class="nt">params</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">acme-corp</span>
+<span class="w">    </span><span class="nt">initial_task</span><span class="p">:</span><span class="w">                       </span><span class="c1"># optional</span>
+<span class="w">      </span><span class="nt">workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bootstrap</span>
+<span class="w">      </span><span class="nt">payload</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">tier</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">standard</span>
+<span class="w">    </span><span class="nt">on_success</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">notify</span>
+<span class="w">    </span><span class="nt">on_fail</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">handle-error</span>
 </code></pre></div>
 <p>Spawning is gated per project by <code>allowSpawn</code>, which is <strong>closed by default</strong>:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">allowSpawn</span><span class="p">:</span>
@@ -3715,14 +3760,15 @@ explicitly afterward, so spawning can't be used to bypass the inbound allowlist.
 instance, or a third-party agent — over HTTP + SSE. Unlike <code>call_project</code>, it is
 not bound by the inter-project flag, and it needs no A2A setting on your side:
 the A2A handler is only for <a href="#exposing-your-own-agents-inbound-a2a">publishing your own agents</a>.</p>
-<div class="highlight"><pre><span></span><code><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">delegate-remote</span>
-<span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">a2a_call</span>
-<span class="w">  </span><span class="nt">agent_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://partner.example.com/a2a/v1/agents/research/summarize</span>
-<span class="w">  </span><span class="nt">prompt</span><span class="p">:</span><span class="w"> </span><span class="s">"Summarize</span><span class="nv"> </span><span class="s">the</span><span class="nv"> </span><span class="s">attached</span><span class="nv"> </span><span class="s">filing</span><span class="nv"> </span><span class="s">in</span><span class="nv"> </span><span class="s">five</span><span class="nv"> </span><span class="s">bullet</span><span class="nv"> </span><span class="s">points."</span>
-<span class="w">  </span><span class="nt">api_key_env</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PARTNER_A2A_KEY</span><span class="w">        </span><span class="c1"># optional; sent as the auth header</span>
-<span class="w">  </span><span class="nt">timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5m</span><span class="w">                         </span><span class="c1"># optional (default 5m)</span>
-<span class="w">  </span><span class="nt">on_success</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">publish</span>
-<span class="w">  </span><span class="nt">on_fail</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">handle-error</span>
+<div class="highlight"><pre><span></span><code><span class="nt">steps</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">delegate-remote</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">a2a_call</span>
+<span class="w">    </span><span class="nt">agent_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://partner.example.com/a2a/v1/agents/research/summarize</span>
+<span class="w">    </span><span class="nt">prompt</span><span class="p">:</span><span class="w"> </span><span class="s">"Summarize</span><span class="nv"> </span><span class="s">the</span><span class="nv"> </span><span class="s">attached</span><span class="nv"> </span><span class="s">filing</span><span class="nv"> </span><span class="s">in</span><span class="nv"> </span><span class="s">five</span><span class="nv"> </span><span class="s">bullet</span><span class="nv"> </span><span class="s">points."</span>
+<span class="w">    </span><span class="nt">api_key_env</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PARTNER_A2A_KEY</span><span class="w">        </span><span class="c1"># optional; sent as the auth header</span>
+<span class="w">    </span><span class="nt">timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5m</span><span class="w">                         </span><span class="c1"># optional (default 5m)</span>
+<span class="w">    </span><span class="nt">on_success</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">publish</span>
+<span class="w">    </span><span class="nt">on_fail</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">handle-error</span>
 </code></pre></div>
 <p>The step POSTs the prompt to the agent's <code>tasks</code> endpoint, then streams the
 agent's progress over SSE until it reaches a terminal state. A stream that goes
@@ -3774,6 +3820,13 @@ a failed task rather than a checkpoint).</p>
   <code>VORNIK_INTER_PROJECT_ENABLED=true</code> and confirm you're on Postgres.</li>
 <li><strong><code>CYCLE_DETECTED</code> / <code>DEPTH_EXCEEDED</code></strong> — inspect the call chain; raise
   <code>maxCallDepth</code> only if the depth is legitimate, never to mask a cycle.</li>
+<li><strong><code>MISSION_REFUSED</code></strong> — a mission's task called a project that is not in
+  <code>missions.call_projects</code>, or ran <code>spawn_project</code> or a hand-over, which a mission may
+  not do.</li>
+<li><strong><code>CALL_FILES</code></strong> — no earlier step wrote a file named in <code>files</code>, a file could not be
+  read or stored, or they are larger than 5 MB together. The message names the cause.</li>
+<li><strong><code>WORKSPACE_UNAVAILABLE</code> after a call</strong> — the caller's work from before the call
+  is gone, so the task starts again and calls again.</li>
 <li><strong>Callee refuses the call</strong> — add the caller to the callee's
   <code>acceptCallsFrom</code> (it's closed by default).</li>
 <li><strong>Spawn refused</strong> — add the template to the spawner's <code>allowSpawn.templates</code>

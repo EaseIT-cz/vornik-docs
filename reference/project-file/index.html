@@ -3493,6 +3493,11 @@
 <td>The workflows a mission of this project may start; any other is refused. Empty allows every workflow the project can run. A workflow it starts may still hand work to others.</td>
 </tr>
 <tr>
+<td><code>missions.call_projects</code></td>
+<td>list</td>
+<td>IDs of the projects that a mission's task running in this project may call with a call_project step. Empty allows none. canCallProjects here and acceptCallsFrom in the called project still apply.</td>
+</tr>
+<tr>
 <td><code>missions.max_open_tasks</code></td>
 <td>int</td>
 <td>How many tasks one mission of this project may have open at a time, 1 to 5. 0 or unset means 5.</td>

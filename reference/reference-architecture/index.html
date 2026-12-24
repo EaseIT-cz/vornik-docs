@@ -4439,7 +4439,7 @@ sentence, and the status column says where those differ.</p>
 <td>TZ-3</td>
 <td>Agent sandboxes never reach artifact storage directly, only through the daemon's artifact routes. No daemon-owned host path (data dir, artifact store, secrets, config) is mounted into an agent; the runtime mounts exactly the declared per-execution set.</td>
 <td><code>TestTrustZone_AgentMountsAreExactlyTheDeclaredSet</code>; <code>TestW35_StagingRefusesAnotherProjectsArtifact</code>; <code>TestConfineTaskInputArtifacts_CallerPathsAreSelectorsAmongOwnRows</code>; <code>TestStageInputArtifacts_CrossProjectEntryPerProducer</code>; <code>TestCreateTask_InputFiles_RefusesAnotherProjectsArtifactID</code>; <code>TestExecuteWorkflowAttempt_TaskInputPathsAreConfinedToNamedRows</code>; <code>TestPersistArtifacts_SymlinkSwapAfterListingIsNotFollowed</code></td>
-<td><strong>HOLDS</strong> (scope: an agent run can be handed its own project's stored artifacts, never another project's or a temp file; what a run leaves as output is read only from beneath its own workspace, so it cannot be another project's file)</td>
+<td><strong>HOLDS</strong> (scope: an agent run can be handed its own project's stored artifacts, never another project's or a temp file; the <code>files</code> of a <code>call_project</code> step are first copied into the called project, after both projects' allowlists, and are then its own; what a run leaves as output is read only from beneath its own workspace, so it cannot be another project's file)</td>
 </tr>
 <tr>
 <td>TZ-4</td>

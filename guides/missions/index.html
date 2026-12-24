@@ -973,6 +973,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#let-another-project-do-a-part" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Let another project do a part
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#write-the-charter" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3462,6 +3473,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#let-another-project-do-a-part" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Let another project do a part
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#write-the-charter" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3600,7 +3622,14 @@ step depends on the last one.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">missions</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">workflows</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"research"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"draft-post"</span><span class="p p-Indicator">]</span><span class="w">   </span><span class="c1"># leave out to allow all of the project's workflows</span>
 <span class="w">  </span><span class="nt">max_open_tasks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span><span class="w">                       </span><span class="c1"># 1 to 5; default 5</span>
+<span class="w">  </span><span class="nt">call_projects</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"reviews"</span><span class="p p-Indicator">]</span><span class="w">              </span><span class="c1"># projects its tasks may call; default none</span>
 </code></pre></div>
+<h2 id="let-another-project-do-a-part">Let another project do a part<a class="headerlink" href="#let-another-project-do-a-part" title="Permanent link">&para;</a></h2>
+<p>A step of a mission's workflow can hand work to another project and wait for the answer: a
+review by a team with other models, a legal check, research. Name the project in
+<code>missions.call_projects</code>, and let that project accept calls from yours. The mission's page
+shows the called job with its project. Setup and limits:
+<a href="../cross-project/#calls-from-a-mission">Calls from a mission</a>.</p>
 <h2 id="write-the-charter">Write the charter<a class="headerlink" href="#write-the-charter" title="Permanent link">&para;</a></h2>
 <p>The charter is the only instruction that is never summarised, however long the
 mission runs. At most 8,000 characters. Say four things:</p>

@@ -4293,7 +4293,11 @@ operator decided it needs, and a model sees only what reaches its container.</p>
   watching. Reading, starting, editing, answering, pausing and stopping one takes
   operator access; an agent's key and a project's key are refused. Its turn
   can start and cancel its own tasks, ask the operator and read; it cannot
-  send, publish or reach another project. An MCP tool counts as a read only when
+  send, publish or reach another project. Its tasks
+stay in the project too, unless the project lists others in <code>missions.call_projects</code> (none
+by default) and those accept its calls. A called task runs with its own project's rights
+and budget, counts toward the mission's tokens and stops with it, and what it read from
+outside counts for the caller. An MCP tool counts as a read only when
   its server says so (<code>readOnlyHint</code>) or the operator does (<code>broker_read_only</code>
   with <code>allowed_tools</code>); Vornik cannot check that either is true. In a project an
   agent administers, Vornik writes <code>broker_read_only</code> itself, so it does not
@@ -4688,7 +4692,8 @@ reading.
   filter drivers and <code>core.hooksPath</code> dropped), and never read state an agent
   can write. Warm containers mount no project. A task the daemon cannot give
   a worktree fails before any container starts.</li>
-<li>Inputs are staged only from the task's own project; outputs are harvested
+<li>Inputs are staged only from the task's own project (the <code>files</code> of a
+<code>call_project</code> step are copied into the called project first); outputs are harvested
   through one pinned directory handle, so a running agent cannot swap files
   under the daemon. Symlinks that leave the workspace are refused. The read
   tools (<code>file_read</code>, <code>read_many_files</code>) open through the workspace root and

@@ -3550,12 +3550,17 @@
 <tr>
 <td><code>steps[].payload</code></td>
 <td>map</td>
-<td>Typed input passed to the callee task, with arbitrary string keys matched to the callee workflow's expected inputs. Values may contain ${outputs.<step>.<field>} references, which the executor interpolates when the step starts.</td>
+<td>Input for the called task. The field prompt becomes its task text; all other fields follow as JSON. Values may contain ${outputs.<step>.<field>} references, which the executor interpolates when the step starts.</td>
 </tr>
 <tr>
 <td><code>steps[].expect.schema</code></td>
 <td>string</td>
-<td>On a call_project step: id of a schema in the schema registry the callee's result must match. A mismatch rejects the call and takes the caller's on_fail.</td>
+<td>On a call_project step: id of the schema the result must name in its schema field, and match when the schema registry holds it. A mismatch rejects the call and takes the caller's on_fail. Unset accepts any result that is a JSON object.</td>
+</tr>
+<tr>
+<td><code>steps[].files</code></td>
+<td>list</td>
+<td>On a call_project step: names of files that earlier steps wrote to artifacts/out/. The called task gets copies in artifacts/in/. At most 10 files and 5 MB together; a file no step wrote fails the step.</td>
 </tr>
 <tr>
 <td><code>steps[].cancel_on_timeout</code></td>
@@ -3580,7 +3585,7 @@
 <tr>
 <td><code>steps[].initial_task.payload</code></td>
 <td>map</td>
-<td>JSON body the spawned project's first task starts with, passed through as written.</td>
+<td>Input for the spawned project's first task. The field prompt becomes its task text; all other fields follow as JSON.</td>
 </tr>
 <tr>
 <td><code>steps[].agent_url</code></td>
