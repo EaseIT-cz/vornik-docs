@@ -641,6 +641,8 @@
       
         
       
+        
+      
     
     
     
@@ -878,6 +880,34 @@
     
   
     Autonomy — self-running projects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/missions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Missions: long work with a goal
   
 
     
@@ -5504,6 +5534,13 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>runtime.agent_image_update</code></td>
+<td>string</td>
+<td>—</td>
+<td>What the daemon does at start when the agent image is not the one of its release: auto (default) downloads the release's image, checks its signature and switches to it; off only reports it. Applies to packaged installs</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>runtime.agent_memory_limit</code></td>
 <td>string</td>
 <td>—</td>
@@ -8584,6 +8621,13 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>mcp.servers[].guarded_writes</code></td>
+<td>bool</td>
+<td>per entry</td>
+<td>States that this server approves or limits each write itself, such as a broker with order limits. With taint_lineage enforce, its writes are then not refused after the task read outside text. Vornik cannot check the statement.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>mcp.servers[].timeout_seconds</code></td>
 <td>int</td>
 <td>per entry</td>
@@ -10659,8 +10703,15 @@
 <td><code>taint_lineage.enforcement_mode</code></td>
 <td>string</td>
 <td>—</td>
-<td>Daemon-default taint-lineage enforcement for autonomous writes: off (record only, never park/refuse), advisory (default; record + flag, never park/refuse), enforce (park tainted forge writes for operator review, synchronously refuse tainted query_api writes). Per-project overridable. Audit is always recorded regardless. Never LLM-settable.</td>
+<td>Daemon-default taint-lineage enforcement for autonomous writes: off (record only, never park/refuse), advisory (default; record + flag, never park/refuse), enforce (park the opening of a change request for operator review; refuse query_api writes and connected tools that may change something, except on a server declared guarded_writes; comments and reviews are not held), judge (hold what enforce holds, and let the model in judge_model decide first; what it cannot decide is held as in enforce). Per-project overridable. Audit is always recorded regardless. Never LLM-settable.</td>
 <td><code>VORNIK_TAINT_LINEAGE_MODE</code></td>
+</tr>
+<tr>
+<td><code>taint_lineage.judge_model</code></td>
+<td>string</td>
+<td>—</td>
+<td>The model that decides held writes in mode judge. It must be of another model family than the models that do the work, else every held write waits as in enforce. It receives the goal, the action and the outside text the task has read, so a remote model sends them to its provider. No default: the daemon does not start in mode judge without one. Per-project overridable. Never LLM-settable.</td>
+<td>—</td>
 </tr>
 </tbody>
 </table>

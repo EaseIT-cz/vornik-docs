@@ -641,6 +641,8 @@
       
         
       
+        
+      
     
     
     
@@ -878,6 +880,34 @@
     
   
     Autonomy — self-running projects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/missions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Missions: long work with a goal
   
 
     
@@ -2337,6 +2367,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#issues-a-mission-works-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Issues a mission works on
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3671,6 +3712,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#issues-a-mission-works-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Issues a mission works on
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4172,6 +4224,13 @@ project form keeps it but does not show it, and an assistant connected
 through the admin tools cannot set it. Reads never need it. If a project has
 <code>labels_enabled</code> or <code>close_enabled</code> without it, the daemon logs a warning at
 boot and refuses each write with a reason that names the key.</p>
+<p>What an agent reads in an issue counts as text from outside. Where
+<code>taint_lineage.mode</code> is <code>enforce</code> or <code>judge</code>, a pull request the same task then
+opens is held, and so are its writes through <code>query_api</code> and its calls of
+connected tools that may change something: see the
+<a href="../../security-model/">security model</a>. Label changes, comments and closes
+through the <code>forge_*</code> tools are not held in any mode; the switch above and the
+caps are their limits.</p>
 <p><strong>A close stays in one repo for the whole task.</strong> A close posts the
 agent's explanation as a comment on the issue, and issue reads can span
 every allowed repo, private ones included. So <code>forge_close_issue</code> on a repo
@@ -4286,6 +4345,35 @@ instructions:</p>
 a move between the two release labels, or a badly worded comment. Each stays
 within its cap, visible on the issue and reversible. It cannot close
 anything.</p>
+<h3 id="issues-a-mission-works-on">Issues a mission works on<a class="headerlink" href="#issues-a-mission-works-on" title="Permanent link">&para;</a></h3>
+<p>A <a href="../../guides/missions/">mission</a> can start a task for an open issue, and that task
+opens a draft pull request with its change. Off by default; GitHub only.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">forge</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">issues</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">repos</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">acme/service</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">open_change_requests</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</code></pre></div>
+<ul>
+<li><strong>What you need.</strong> The project's clone must have <code>acme/service</code> as its <code>origin</code>, to fetch from and to push to, the
+  App needs write access to contents and pull requests there, and the task's workflow
+  needs a step with the handler <code>forge.open_change_request</code>.</li>
+<li><strong>Which issues.</strong> Open ones that nobody is assigned to.</li>
+<li><strong>One draft per task</strong>, on a branch <code>mission/issue-&lt;n&gt;-…</code> that starts at the newest
+  default branch. It says "Refs #n" and quotes the issue; it does not close it. Vornik
+  never marks it ready, approves it or merges it.</li>
+<li><strong>A description of its own.</strong> Set <code>description_from: &lt;step&gt;</code> on that step, and let the
+  named step return <code>change_request: {title, text}</code>. The draft and its commit then say what
+  the task did. Secrets are masked, and links, mentions, pictures and issue numbers in it do
+  not work, because a model that read outside text wrote it. When a part is missing, the
+  draft quotes the issue as before.</li>
+<li><strong>What waits for you instead.</strong> The task stops and asks when the change touches
+  <code>.github/</code>, when the repository or the switch was taken away meanwhile, or when GitHub
+  refuses the push.</li>
+<li><strong>The issue counts as outside text</strong>, because anyone may have written it. With
+  <code>taint_lineage.mode: enforce</code> every such draft waits for you before anything is pushed;
+  with <code>judge</code> a second model decides first.</li>
+<li>The agent still gets no credential: Vornik pushes.</li>
+</ul>
 
 
 

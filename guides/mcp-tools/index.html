@@ -643,6 +643,8 @@
       
         
       
+        
+      
     
     
     
@@ -1121,6 +1123,34 @@
     
   
     Autonomy — self-running projects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../missions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Missions: long work with a goal
   
 
     
@@ -4120,13 +4150,27 @@ a <code>delete</code>-looking tool read-only, or a <code>get</code>-looking one 
 logs that too, at INFO. The server is believed either way, because it knows its own
 semantics; the log exists so a third party cannot quietly reclassify a destructive
 tool as safe without leaving a trace.</p>
+<p>When <code>taint_lineage</code> is set to <code>enforce</code>, a call that may change something is refused
+once the task has read text from outside. Set to <code>judge</code>, a second model that you name
+in <code>taint_lineage.judge_model</code> decides each such call; what it can and cannot do is in
+the <a href="../../security-model/">security model</a>. In both modes, if the server approves or limits each write
+itself, such as a broker with order limits, say so and its writes go ahead:</p>
+<div class="highlight"><pre><span></span><code><span class="w">      </span><span class="nt">guarded_writes</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</code></pre></div>
+<p>Vornik cannot check that statement. A server declared <code>broker_read_only</code> is never
+refused this way.</p>
+<p>What counts as "may change something" is the server's own annotation, and the tool's
+name where it gives none. A server that calls a writing tool read-only is therefore not
+refused. The log line above names each such disagreement.</p>
 <p>For a server whose tool set you do not control and want to be strict about, add:</p>
 <div class="highlight"><pre><span></span><code><span class="w">      </span><span class="nt">require_declared_tools</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
 <p>With that set, the daemon <strong>refuses to register the server</strong> if it advertises a
 mutating tool while <code>allowed_tools</code> is empty — that combination means "expose
 everything", and everything now includes something destructive. The error names the
-tools to add to <code>allowed_tools</code>. An update that judges names more strictly can
+tools to add to <code>allowed_tools</code>. You can set it on the project's entry or on the
+daemon's server in <code>config.yaml</code>; a project that subscribes by name takes the daemon's.
+Before 2027.1.0 the setting had no effect. An update that judges names more strictly can
 cause this at the first start, for a server that connected before. If
 <code>allowed_tools</code> <em>is</em> set, registration proceeds and you get the warning, because
 the allow-list is already keeping the tool away from the model and taking a whole

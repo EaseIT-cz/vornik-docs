@@ -641,6 +641,8 @@
       
         
       
+        
+      
     
     
     
@@ -878,6 +880,34 @@
     
   
     Autonomy — self-running projects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/missions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Missions: long work with a goal
   
 
     
@@ -4219,8 +4249,8 @@ with <code>TimeoutStopSec=90s</code> on the unit (a user drop-in works).</p>
 <li><strong>The concurrency limit.</strong> Vornik runs a bounded number of tasks at once;
    when that many are <code>RUNNING</code>, new ones wait. This is expected: let them
    finish, or raise the limit in your config.</li>
-<li><strong>The agent image.</strong> A task cannot start without its image. Pull it by
-   hand to confirm it exists.</li>
+<li><strong>The agent image.</strong> A task cannot start without its image.
+   <code>vornikctl doctor --fix</code> installs the one of your release.</li>
 </ol>
 <h3 id="tasks-show-running-or-leased-but-nothing-happens">Tasks show RUNNING or LEASED, but nothing happens<a class="headerlink" href="#tasks-show-running-or-leased-but-nothing-happens" title="Permanent link">&para;</a></h3>
 <p>The task was usually interrupted, for example by a restart, and not picked up

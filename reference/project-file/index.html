@@ -641,6 +641,8 @@
       
         
       
+        
+      
     
     
     
@@ -878,6 +880,34 @@
     
   
     Autonomy — self-running projects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/missions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Missions: long work with a goal
   
 
     
@@ -3598,6 +3628,16 @@
 <td>Declares that the tools in allowed_tools write and may be called by the daemon to execute a broker action approved by a human. No broker role may hold them and an agent never calls a write tool; this is mutually exclusive with broker_read_only.</td>
 </tr>
 <tr>
+<td><code>mcp.servers[].guarded_writes</code></td>
+<td>bool</td>
+<td>States that this server approves or limits each write itself, such as a broker with order limits. With taint_lineage enforce, its writes are then not refused after the task read outside text. Vornik cannot check the statement.</td>
+</tr>
+<tr>
+<td><code>mcp.servers[].require_declared_tools</code></td>
+<td>bool</td>
+<td>Refuses to register this server while it offers a tool that may change something and allowed_tools is empty. A subscription by name also takes the setting from the daemon's entry.</td>
+</tr>
+<tr>
 <td><code>mcp.servers[].account</code></td>
 <td>string</td>
 <td>Labels the account this connection acts as, for an agent-namespace project only. Absent uses the default account; the agent load rule checks its form and refuses it in an operator project.</td>
@@ -4263,6 +4303,11 @@
 <td>Most customer lines the grooming run adds in one run, 1 to 500; required when customer_lines_enabled is on.</td>
 </tr>
 <tr>
+<td><code>forge.issues.open_change_requests</code></td>
+<td>bool</td>
+<td>Lets a mission start a task for an open, unassigned issue and lets that task open a draft pull request, when its workflow has the step forge.open_change_request. The repository is the origin of the project's clone and must be in repos. The GitHub App then needs write access to contents and pull requests there. Nothing marks the draft ready or merges it.</td>
+</tr>
+<tr>
 <td><code>forge.issues.max_reads_per_run</code></td>
 <td>int</td>
 <td>Raises one task's forge read budget above the default 100 calls. Zero keeps the default of 100; the byte ceiling is unchanged.</td>
@@ -4520,7 +4565,12 @@
 <tr>
 <td><code>taint_lineage.mode</code></td>
 <td>string</td>
-<td>Taint-lineage mode: off, advisory, enforce, or empty to inherit. Empty or unset uses the daemon default; an invalid value coerces to advisory as a fail-safe.</td>
+<td>Taint-lineage mode: off, advisory, enforce, judge, or empty to inherit. Empty or unset uses the daemon default; a project file with any other value is refused. judge without a judge_model here or on the daemon runs as enforce.</td>
+</tr>
+<tr>
+<td><code>taint_lineage.judge_model</code></td>
+<td>string</td>
+<td>The model that decides this project's held writes in mode judge. Empty uses the daemon's. It must be of another model family than the models that do the work, and it receives the goal, the action and the outside text.</td>
 </tr>
 <tr>
 <td><code>verifiers</code></td>

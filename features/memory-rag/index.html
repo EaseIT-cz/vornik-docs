@@ -641,6 +641,8 @@
       
         
       
+        
+      
     
     
     
@@ -878,6 +880,34 @@
     
   
     Autonomy — self-running projects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/missions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Missions: long work with a goal
   
 
     
@@ -2085,6 +2115,17 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#who-can-recall-what" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Who can recall what
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#enabling-recall-and-caches" class="md-nav__link">
@@ -3477,6 +3518,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#who-can-recall-what" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Who can recall what
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#enabling-recall-and-caches" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3649,6 +3701,23 @@ deployment runs unfiltered. See <a href="../../editions/">Editions</a>.</p>
 carry context forward across tasks, with caches that cut cost and latency.
 A <strong>policy-aware firewall</strong> governs what may enter that memory and what may be
 read back out.</p>
+<h2 id="who-can-recall-what">Who can recall what<a class="headerlink" href="#who-can-recall-what" title="Permanent link">&para;</a></h2>
+<p><strong>The project is the boundary.</strong> Each project has its own memory. Everyone who can use a
+project, a person in a chat or on the pages, a companion key that may read memory, an
+agent working on a task, can recall what is in that project's memory, whoever put it there. That is what
+lets a family share birthdays and phone numbers, or a team its decisions.</p>
+<p>So do not expect privacy inside a project:</p>
+<ul>
+<li>A note you ask the assistant in a chat to remember is kept in the project of that
+  chat, and others in the project can recall it. "Personal" says whose note it is, not who
+  can read it.</li>
+<li>A repository scope sorts memory by repository. It does not protect it.</li>
+<li>The <a href="#the-memory-firewall">memory firewall</a> can hold back single entries, by
+  sensitivity or by an agent's role, when you set it to <code>enforce</code>. It does not tell one
+  person of the project from another.</li>
+</ul>
+<p>For something others must not recall, use a project that only you, or only your key, can
+use. An administrator of the installation can see every project.</p>
 <h2 id="enabling-recall-and-caches">Enabling recall and caches<a class="headerlink" href="#enabling-recall-and-caches" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>doctor<span class="w"> </span>feature<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>memory-rag
 </code></pre></div>

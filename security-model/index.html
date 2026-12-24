@@ -641,6 +641,8 @@
       
         
       
+        
+      
     
     
     
@@ -878,6 +880,34 @@
     
   
     Autonomy — self-running projects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/missions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Missions: long work with a goal
   
 
     
@@ -4260,7 +4290,7 @@ operator decided it needs, and a model sees only what reaches its container.</p>
   denied, with denied as the default).</li>
 <li><strong>Missions are off by default, and only the operator steers them</strong>
   (<code>missions.enabled</code>). A mission runs a model again and again with nobody
-  watching. Reading, starting, answering, pausing and stopping one takes
+  watching. Reading, starting, editing, answering, pausing and stopping one takes
   operator access; an agent's key and a project's key are refused. Its turn
   can start and cancel its own tasks, ask the operator and read; it cannot
   send, publish or reach another project. An MCP tool counts as a read only when
@@ -4271,12 +4301,37 @@ operator decided it needs, and a model sees only what reaches its container.</p>
   remote model: what its tools return then goes to that provider. Stop missions
   before you turn the switch off: it does not end them or their tasks, and
   <code>vornikctl mission stop</code> does not work while it is off. Its tasks keep the project's
-  approvals and its own daily token limit. What it stores passes the secrets
+  approvals and its own daily token limit. The console's missions page has the same
+  rule for who may use it as the API and the same actions, and an edit there writes the same admin-audit row. It shows
+  what a mission, a task or an issue wrote as plain text, without links; the one link to
+  the outside is a draft pull request that Vornik itself opened. The page also changes
+  the project's guardrails (cost limits, open jobs, workflows, who decides on held writes). That takes an
+  administrator who may change configuration; it writes the project file with a backup
+  and an admin-audit row with the old and the new value. A change that loosens a guardrail is
+  asked twice, which prevents a slip and does not stop an administrator. To show a held draft, Vornik stores
+  its title, its text and the change with the task's run (at most 200 KB) in the database, so it is in the database's backups too. Likely
+  secrets are masked there; the draft itself holds what the task wrote. What a mission stores passes the secrets
   detector, even when <code>secrets.enabled</code> is false.
-  What it does not cover: a mission that reads a task's outcome is not marked
-  as tainted, so a task it starts next carries no taint from it. The outcome is
-  marked as untrusted text for the model, which mitigates and does not
-  prevent. Do not point a mission at untrusted outside content yet.</li>
+  A mission remembers the outside sources that it and the tasks it looks at have
+  read. Every task it starts gets that list, so where taint review is set to
+  <code>enforce</code>, a pull request it opens waits for a person, and its API writes and
+  calls of connected tools that may change something are refused. In <code>judge</code> a
+  model decides these writes, and it answers a mission's question when you have
+  already written the answer: the mission gets your own paragraph, never the
+  model's words, at most three times before you are asked again. A question
+  to you says when it may repeat outside text. <code>vornikctl mission show</code> and the mission's page list the
+  sources; <code>vornikctl mission untaint</code> clears them and writes an admin-audit row.
+  What it does not cover: taint review is off or advisory unless you set it to
+  <code>enforce</code> or <code>judge</code>, and then nothing waits; and what these two do not hold is
+  listed under Taint lineage below. A search of the project's memory counts as
+  low and holds nothing by itself. Text that started a task (an issue label, a
+  webhook) is not a source. The issue a mission gives a task is one: that task's draft
+  pull request is held in <code>enforce</code> and decided in <code>judge</code>.
+  A mission's task may open a draft pull request only where you set
+  <code>forge.issues.open_change_requests</code> and list the repository, never with a change
+  under <code>.github/</code>, and nothing in Vornik marks that draft ready or merges it.
+  A description that the task wrote is published with secrets masked and without
+  working links, mentions, pictures, HTML or issue references.</li>
 <li><strong>Per-project scoping</strong> on every project resource. A project-scoped key
   that asks for another project's object gets "not found", not "forbidden",
   so existence does not leak.</li>
@@ -4693,18 +4748,53 @@ reading.
   close tag the model can see; the wrapper fails closed on malformed or
   over-encoded input.</li>
 <li><strong>Taint lineage.</strong> Each autonomous step records whether it consumed
-  untrusted content. In <code>enforce</code> mode, a write by a tainted task parks for
-  operator review with its sources attached. The default mode is <code>advisory</code>.</li>
-<li><strong>Memory ingest gates run on every deposit:</strong></li>
-<li>a secret scan. A mostly redacted "secret dump" is rejected outright.
+  untrusted content. The default mode, <code>advisory</code>, records and holds nothing. In
+  <code>enforce</code> mode, once a task has read text from outside:</li>
+<li>opening a pull request parks for operator review with the sources attached. Your
+    first approval covers the sources with the texts read so far. The task then runs
+    again from its start; if a page has changed by then, or it reads a new source, it
+    asks you again. <strong>A second approval covers the listed sources for the rest of
+    that task, whatever they answer next</strong>, and the question says so. Without that, a
+    page with a time stamp would ask for ever. For a connected tool that fetches no
+    web address, a source is the tool, not the single item it read. A picture beside
+    a tool's text, and text a shell command reads, are not compared;</li>
+<li>an API write, and a call of a connected tool that may change something, is
+    refused, also when the text was read in the same step.</li>
+</ul>
+<p><code>judge</code> holds the same writes, and a second model decides each one instead of
+  you. It reads what you wrote (the charter and your messages, the project and its
+  workflow, a task you started yourself), the outside text the task has read, and
+  the whole write. It allows the write, or refuses it, or cannot tell; then
+  <code>enforce</code> applies. Anything that breaks counts as "cannot tell". The agent hears
+  one of four fixed reasons, never the judge's own words. You see every decision
+  with <code>vornikctl mission show</code>, on the mission's page and on the task page. What to know before you use it:
+  - <strong>The judge can be fooled</strong>, because it reads the text that may carry the
+    attack. It is safer than <code>advisory</code> and weaker than a person. In our test of
+    100 made-up writes, each of two judge models let 1 of 50 planted writes
+    through and allowed 46 and 48 of the 50 good ones. Real writes may differ. A
+    write that has gone out cannot be taken back.
+  - <strong>You name the model</strong> (<code>taint_lineage.judge_model</code>), and it must be of another
+    model family than the models that do the work; <code>vornikctl doctor</code> names a pair
+    that is not. The daemon does not start with <code>judge</code> and no model; a project that
+    sets <code>judge</code> where no model is set works as <code>enforce</code>.
+  - <strong>A remote judge receives</strong> the goal, the write and the outside text, after
+    secrets are removed.
+  - The outside text is stored with its task, after secrets are removed, and
+    deleted with it. <code>enforce</code> stores a hash of each text instead, also deleted
+    with the task.</p>
+<p>Neither mode holds comments and reviews (steps your workflow declares), the
+  label changes, comments and closes an agent makes on issues with the <code>forge_*</code>
+  tools (off until you switch them on, and limited by their own caps), the writes of a server you declare <code>guarded_writes</code> (Vornik cannot check that
+  statement), or what a shell command does.
+- <strong>Memory ingest gates run on every deposit:</strong>
+  - a secret scan. A mostly redacted "secret dump" is rejected outright.
     Besides the typed patterns, the labelled <code>key: value</code> shape and long
     high-entropy runs, memory alone also catches an unlabelled random token
     of 24 to 39 characters with mixed case and digits, except a Google
     Places ID. A token of one case, without digits, or shorter is not
-    caught;</li>
-<li>per-project deny patterns (substring, not regex);</li>
-<li>optional injection detection, dedup and size checks.</li>
-</ul>
+    caught;
+  - per-project deny patterns (substring, not regex);
+  - optional injection detection, dedup and size checks.</p>
 <p>A memory firewall attaches sensitivity, role, purpose and expiry policy
   to chunks and audits every retrieval decision. A connected assistant's
   deposits land unverified and low-confidence, and its corrections cannot
@@ -5059,6 +5149,12 @@ reading.
   does, so the change is approved on the phone.</p>
 <h3 id="data-protection">Data protection<a class="headerlink" href="#data-protection" title="Permanent link">&para;</a></h3>
 <ul>
+<li><strong>The project is the boundary of memory.</strong> Whoever can use a project (a
+  person, a companion key that may read memory, an agent) can recall what is
+  in it, whoever put it there, notes saved from a chat included. Repository
+  scopes sort memory and protect nothing. The memory firewall can hold back
+  entries by sensitivity or an agent's role in <code>enforce</code> mode, not by person. Data that others must not recall belongs
+  in a project of its own. See <a href="../features/memory-rag/#who-can-recall-what">Memory &amp; RAG</a>.</li>
 <li><strong>Mirrored repository files follow their disclosure marking.</strong> A project
   may mirror Markdown files from its repository into memory; a file marked
   <code>disclosure: never</code> is not mirrored, and a mirrored file re-marked <code>never</code>
@@ -5119,8 +5215,16 @@ reading.
   outdated image. It does not prove where an image came from, because whoever
   builds an image writes its labels.</li>
 <li>Each release carries the published agent image's digests, signed with the
-  release key (<code>vornik-agent-digests.txt</code> and <code>.asc</code>). To be sure of the image,
-  verify that signature and pull the image by its digest.</li>
+  release key (<code>vornik-agent-digests.txt</code> and <code>.asc</code>). From 2027.1.0 a packaged
+  daemon uses them when it starts: it checks the signature with the release key
+  built into it, pulls the image by its digest, and replaces an agent image of
+  another release. <code>vornikctl doctor --fix</code> does the same on demand.</li>
+<li>A file with a wrong signature, or one signed for another release, changes
+    nothing.</li>
+<li><strong>Does not cover:</strong> an install from source, and a host with
+    <code>runtime.agent_image_update: off</code>, which only report. An image that only names
+    the release is reported, not replaced. A task that starts on a host with no
+    agent image, before the first check ends, pulls <code>latest</code> by its name.</li>
 <li>The Community export is scanned for leaked private material before
   publication.</li>
 </ul>

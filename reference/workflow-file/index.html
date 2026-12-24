@@ -641,6 +641,8 @@
       
         
       
+        
+      
     
     
     
@@ -878,6 +880,34 @@
     
   
     Autonomy — self-running projects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/missions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Missions: long work with a goal
   
 
     
@@ -3456,6 +3486,16 @@
 <td><code>steps[].gather</code></td>
 <td>list</td>
 <td>Names the earlier steps whose messages a context.gather step re-emits for the next agent.</td>
+</tr>
+<tr>
+<td><code>steps[].description_from</code></td>
+<td>string</td>
+<td>On a forge.open_change_request step, names the step whose result holds change_request.title and change_request.text. The draft that a mission's task opens then has that title and text, with secrets masked and without working links or mentions. Without it, or when one of the two is missing, the draft names the issue only. Other change requests ignore it.</td>
+</tr>
+<tr>
+<td><code>steps[].independent_of</code></td>
+<td>list</td>
+<td>On an agent step that checks other steps' work, names those agent steps. The step's role should then run a model of another family than theirs, fallbacks included; vornikctl doctor warns when it does not. It does not stop a run.</td>
 </tr>
 <tr>
 <td><code>steps[].delegated_workflow</code></td>

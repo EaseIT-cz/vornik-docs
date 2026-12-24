@@ -641,6 +641,8 @@
       
         
       
+        
+      
     
     
     
@@ -878,6 +880,34 @@
     
   
     Autonomy — self-running projects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/missions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Missions: long work with a goal
   
 
     
@@ -4014,8 +4044,14 @@ recall returns matches for the current scope plus anything marked
 cross-cutting, so two repos served by the same project don't pollute each
 other's results. Claude Code resolves the scope from your checkout's git remote
 in its SessionStart hook. Codex ships no SessionStart hook, so its <code>delegate</code>
-skill and plugin prompt instruct the model to derive the same remote token and
-pass it explicitly as <code>repo_scope</code> on every memory call.</p>
+skill and plugin prompt give the model a command that prints the same token, to
+pass explicitly as <code>repo_scope</code> on every memory call.</p>
+<p>A user name, password or token in the clone address
+(<code>https://user:token@host/owner/repo</code>) is left out: the scope is
+<code>host/owner/repo</code>. Plugins before Claude Code 0.56.2, Codex 0.48.2, Cursor 0.5.2
+and opencode 0.4.2 kept <code>user:token</code> in it. If your address held a credential,
+replace that credential; notes stored under the old scope are no longer found
+until an operator moves them with <code>vornikctl memory scope retag</code>.</p>
 <p>As a backstop for clients without an automatic injector, a companion key can be
 minted with a <strong>default repo scope</strong> (<code>vornikctl companion grant --repo-scope
 &lt;token&gt;</code>). When set, the daemon stamps that scope on any <code>recall</code> / <code>remember</code> /
