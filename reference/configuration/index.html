@@ -6433,7 +6433,7 @@
 <td><code>workspace_ingest.enabled</code></td>
 <td>bool</td>
 <td><code>false</code></td>
-<td>Turn on automatic ingestion of Workspace documents. Off by default; ingest-on-request works regardless.</td>
+<td>Not built yet: these rules are checked when the configuration loads, and nothing reads them. It will turn on automatic ingestion of Workspace documents. Ingesting a document you name works without it.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -7770,7 +7770,7 @@
 <td><code>memory.reranker.enabled</code></td>
 <td>bool</td>
 <td><code>false</code></td>
-<td>LLM-rerank context-assembly recall (the pre-delegation hint) and activate scored-sufficiency. Adds one LLM call (seconds) to that path only; the interactive memory_search tool and companion recall stay fast RRF.</td>
+<td>Let a model re-order recalled notes by relevance: for the hint shown before a delegation, which appears only with this on, and for a companion recall that asks with sufficient: true. Adds one model call, seconds, to those two; every other search is unchanged.</td>
 <td>—</td>
 </tr>
 <tr>

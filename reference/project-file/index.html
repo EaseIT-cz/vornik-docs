@@ -4060,7 +4060,7 @@
 <tr>
 <td><code>github_app.sender_allowlist</code></td>
 <td>list</td>
-<td>GitHub logins allowed to trigger the @-mention reply path. Empty allows every login in development mode.</td>
+<td>GitHub logins allowed to trigger the @-mention reply path. Empty allows EVERY login, on any installation: fill it in when others can comment on the repository.</td>
 </tr>
 <tr>
 <td><code>github_app.reply_workflow_id</code></td>
@@ -4385,7 +4385,7 @@
 <tr>
 <td><code>email.sender_allowlist</code></td>
 <td>list</td>
-<td>Filters inbound mail by full sender address or bare domain. Empty allows every sender in development mode.</td>
+<td>Filters inbound mail by full sender address or bare domain. Empty allows EVERY sender, on any installation.</td>
 </tr>
 <tr>
 <td><code>email.poll_interval</code></td>
@@ -4555,7 +4555,12 @@
 <tr>
 <td><code>memory.mirror_paths</code></td>
 <td>list</td>
-<td>Repository path prefixes, each ending in /, whose Markdown files the hourly provenance sweep ingests into this project's memory from the trusted branch and verifies by provenance. Files marked disclosure: never are skipped; this requires repo_scope, and empty mirrors nothing.</td>
+<td>Repository path prefixes, each ending in /, whose Markdown files the hourly provenance sweep ingests into this project's memory from the trusted branch and verifies by provenance. Files with a disclosure mark of never, an unreadable mark or excluded sections are kept out, and earlier versions of them leave this memory, unless mirror_marked_files is on; this requires repo_scope, and empty mirrors nothing.</td>
+</tr>
+<tr>
+<td><code>memory.mirror_marked_files</code></td>
+<td>bool</td>
+<td>Also mirrors the files that disclosure marks keep out: marked never, with an unreadable mark, or with excluded sections, which are then served whole. For a project that only the repository's own team can ask, never one that answers customers. Off by default; switched off again, those files leave the memory after the next restart or when they change.</td>
 </tr>
 <tr>
 <td><code>memory.shared_with_namespace</code></td>

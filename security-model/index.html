@@ -5163,7 +5163,9 @@ reading.
 <li><strong>Mirrored repository files follow their disclosure marking.</strong> A project
   may mirror Markdown files from its repository into memory; a file marked
   <code>disclosure: never</code> is not mirrored, and a mirrored file re-marked <code>never</code>
-  leaves the corpus at the next sweep.</li>
+  leaves the corpus at the next sweep. The operator can switch this off for
+  one project (<code>memory.mirror_marked_files</code>, off by default), for a memory
+  that only the repository's own team can ask.</li>
 <li><strong>Retention</strong> windows per data class, with floors for audit evidence
   (tool audit is kept at least six months, as the AI Act requires deployers
   to keep logs) and an AI-disclosure log that is never pruned.</li>

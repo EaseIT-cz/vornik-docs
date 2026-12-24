@@ -3605,7 +3605,7 @@
 <tr>
 <td><code>roles[].permissions.allowedTools</code></td>
 <td>list</td>
-<td>Lists the tools this role is allowed to use, restricting its tool set.</td>
+<td>Lists the tools this role is allowed to use, restricting its tool set. Empty is not "none": the role gets file_read, file_write, run_shell, current_time and every MCP tool of its project.</td>
 </tr>
 <tr>
 <td><code>roles[].permissions.delegationAllowed</code></td>

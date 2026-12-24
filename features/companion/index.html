@@ -4178,10 +4178,18 @@ like a companion ingest of the same file. The new version replaces the old
 one. A file deleted or changed on the branch has its old version withdrawn
 by the same hourly check.</p>
 <ul>
-<li>A file whose front matter says <code>disclosure: never</code> is skipped. So is a
+<li>A file whose front matter says <code>disclosure: never</code> is kept out. So is a
   file whose front matter does not parse, and a file that lists
   <code>disclosureExclude</code> sections, because mirroring it whole would include
-  them.</li>
+  them. Versions of such a file that the project already holds leave its
+  memory too, also those you ingested by hand.</li>
+<li>For a project that only your own team can ask, set
+  <code>mirror_marked_files: true</code> beside <code>mirror_paths</code>: the marked files are
+  mirrored as well, whole, excluded sections included, and everyone who can ask
+  the project can then read them. Never set it on a project that answers customers.
+  Switched off again, those files leave the memory after the next restart or
+  when they change; switched on once more, each comes back when it next
+  changes.</li>
 <li>A file over 512 KiB is skipped, and at most 200 files are ingested per
   project per hour; the rest follow in the next pass.</li>
 <li>Text the ingest gates refuse is quarantined as usual, and is tried again
@@ -4200,11 +4208,12 @@ are confident is in there, pass <code>sufficient</code> to switch to the slower,
 higher-quality retrieval mode:</p>
 <div class="highlight"><pre><span></span><code>/recall sufficient=true which design covers the fork-bomb PID limit
 </code></pre></div>
-<p>That mode widens the search when the first pass returns too few strongly-relevant
-results, and re-orders candidates with a model rather than by fusion score alone.
-It costs an extra model call and takes noticeably longer, which is why it is off by
-default — but it is the same mode agents use when assembling context for a task, so
-it is the closest thing to "search the way the swarm searches".</p>
+<p>In that mode a language model re-orders the hits by relevance. It costs an extra
+model call and takes noticeably longer, which is why it is off by default. It
+works only when the operator has turned the reranker on
+(<code>memory.reranker.enabled</code>); without it you get the ordinary order. The answer's
+<code>retrieval_method</code> says which you got: <code>context-assembly+rerank</code> or
+<code>context-assembly</code>.</p>
 <h3 id="dating-a-note">Dating a note<a class="headerlink" href="#dating-a-note" title="Permanent link">&para;</a></h3>
 <p>By default a note is filed under the moment you deposited it, and <code>recall</code>'s
 date filters match on that. When you are recording something that <em>happened</em> at

@@ -3940,6 +3940,8 @@ repositories you choose. It can:</p>
   casing, so <code>Vornik</code> and <code>vornik</code> are different.</li>
 <li>An empty <code>pr_review_labels</code> means <em>every</em> opened pull request creates a review
   task. List specific labels to require at least one of them.</li>
+<li>An empty <code>sender_allowlist</code> lets <strong>every</strong> GitHub login that can comment on the
+  repository talk to vornik. Fill it in for a public repository.</li>
 <li><code>sender_allowlist</code> matches GitHub usernames, including bots. If you want a bot
   to be able to trigger vornik, add it explicitly.</li>
 <li>If you are testing by re-sending a webhook, change the delivery so it looks
