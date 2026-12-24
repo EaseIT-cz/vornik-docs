@@ -3732,6 +3732,10 @@
 <td>Directory of project templates, overriding the project-templates folder in the configs directory.</td>
 </tr>
 <tr>
+<td><code>VORNIK_TOOL_TRIM_START_BYTES</code></td>
+<td>In a role's runtime.envVars: the size of an agent's conversation, in bytes, below which no earlier tool result is dropped. Unset means 160000, or less for a model with a small context window. 0 drops at any size, as before 2027.1.0. A step with a token budget drops earlier anyway.</td>
+</tr>
+<tr>
 <td><code>VORNIK_URL</code></td>
 <td>Daemon URL companion clients and vornikctl companion commands use.</td>
 </tr>
