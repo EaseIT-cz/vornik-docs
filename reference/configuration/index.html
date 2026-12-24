@@ -3148,6 +3148,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#missions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        missions
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4608,6 +4619,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#missions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        missions
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -5569,7 +5591,14 @@
 <td><code>runtime.agent_llm.model_limits[].reasoning</code></td>
 <td>string</td>
 <td>per entry</td>
-<td>Default reasoning level on this model, for agent roles and the daemon's own chat calls: off, low, medium or high (empty = the model's own default).</td>
+<td>Default reasoning level on this model, for agent roles and the daemon's own chat calls: off, low, medium, high, xhigh or max (empty = the model's own default). A model may treat neighbouring levels as the same. none means off; any other value is ignored, with a warning at start.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>runtime.agent_llm.model_limits[].reasoning_budget_tokens</code></td>
+<td>int</td>
+<td>per entry</td>
+<td>Default cap on this model's thinking, in tokens, for agent roles and the daemon's own chat calls. Set reasoning with it, and keep it below the reply limit (max_tokens). Sent to OpenAI-compatible servers (llama.cpp reads it) and applied to Claude subscription models that take a thinking budget; other providers have no such setting. 0 sends no cap.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -7011,7 +7040,7 @@
 <td><code>chat.router.codex_subscription.effort_level</code></td>
 <td>string</td>
 <td>—</td>
-<td>Codex reasoning effort: low|medium|high (empty = omit).</td>
+<td>Codex reasoning effort: low|medium|high|xhigh|max (empty = omit). A level the model refuses is sent one lower.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -7047,6 +7076,48 @@
 <td>int</td>
 <td>—</td>
 <td>Output-token cap for each call to this sub-provider. 0 inherits chat.max_tokens; if both are 0 the upstream picks its own default, which may leave little room for input on long-context models.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.endpoints[].endpoint</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Base URL of an OpenAI-compatible server, for example http://gpu-box:8080/v1. Required. A listed endpoint is on; route models to it with kind http:<name>. Read at start.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.endpoints[].api_key</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>This server's own API key. Empty sends no Authorization header; no other provider's key is ever used.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.endpoints[].model</code></td>
+<td>string</td>
+<td>per entry</td>
+<td>Model for a call that names none, when this endpoint is chat.router.default and chat.model is empty.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.endpoints[].max_tokens</code></td>
+<td>int</td>
+<td>per entry</td>
+<td>Output-token cap for each call to this endpoint. 0 inherits chat.max_tokens.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.endpoints[].queue_depth</code></td>
+<td>int</td>
+<td>per entry</td>
+<td>Maximum calls this endpoint runs at once, over all its routes; further calls wait. Set it to the server's slot count. 0: no limit.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.endpoints[].queue_timeout_ms</code></td>
+<td>int</td>
+<td>per entry</td>
+<td>How long, in milliseconds, a call may wait for this endpoint's queue before it fails with a route-overflow error. 0 waits as long as the caller does.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -7228,21 +7299,28 @@
 <td><code>chat.router.routes[].prefix</code></td>
 <td>string</td>
 <td>per entry</td>
-<td>Model-name prefix that selects this route.</td>
+<td>Model-name prefix that selects this route. The first matching prefix in the list wins, not the longest, so put longer prefixes first. A route with a matching suffix wins over every prefix.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.routes[].suffix</code></td>
 <td>string</td>
 <td>per entry</td>
-<td>Model-name suffix that selects this route (takes precedence over prefix).</td>
+<td>Model-name suffix that selects this route. It wins over every prefix, whatever the order. With the openrouter provider enabled, a built-in route sends every model ending in :free there, so <prefix>/model:free does not reach the prefix's server.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>chat.router.routes[].kind</code></td>
 <td>string</td>
 <td>per entry</td>
-<td>Target sub-provider for matching models.</td>
+<td>Target sub-provider for matching models: http, vertex, openrouter, ollama_cloud, bedrock, claude-subscription, anthropic, codex-subscription, claude-cli, codex-cli, or http:<name> of chat.router.endpoints. An unknown kind is refused. A known one that is not enabled is dropped at start with a warning, and its models go to router.default.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>chat.router.routes[].strip_prefix</code></td>
+<td>bool</td>
+<td>per entry</td>
+<td>Send the model name without this route's prefix. Only for a route to a named endpoint (kind http:<name>). Settings and fallbacks keep the full name.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -7796,6 +7874,13 @@
 <td>int</td>
 <td>—</td>
 <td>Vector dimension produced by the model. It must equal the one the database stores (1024 as shipped); unset uses that. With another value memory searches by keyword only.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.embedding_shorten</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Ask the embedding model for vectors of memory.embedding_dimension, for a model whose own vectors are wider and that is documented to shorten them (qwen3-embedding, text-embedding-3). An option for a database that stores fewer numbers than the model returns; false (the default) uses the model's full vectors, which must then fit. Setup sets it. Search can be less exact than with full vectors. Not used with embedding_provider bedrock.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -9937,7 +10022,7 @@
 <td><code>config_assistant.reasoning</code></td>
 <td>string</td>
 <td>—</td>
-<td>Reasoning level asked of the assistant model on every call: off, low, medium or high (empty = the model's default). Lower it when assistant replies are cut off at the output-token limit.</td>
+<td>Reasoning level asked of the assistant model on every call: off, low, medium, high, xhigh or max (empty = the model's default). Lower it when assistant replies are cut off at the output-token limit.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -10576,6 +10661,27 @@
 <td>—</td>
 <td>Daemon-default taint-lineage enforcement for autonomous writes: off (record only, never park/refuse), advisory (default; record + flag, never park/refuse), enforce (park tainted forge writes for operator review, synchronously refuse tainted query_api writes). Per-project overridable. Audit is always recorded regardless. Never LLM-settable.</td>
 <td><code>VORNIK_TAINT_LINEAGE_MODE</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="missions">missions<a class="headerlink" href="#missions" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+<th>Environment override</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>missions.enabled</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Run missions: long work with a goal that continues over many turns and restarts, started and steered with vornikctl mission. Default false. Restart to apply.</td>
+<td>—</td>
 </tr>
 </tbody>
 </table>

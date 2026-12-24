@@ -3683,8 +3683,8 @@ explicitly afterward, so spawning can't be used to bypass the inbound allowlist.
 <h2 id="a2a-federation-calling-remote-agents">A2A federation: calling remote agents<a class="headerlink" href="#a2a-federation-calling-remote-agents" title="Permanent link">&para;</a></h2>
 <p>The A2A step talks to any agent that speaks the A2A protocol — another vornik
 instance, or a third-party agent — over HTTP + SSE. Unlike <code>call_project</code>, it is
-not bound by the inter-project flag; it's available wherever the A2A handler is
-enabled.</p>
+not bound by the inter-project flag, and it needs no A2A setting on your side:
+the A2A handler is only for <a href="#exposing-your-own-agents-inbound-a2a">publishing your own agents</a>.</p>
 <div class="highlight"><pre><span></span><code><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">delegate-remote</span>
 <span class="w">  </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">a2a_call</span>
 <span class="w">  </span><span class="nt">agent_url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://partner.example.com/a2a/v1/agents/research/summarize</span>

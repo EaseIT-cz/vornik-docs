@@ -4024,7 +4024,7 @@
 
 
 <h1 id="security-model">Security model<a class="headerlink" href="#security-model" title="Permanent link">&para;</a></h1>
-<p><strong>Last reviewed:</strong> 16 December 2026, against <code>main</code>.</p>
+<p><strong>Last reviewed:</strong> 24 December 2026, against <code>main</code>.</p>
 <p><strong>In short:</strong> models run in locked-down containers and only propose. The
 daemon decides what takes effect, holds the credentials, and scans
 everything that leaves a container. Each control below says what it does
@@ -4258,6 +4258,25 @@ operator decided it needs, and a model sees only what reaches its container.</p>
   the operator surface (configuration, reloads, daemon-wide repairs); a
   second decides who may read error text and logs (operator, scrubbed, or
   denied, with denied as the default).</li>
+<li><strong>Missions are off by default, and only the operator steers them</strong>
+  (<code>missions.enabled</code>). A mission runs a model again and again with nobody
+  watching. Reading, starting, answering, pausing and stopping one takes
+  operator access; an agent's key and a project's key are refused. Its turn
+  can start and cancel its own tasks, ask the operator and read; it cannot
+  send, publish or reach another project. An MCP tool counts as a read only when
+  its server says so (<code>readOnlyHint</code>) or the operator does (<code>broker_read_only</code>
+  with <code>allowed_tools</code>); Vornik cannot check that either is true. In a project an
+  agent administers, Vornik writes <code>broker_read_only</code> itself, so it does not
+  count, and a mission's own turns get no MCP tool there. A mission may run on a
+  remote model: what its tools return then goes to that provider. Stop missions
+  before you turn the switch off: it does not end them or their tasks, and
+  <code>vornikctl mission stop</code> does not work while it is off. Its tasks keep the project's
+  approvals and its own daily token limit. What it stores passes the secrets
+  detector, even when <code>secrets.enabled</code> is false.
+  What it does not cover: a mission that reads a task's outcome is not marked
+  as tainted, so a task it starts next carries no taint from it. The outcome is
+  marked as untrusted text for the model, which mitigates and does not
+  prevent. Do not point a mission at untrusted outside content yet.</li>
 <li><strong>Per-project scoping</strong> on every project resource. A project-scoped key
   that asks for another project's object gets "not found", not "forbidden",
   so existence does not leak.</li>
@@ -4620,6 +4639,13 @@ reading.
   tools (<code>file_read</code>, <code>read_many_files</code>) open through the workspace root and
   check the opened file, as the write tools do, so a file swapped for a
   symlink cannot be read outside the workspace.</li>
+<li><strong>Project dependencies are installed by the operator, not by the daemon or an
+  agent.</strong> <code>vornikctl deps install</code> runs pip or Go in the project's local agent
+  image and never pulls one. The container gets private copies of the lockfiles
+  and no other project file. pip needs a hash for every package and runs no
+  build code. Go downloads only from <code>proxy.golang.org</code>, checks every module
+  against <code>go.sum</code> or the public checksum database, and never runs git. Agents
+  get the result as a read-only mount.</li>
 <li><strong>Credentials stay out of containers.</strong> Third-party API credentials live in
   the gateway, MCP credentials in the daemon, and an agent's tool arguments
   carry none. The exceptions are the ones an operator configures; see
@@ -4989,6 +5015,26 @@ reading.
   different OS user. Every credential and every widening of reach is approved
   on the phone; the assistant never sees a credential. Refused calls are
   recorded and shown.
+- <strong>A connected tool is approved as a read only when its server or its name
+  says that it reads.</strong> Vornik judges each tool of an assistant's MCP server
+  when it is added, and again before every call against the server's last tool
+  list:
+  - a parameter that names a path on this host makes it a write, whatever the
+    server says; then the server's own <code>destructiveHint</code> or <code>readOnlyHint</code>
+    decides;
+  - without a hint the name decides. It is a read only when a read verb is
+    one of its first three words and no word says it writes: <code>drive_search</code>
+    reads; <code>delete_search_index</code> writes, and so does a tool that takes any
+    SQL when it is recognised by name, such as <code>sql_query</code>. A name with no
+    read verb is a write.
+  - A write runs only as a proposal (see <strong>Writes are proposals</strong> above). An
+    approved read later judged a write is suspended until it is approved
+    again, and the doctor and the phone name it.
+  - <strong>Does not cover:</strong> a server that declares a write read-only is believed.
+    When the server gives no hint, a write whose verb Vornik does not know,
+    or that is not English, passes if a read verb follows it
+    (<code>frobnicate_search</code>), and so does a tool that takes any SQL under
+    another name (<code>query_table</code>).
 - <strong>Pushes to an assistant carry only ids and closed states</strong>, and refuse
   loopback, link-local and unlisted private addresses. A delegated task
   with a <code>notify</code> URL pushes when it ends, when it asks a question (with the question's id) and
@@ -5096,7 +5142,9 @@ reading.
    LAN model server works: link-local addresses (the cloud metadata service)
    and redirects to another host are refused, but a configured endpoint can
    reach any loopback or private address. Use network-level egress filtering
-   if configuration is partly delegated.</li>
+   if configuration is partly delegated. A server listed under
+   <code>chat.router.endpoints</code> is sent its own <code>api_key</code> or none, never another
+   provider's key.</li>
 <li><strong>Rate limiting is per feature, not global.</strong> The general API's per-IP
    limit (<code>api.rate_limit.per_ip</code>) is off unless configured; managed hosting
    requires it. Without it the API relies on a small set of authenticated

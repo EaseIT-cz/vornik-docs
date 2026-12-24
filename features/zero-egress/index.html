@@ -3550,21 +3550,63 @@ doesn't override it:</p>
 only to the few roles that must install dependencies. An invalid
 <code>default_network</code> value <strong>fails closed to <code>daemon-only</code></strong>, so a typo can't
 silently restore egress.</p>
-<p><strong>Better than granting <code>egress</code>: declare the project's dependencies</strong> and let
-the daemon provision them. A project with a <code>dependencies:</code> manifest gets its
-packages materialised into a content-addressed cache OUTSIDE the container and
-bind-mounted read-only, so the agent imports them without ever reaching an
-index — and the role stays on <code>daemon-only</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># in the project's config</span>
+<p><strong>Better than granting <code>egress</code>: declare the project's dependencies.</strong> You
+install them once with <code>vornikctl deps install &lt;project&gt;</code>, on the host that runs
+the agents and as the user that runs the daemon. Every agent container of the
+project then gets them read-only, and the roles stay on <code>daemon-only</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># in the project's config; one entry per ecosystem</span>
 <span class="nt">dependencies</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">ecosystem</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pip</span>
 <span class="w">    </span><span class="nt">lockfile</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">requirements.lock</span><span class="w">     </span><span class="c1"># hash-pinned</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">ecosystem</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">go</span>
+<span class="w">    </span><span class="nt">lockfile</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">go.sum</span><span class="w">                </span><span class="c1"># go.mod is read from the same directory</span>
 </code></pre></div>
-<p>Every role with a workspace gets the mount; it is not a grant. That matters
-most for the roles that are not coders: a REVIEWER is handed a diff and never
-runs an install step, so without this it cannot run the suite it is reviewing
-and cannot tell "the tests pass" from "the tests did not run". <code>vornikctl
-doctor</code> reports, per project, whether each declared set is materialised.</p>
+<p>The install runs inside the project's agent image, which must already be on the
+host. The daemon itself never downloads or installs anything.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>pip</th>
+<th>go</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>downloads from</td>
+<td>the package index</td>
+<td><code>proxy.golang.org</code>, checked against <code>go.sum</code></td>
+</tr>
+<tr>
+<td>host without a network</td>
+<td><code>--from &lt;directory of wheels&gt;</code></td>
+<td>not supported</td>
+</tr>
+<tr>
+<td>refused</td>
+<td>packages without a hash, source distributions</td>
+<td>private modules, <code>replace</code> with a local path</td>
+</tr>
+<tr>
+<td>in the container</td>
+<td>packages import, their scripts are on <code>PATH</code></td>
+<td><code>go test</code>, <code>go vet</code> and <code>go build</code> work offline</td>
+</tr>
+</tbody>
+</table>
+<p>For Go, one module per project is installed, and the install sends the module
+names in <code>go.mod</code> to <code>proxy.golang.org</code>. That service may ask the host in a
+module name, so <strong>read the changes to <code>go.mod</code> before you install</strong>: an agent
+that edits the file could hide data in a name. The build cache is not kept between
+steps. A role can set its own <code>GOFLAGS</code>, <code>GOPROXY</code> or <code>GOTOOLCHAIN</code> in
+<code>runtime.envVars</code>.</p>
+<p><strong>Run the install again after every change of a lockfile, <code>go.mod</code> or
+<code>go.sum</code>.</strong> A step whose files differ from the installed ones refuses to start
+and names the command. A task that adds a dependency therefore stops at its next
+step: add the dependency to the project's main checkout and install it first.</p>
+<p>Every role with a workspace gets the packages; it is not a grant. A reviewer can
+therefore run the tests of the change it reviews. <code>vornikctl doctor</code> reports for
+each project whether its declared dependencies are installed.</p>
 <p>Two guardrails to know:</p>
 <ul>
 <li><strong><code>daemon-only</code> requires <code>server.unix_socket</code></strong> to be set (that's the socket

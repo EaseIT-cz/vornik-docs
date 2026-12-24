@@ -887,6 +887,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#reasoning-level-and-thinking-cap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reasoning level and thinking cap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#reliable-memory-search" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3539,6 +3550,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#reasoning-level-and-thinking-cap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reasoning level and thinking cap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#reliable-memory-search" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3707,6 +3729,59 @@ models with large windows. Same project, same tools, but fewer visible at
 once — that is expected, not a bug. It is one more reason model choice
 matters; see <a href="../cost-and-caching/">Cost and caching</a>.</p>
 </div>
+<h3 id="reasoning-level-and-thinking-cap">Reasoning level and thinking cap<a class="headerlink" href="#reasoning-level-and-thinking-cap" title="Permanent link">&para;</a></h3>
+<p>A reasoning model thinks before it answers, and its thinking counts against
+the reply limit. Two settings control it, for a role in the swarm file or for
+a model in the daemon configuration. A role's value wins.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>role (swarm file)</th>
+<th>model (<code>runtime.agent_llm.model_limits.&lt;model&gt;</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Level: <code>off</code>, <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>, <code>max</code></td>
+<td><code>reasoning</code></td>
+<td><code>reasoning</code></td>
+</tr>
+<tr>
+<td>Cap on thinking, in tokens</td>
+<td><code>reasoningBudgetTokens</code></td>
+<td><code>reasoning_budget_tokens</code></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="nt">roles</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">reviewer</span>
+<span class="w">    </span><span class="nt">model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my-local-model</span>
+<span class="w">    </span><span class="nt">maxTokens</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8000</span>
+<span class="w">    </span><span class="nt">reasoning</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">xhigh</span>
+<span class="w">    </span><span class="nt">reasoningBudgetTokens</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2048</span>
+</code></pre></div>
+<p>A model may treat neighbouring levels as the same; the cap is the finer
+control.</p>
+<p>More thinking is not always better. In one code review we measured, <code>xhigh</code>
+was no better than <code>high</code> and used up to 60,500 tokens. Try a lower level on
+your own work before you raise it, and
+<a href="../run-a-model-comparison/">compare</a> when it matters.</p>
+<ul>
+<li><strong>Set a level with the cap.</strong> A cap alone does not turn thinking on.</li>
+<li><strong>Keep the cap below the reply limit</strong> (<code>maxTokens</code>), or thinking can use
+  the whole reply. <code>vornikctl doctor</code> warns about both mistakes
+  (<code>role_thinking_cap</code>).</li>
+<li><strong>Not every provider takes a cap.</strong> OpenAI-compatible servers
+  configured as <code>http</code> or as a named endpoint get it (llama.cpp reads it), and it lowers the thinking budget of
+  the Claude subscription models that have one. Elsewhere only the level
+  applies.</li>
+<li><strong>A level the model refuses is sent one lower</strong>, and a cap the server
+  refuses is left out. The call goes on, and the daemon log says so once.</li>
+<li><strong>A model may ignore <code>off</code></strong> and think anyway. Check its token use.</li>
+</ul>
+<p>A level that is not in the list refuses a swarm file. On a model it is ignored
+and the daemon log says so at start; <code>none</code> there means <code>off</code>.</p>
 <h3 id="reliable-memory-search">Reliable memory search<a class="headerlink" href="#reliable-memory-search" title="Permanent link">&para;</a></h3>
 <p>Memory search is built to <strong>always return an answer rather than an error</strong>. It
 prefers high-quality semantic (vector) search, but if that is unavailable it

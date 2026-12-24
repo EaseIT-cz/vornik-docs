@@ -3575,8 +3575,10 @@ the swarm file (2048 to 16384 in <code>dev-swarm</code>). A reasoning model spen
 of it on hidden reasoning and can hit it often. <code>--role-max-tokens N</code> raises
 every role below N to N, for both arms, so they keep identical caps;
 <code>compare</code> prints them. <code>runtime.agent_llm.model_limits.&lt;model&gt;.reasoning</code>
-is sent as <code>reasoning_effort</code>, which some gateway routes ignore: check your
-provider.</p>
+(<code>off</code> to <code>max</code>) is sent as <code>reasoning_effort</code>, which some gateway routes
+ignore, and a model may treat neighbouring levels as the same: check your
+provider. <code>reasoning_budget_tokens</code> beside it caps the thinking in tokens on
+servers that take it; keep it below the reply cap. <code>compare</code> prints both.</p>
 <p><strong>By hand, or in parallel on two daemons.</strong> When a server holds one model
 at a time, or you want both arms at once, give each arm its own bench
 daemon. Two daemons need distinct ports, databases, config trees and

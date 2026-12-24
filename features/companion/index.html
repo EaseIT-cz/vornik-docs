@@ -3771,7 +3771,7 @@ scoped key, so it never needs your admin credentials.</p>
 </tr>
 <tr>
 <td><code>result</code></td>
-<td>fetch a completed task's output inline; completed results include <code>execution_id</code> for retrieving that run's files; while the task runs, the same <code>progress</code> as <code>status</code></td>
+<td>fetch a completed task's output inline; completed results include <code>execution_id</code> for retrieving that run's files, and <code>end_message</code> when the workflow says something about the way it ended, such as a part that is missing (left out for a broker workflow, a broker project, and every task read with a broker-project or agent admin key); while the task runs, the same <code>progress</code> as <code>status</code></td>
 </tr>
 <tr>
 <td><code>list_artifacts</code></td>
@@ -3916,7 +3916,7 @@ a refusal: do not try another project or filesystem path. Hermes exposes the
 two tools through its native plugin; Claude Code and Codex use the MCP tools.
 Older daemons do not expose this capability.</p>
 <h2 id="operator-skills">Operator skills<a class="headerlink" href="#operator-skills" title="Permanent link">&para;</a></h2>
-<p>Both companion plugins bundle <strong>five operator skills</strong> that ship enabled by
+<p>Both companion plugins bundle the <strong>operator skills</strong> below, which ship enabled by
 default and teach your host LLM to drive Vornik's own tooling instead of
 improvising. They cross-reference each other, so a session can walk from "where
 is this documented" to "set this up" to "is it set up right" to "why is it

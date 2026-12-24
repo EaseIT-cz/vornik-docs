@@ -3710,7 +3710,7 @@ vornik mark it. Others cache by themselves, with or without the setting.</p>
 <td>nothing</td>
 </tr>
 <tr>
-<td>OpenAI-compatible HTTP endpoints</td>
+<td>OpenAI-compatible HTTP endpoints, named ones included</td>
 <td>depends on the server; OpenAI, vLLM and llama.cpp are automatic</td>
 <td>a cache key, which OpenAI uses for routing</td>
 </tr>
@@ -3780,9 +3780,8 @@ of paying for the same embedding twice.</p>
 <li>The cache is keyed on both the text and the embedding model. If you change
   <code>memory.embedding_model</code>, the previously cached vectors no longer match and
   the next ingest pass re-embeds under the new model.</li>
-<li>The cache stores 1024-dimension vectors. If your embedding model produces a
-  different dimension, leave the cache off and pick a 1024-dimension model, or
-  skip caching.</li>
+<li>The cache stores 1024-dimension vectors, as memory does. See
+  <a href="../../features/memory-rag/#choosing-an-embedding-model">Choosing an embedding model</a>.</li>
 </ul>
 <hr />
 <h2 id="memory-consolidation-tiers">Memory consolidation tiers<a class="headerlink" href="#memory-consolidation-tiers" title="Permanent link">&para;</a></h2>
@@ -3965,6 +3964,10 @@ IP address. Set <code>notional: true</code> on its <code>pricing.yaml</code> ent
 has a public address or a host name, and <code>notional: false</code> when a local relay
 passes calls to a paid provider. A subscription's calls count as calculated.
 Calls recorded before 2027.1.0 show as "not recorded".</p>
+<p>A model server you name yourself (<code>chat.router.endpoints</code>) can answer with
+another model name than your role uses, for example when its route has
+<code>strip_prefix</code>. An agent step is priced by the role's name and the daemon's own
+calls by the name in the reply. If that server charges, give both names a price.</p>
 <hr />
 <h2 id="hard-spend-caps">Hard spend caps<a class="headerlink" href="#hard-spend-caps" title="Permanent link">&para;</a></h2>
 <p>The strongest cost control is a per-project USD cap. Caps are set in the

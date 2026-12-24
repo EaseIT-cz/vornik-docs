@@ -1487,10 +1487,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#insight" class="md-nav__link">
+  <a href="#diagnostics" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Insight
+        Diagnostics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#analysis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Analysis
       
     </span>
   </a>
@@ -3445,10 +3456,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#insight" class="md-nav__link">
+  <a href="#diagnostics" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Insight
+        Diagnostics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#analysis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Analysis
       
     </span>
   </a>
@@ -3539,20 +3561,22 @@ inbox (approvals, questions, failed work), requests waiting on your approver
 device, and the error checks of the last doctor report anyone ran, with its
 age. Its count is the inbox's count. <strong>Health</strong> lists problems only: a spend
 spike and readiness checks that are not ok. When nothing waits and nothing is
-unhealthy, the page shows one line, "All clear". Below, <strong>At a glance</strong> keeps
-the statistics: task counts, spend over 24 hours, 7 and 30 days and the month,
+unhealthy, the page shows one line, "All clear".</p>
+<h3 id="diagnostics">Diagnostics<a class="headerlink" href="#diagnostics" title="Permanent link">&para;</a></h3>
+<p>The overview under <strong>Diagnostics</strong> (<code>/ui/diagnostics</code>) keeps the statistics in
+<strong>At a glance</strong>: task counts, spend over 24 hours, 7 and 30 days and the month,
 the response cache's savings, active tasks and chats, a countdown to the next
 <a href="../autonomy/">autonomy</a> evaluation per project, the memory pipeline,
 learning, the judge's last 24 hours, and the model leaderboard. Spend and
-Projects show the spend windows and the autonomy countdown too.</p>
-<h3 id="insight">Insight<a class="headerlink" href="#insight" title="Permanent link">&para;</a></h3>
-<p>The <strong>Insight</strong> area collects the analytical views:</p>
+Projects show the spend windows and the autonomy countdown too. The same area
+holds the engineering views: live runs, tasks, executions, memory and quality.</p>
+<h3 id="analysis">Analysis<a class="headerlink" href="#analysis" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>Spend</strong> (<code>/ui/spend</code>) — the cost deep-dive (below).</li>
-<li><strong>Trends</strong> (<code>/ui/insights/trends</code>) — daily throughput and success-rate over a
+<li><strong>Spend</strong> (<code>/ui/spend</code>, under <strong>Results &amp; cost</strong>) — the cost deep-dive (below).</li>
+<li><strong>Trends</strong> (<code>/ui/insights/trends</code>, under <strong>Results &amp; cost</strong>) — daily throughput and success-rate over a
   trailing window, plus a recovery-events series when recovery tracking is
   wired.</li>
-<li><strong>Tool budget</strong> (<code>/ui/insights/tool-budget</code>) — a histogram of how many tool
+<li><strong>Tool budget</strong> (<code>/ui/insights/tool-budget</code>, under <strong>Manage</strong>) — a histogram of how many tool
   calls executions actually use, plotted against the
   <a href="../cost-and-caching/#dynamic-per-role-tool-budgets">complexity-tier budget</a>,
   with mean / P50 / P95. Use it to tune budgets to reality.</li>
@@ -3627,7 +3651,7 @@ only the gate's view widened. If you rely on caps, check
 <code>vornikctl companion keys</code> against the per-key rows on <code>/ui/spend</code> before
 upgrading and raise any cap that was sized against companion traffic alone.</p>
 </div>
-<p>From the CLI, <code>vornikctl cache-stats</code> reports cache effectiveness. (Note:
+<p>From the CLI, <code>vornikctl memory cache-stats</code> reports cache effectiveness. (Note:
 <code>vornikctl cpc</code> is the cross-project-call ledger, not a cost command — there is no
 <code>vornikctl spend</code>.)</p>
 <h2 id="prometheus-metrics">Prometheus metrics<a class="headerlink" href="#prometheus-metrics" title="Permanent link">&para;</a></h2>
@@ -3672,8 +3696,9 @@ gets <code>403</code>.</p>
 <li><strong>Scheduled updates (task-kind reminders)</strong> — task-kind fires per project,
   outcome deliveries by success/failure, fires skipped because the prior run
   was still going, delivery-time channel-send failures, outcomes that had
-  nowhere to go (no channel resolver, or the channel not configured), and stuck-<code>firing</code>
-  rows the crash-recovery sweep reclaims. See the
+  nowhere to go (no channel resolver, or the channel not configured), stuck-<code>firing</code>
+  rows the crash-recovery sweep reclaims, and updates released because their task
+  ended without a notice. See the
   <a href="../../reference/vornikctl/">vornikctl reference</a> (<code>reminders</code> group) for the
   <code>text</code> vs <code>task</code> kinds and pause/resume.</li>
 <li><strong>HTTP and process</strong> — request counts, durations, in-flight requests, plus

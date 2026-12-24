@@ -3471,16 +3471,17 @@ the workflow will not advance until you approve. It also won't auto-resume on a
 daemon restart: an approval pause is deliberately a human decision.</p>
 <p>Declare it like any other step:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">steps</span><span class="p">:</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">build</span>
+<span class="w">  </span><span class="nt">build</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">agent</span>
 <span class="w">    </span><span class="nt">role</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">engineer</span>
 <span class="w">    </span><span class="nt">on_success</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">review</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">review</span>
+<span class="w">  </span><span class="nt">review</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">approval</span><span class="w">        </span><span class="c1"># pauses here until an operator approves</span>
 <span class="w">    </span><span class="nt">on_success</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deploy</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deploy</span>
+<span class="w">  </span><span class="nt">deploy</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">agent</span>
 <span class="w">    </span><span class="nt">role</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">release</span>
+<span class="w">    </span><span class="nt">on_success</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">done</span><span class="w">      </span><span class="c1"># a terminal of this workflow</span>
 </code></pre></div>
 <p>Use this to put a checkpoint before anything irreversible — a deploy, an
 outbound send, a destructive change.</p>
@@ -3501,7 +3502,7 @@ or information from you — it emits a <strong>checkpoint</strong> and the task 
 <em>awaiting-input</em> state. A decision checkpoint presents options as buttons; an
 open question waits for your answer. Reply from the CLI:</p>
 <div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>task<span class="w"> </span>answer<span class="w"> </span>&lt;taskId&gt;<span class="w"> </span>--project<span class="w"> </span>my-project<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>--checkpoint<span class="w"> </span>&lt;checkpointId&gt;<span class="w"> </span>--choice<span class="w"> </span><span class="s2">"Option A"</span>
+<span class="w">    </span>--checkpoint<span class="w"> </span>&lt;checkpointId&gt;<span class="w"> </span>--choice<span class="w"> </span>&lt;optionId&gt;
 <span class="c1"># or provide free-text:</span>
 vornikctl<span class="w"> </span>task<span class="w"> </span>answer<span class="w"> </span>&lt;taskId&gt;<span class="w"> </span>--project<span class="w"> </span>my-project<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--checkpoint<span class="w"> </span>&lt;checkpointId&gt;<span class="w"> </span>--content<span class="w"> </span><span class="s2">"Use the staging bucket, not prod."</span>

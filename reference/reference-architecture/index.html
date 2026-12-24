@@ -3930,7 +3930,7 @@ trails, and the usage ledger.</p>
 </code></pre></div>
 <p><strong>Reference:</strong> pgvector present; migrations applied to the current head; the
 embedding column's dimension matching the configured embedding model. With a
-mismatch no vector can be stored: from 2027.1.0 setup refuses it, and one set by hand
+mismatch no vector can be stored: from 2027.1.0 setup asks a model documented to shorten for the column's width and refuses any other, and one set by hand
 leaves memory on keyword search, with one error in the log and new notes waiting for
 vectors. Before that, every vector insert failed.</p>
 <p><strong>The database name carries no meaning.</strong> Installs are routinely named for their
@@ -4034,7 +4034,8 @@ occupy the whole executor and starve every other project. Treat its absence as a
 finding even though the daemon starts happily.</p>
 <p><strong><code>adaptiveCandidateWorkflows</code> has a sharp edge:</strong> when the list is empty or missing,
 an adaptive route's selection is <em>silently ignored</em> and the workflow terminates
-without spawning a child task. Present-but-empty behaves differently from absent.</p>
+without spawning a child task. An empty list and a missing one behave the same. With
+one entry the daemon starts that workflow without asking a model.</p>
 <p><strong>Reference swarm role:</strong></p>
 <div class="highlight"><pre><span></span><code><span class="nt">roles</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"lead"</span>

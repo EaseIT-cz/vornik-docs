@@ -3465,7 +3465,7 @@
 <tr>
 <td><code>permissions.allowedTools</code></td>
 <td>list</td>
-<td>Restricts which tools agents in this project can use.</td>
+<td>Records which tools this project is meant to use. It is shown but not enforced: agents can use a tool that is not on it. To restrict tools, set roles[].permissions.allowedTools in the swarm file.</td>
 </tr>
 <tr>
 <td><code>permissions.api_providers</code></td>
@@ -3575,7 +3575,7 @@
 <tr>
 <td><code>mcp.servers[].broker_read_only</code></td>
 <td>bool</td>
-<td>Declares that every tool listed in allowed_tools only reads, allowing a broker workflow role to hold those listed tools. The daemon cannot verify that an external server is read-only, so the declaration is explicit and per server; unset makes no such declaration.</td>
+<td>Declares that every tool listed in allowed_tools only reads, allowing a broker workflow role to hold those listed tools and a mission of the project to call them with nobody watching. A mission may run on a remote model, whose provider then receives what the tools return. In a project an agent administers, missions ignore this key. The daemon cannot verify that an external server is read-only, so the declaration is explicit and per server; unset makes no such declaration.</td>
 </tr>
 <tr>
 <td><code>mcp.servers[].operator_authored</code></td>
@@ -3845,12 +3845,12 @@
 <tr>
 <td><code>dependencies[].ecosystem</code></td>
 <td>string</td>
-<td>Package ecosystem: pip, npm or go.</td>
+<td>Package ecosystem: pip or go. npm is recognised and refused.</td>
 </tr>
 <tr>
 <td><code>dependencies[].lockfile</code></td>
 <td>string</td>
-<td>Path of the lockfile within the project tree; the exact files it pins are what gets installed.</td>
+<td>Path of the lockfile within the project tree; the exact files it pins are what gets installed. For go: the module's go.sum, with go.mod beside it.</td>
 </tr>
 <tr>
 <td><code>dependencies[].install</code></td>

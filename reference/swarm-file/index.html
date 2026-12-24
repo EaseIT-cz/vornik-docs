@@ -3425,7 +3425,12 @@
 <tr>
 <td><code>roles[].reasoning</code></td>
 <td>string</td>
-<td>Sets how much the role's model reasons: off, low, medium or high. Empty uses the model's model_limits entry, or sends no reasoning setting if none exists; each provider maps the level to its own field.</td>
+<td>Sets how much the role's model reasons: off, low, medium, high, xhigh or max. A model may treat neighbouring levels as the same. Empty uses the model's model_limits entry, or sends no reasoning setting if none exists; each provider maps the level to its own field.</td>
+</tr>
+<tr>
+<td><code>roles[].reasoningBudgetTokens</code></td>
+<td>int</td>
+<td>Caps how many tokens the role's model may spend thinking, for providers that take such a cap. Set a reasoning level with it, and keep it below maxTokens. 0 uses the model's model_limits entry, or sends no cap if none exists.</td>
 </tr>
 <tr>
 <td><code>roles[].systemPrompt</code></td>

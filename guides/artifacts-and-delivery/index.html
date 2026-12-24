@@ -3779,18 +3779,20 @@ delivers it as a download.</p>
 <tr>
 <td><code>artifact_name</code></td>
 <td>no</td>
-<td>A specific artifact; omit to send the task's first output artifact.</td>
+<td>A specific artifact; omit to send the newest deliverable.</td>
 </tr>
 </tbody>
 </table>
-<p>Two safeguards are worth knowing:</p>
+<p>Two things are worth knowing:</p>
 <ul>
 <li><strong>Project scope is enforced.</strong> A conversation pinned to one project can only
   retrieve that project's artifacts — you can't pull another project's files by
   guessing a task id.</li>
-<li><strong>Only operator-facing outputs are eligible.</strong> Selection is bounded to a
-  task's published output artifacts; internal scratch and debug files can never
-  be sent.</li>
+<li><strong>Without a name you get a result, never an internal log.</strong> The tool sends the
+  newest output file that is not a step transcript. When the task has none, it
+  looks at the tasks it delegated to. When those have none either, nothing is
+  sent and the answer lists the names of the files there are. Any of them can be
+  sent by name.</li>
 </ul>
 <p>The name shown after completion is the <strong>harvested name</strong>, not necessarily the
 literal path from the workflow prompt. For example, an agent writes
@@ -3807,7 +3809,7 @@ label them accordingly.</p>
 <li><strong>Slack</strong> — uploaded into the originating channel or DM thread (up to
   <strong>50 MiB</strong> per file).</li>
 <li><strong>Email</strong> — delivered as an attachment on a reply in the same thread
-  (<code>multipart/mixed</code>, with the body always listing the files produced).</li>
+  (<code>multipart/mixed</code>, with the body naming the files).</li>
 <li><strong>Web chat</strong> — not yet. A task started from the web chat does not report
   back into the chat; its result and files are on the task's page, and the
   assistant points you there.</li>
@@ -3816,6 +3818,9 @@ label them accordingly.</p>
 scheduled task publishes OUTPUT artifacts, Vornik automatically attaches them
 to the original Telegram, Slack, or email destination before posting the
 completion summary. Scratch/intermediate files are never forwarded.</p>
+<p>A run can end without sending its result, for example when Vornik restarts at
+that moment. Vornik then sends the outcome 15 to 20 minutes later, marked as
+late, and the update keeps its schedule.</p>
 <p>Every scheduled update, reminder and delivered file says that an AI system
 produced it: on email each message ends with the AI-disclosure notice; on
 Telegram and Slack the chat gets the notice once, before the first update it
@@ -3830,9 +3835,12 @@ the scheduled task's own artifacts would attach the router's bookkeeping and
 none of the report. Per-step agent transcripts (<code>&lt;step&gt;-response.md</code>) are
 excluded everywhere: they record how a step answered, not what the run
 produced.</p>
-<p>Email also enforces a per-message attachment size cap (configurable, below):
-over-cap attachments are <strong>skipped and logged, but the reply is still sent</strong> —
-with the body listing the files — so the recipient is never left with nothing.</p>
+<p>On email, the attachment size cap (configurable, below) applies to a task's
+completion message and to a file you send from the web UI: over-cap attachments
+are <strong>skipped and logged, but the message is still sent</strong>. Files sent with
+<code>send_artifact</code> or <code>render_document</code>, and files attached to scheduled updates,
+are not checked against the cap. Incoming mail whose attachments exceed it is
+dropped.</p>
 <h2 id="files-going-in-two-different-mechanisms">Files going IN: two different mechanisms<a class="headerlink" href="#files-going-in-two-different-mechanisms" title="Permanent link">&para;</a></h2>
 <p>Files reach an agent by one of two paths, and they are <strong>not</strong> interchangeable. A
 customer built a workflow and a gate against the wrong one, which is a documentation
@@ -3924,14 +3932,10 @@ variable, never stored inline.</p>
 <h2 id="putting-it-together">Putting it together<a class="headerlink" href="#putting-it-together" title="Permanent link">&para;</a></h2>
 <p>The agent reaches for these tools when a user asks for the artifact itself —
 "send me the CV", "share the report as a PDF", "email me the document". You can
-make that the default behaviour for a project by allow-listing the tool and
-nudging the model in its system prefix:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">permissions</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">allowedTools</span><span class="p">:</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">send_artifact</span>
-<span class="w">    </span><span class="c1"># render_document, file_*, memory_*, tool_search are built in</span>
-
-<span class="nt">chat</span><span class="p">:</span>
+make that the default behaviour for a project by nudging the model in its system
+prefix. Both tools are built in to the chat assistant and need no permission
+entry:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">chat</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">system_prefix</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
 <span class="w">    </span><span class="no">When asked for a document (a CV, a planning doc, an article, a report),</span>
 <span class="w">    </span><span class="no">ALWAYS use send_artifact (or render_document for fresh markdown) to deliver</span>

@@ -3575,7 +3575,7 @@ vornikctl<span class="w"> </span>models<span class="w"> </span>profile<span clas
 <tr>
 <td><code>ollama-cloud</code></td>
 <td><code>glm-5.2</code></td>
-<td><code>kimi-k2.6</code></td>
+<td><code>kimi-k2.7-code</code></td>
 <td>setup model</td>
 <td>setup model</td>
 <td><code>gemma4:31b</code></td>
@@ -3583,15 +3583,25 @@ vornikctl<span class="w"> </span>models<span class="w"> </span>profile<span clas
 </tbody>
 </table>
 <p>On 2026-11-22 each ID in these profiles answered a live request that offered
-one tool, by calling that tool. A tier a profile leaves out runs on the
+one tool, by calling that tool; <code>kimi-k2.7-code</code> passed the same check on
+2026-12-24, when it replaced <code>kimi-k2.6</code>. A tier a profile leaves out runs on the
 setup model: no model for it passed that check.</p>
 <p>Applying a profile replaces <code>runtime.agent_llm.tiers</code> and <code>.roles</code> and
 changes nothing else. After that the maps are your configuration: edit them
 freely, and an upgrade never rewrites them. Providers retire models, so a
 profile applied months ago can name a model that no longer answers;
 <code>vornikctl doctor</code> reports failing models.</p>
+<p>Ollama Cloud retires <code>kimi-k2.6</code> and <code>deepseek-v4-pro:0813</code> on 7 January 2027.
+If your configuration names either, replace it before that date: search the
+daemon's config file and your <code>swarms/</code> and <code>projects/</code> folders for both names,
+and for <code>deepseek-v4-pro</code> without a date.</p>
 <p>For OpenRouter, an on-prem server or any other provider, there is no
 profile: map the tiers yourself with the IDs your provider serves.</p>
+<p>For Claude on Amazon Bedrock, give the model ID (<code>anthropic.claude-opus-5-6</code>) or
+the system inference profile ID (<code>global.anthropic.claude-opus-5-6</code>), not an
+application inference profile or a provisioned throughput ARN: those do not name
+the model, and roles that must answer in a fixed format then fail on the newest
+Claude models.</p>
 <h2 id="saving-a-model-checks-it-first">Saving a model checks it first<a class="headerlink" href="#saving-a-model-checks-it-first" title="Permanent link">&para;</a></h2>
 <p>When you save a role's model or fallback, apply a profile, or create a
 project from a template with a model, Vornik first makes one short call to

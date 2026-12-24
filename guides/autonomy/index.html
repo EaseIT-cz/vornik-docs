@@ -3828,8 +3828,8 @@ page in the UI) — the loop is cancelled.</p>
 <p><code>backlog</code> mode reads a plain checklist file — <code>BACKLOG.md</code> by default
 (<code>autonomy.backlogFilePath</code> to point at another workspace-relative path, never
 inside <code>.git/</code>) —
-and fires the first pending line as a task, ticking it off when the task is
-accepted. You can hand-author that file, but agents can feed it too: any role
+and fires the first pending line as a task, marking it in flight when the task
+is accepted. You can hand-author that file, but agents can feed it too: any role
 permitted to call the <code>backlog_deposit</code> tool can record an off-scope finding —
 a bug, an optimisation, an inefficiency, or a refactor candidate it noticed
 while working on something else — without derailing its current task. A
@@ -3837,12 +3837,12 @@ reviewer, for example, can use it for problems it spots in a diff that aren't
 in scope for that PR's verdict.</p>
 <p>Before each tick reads the file, the workspace is refreshed to the tip of
 <code>origin/main</code> — so every iteration works against the latest code, picking up
-external contributions (merged PRs) since the last run. Your local <code>- [x]</code> /
-<code>- [!]</code> consumption marks are preserved across that refresh, so an item is
+external contributions (merged PRs) since the last run. Your local <code>- [~]</code>,
+<code>- [x]</code> and <code>- [!]</code> marks are preserved across that refresh, so an item is
 never re-run. The refresh is best-effort: if the fetch fails, the tick proceeds
 against the current workspace rather than stalling.</p>
 <h3 id="the-marker-grammar">The marker grammar<a class="headerlink" href="#the-marker-grammar" title="Permanent link">&para;</a></h3>
-<p>One consumer owns every read/modify/write of the file, and it recognises four
+<p>One consumer owns every read/modify/write of the file, and it recognises five
 markers:</p>
 <table>
 <thead>
@@ -3867,9 +3867,15 @@ markers:</p>
 <td>No — inert by construction</td>
 </tr>
 <tr>
+<td><code>- [~]</code></td>
+<td>In flight — a task was created for it</td>
+<td>The tick that dispatched it</td>
+<td>No</td>
+</tr>
+<tr>
 <td><code>- [x]</code></td>
 <td>Done — the task <strong>completed</strong> (raised its PR)</td>
-<td>Marked at dispatch, then confirmed by the reconcile pass when the task completes</td>
+<td>The reconcile pass, when the task completes</td>
 <td>No</td>
 </tr>
 <tr>
@@ -3883,7 +3889,7 @@ markers:</p>
 <p>An item is only truly <em>done</em> when its task <strong>completed</strong> (raised its PR). Each
 tick's reconcile pass checks the dispatched items: a task that ended
 <strong>unsuccessfully</strong> — failed, cancelled, or closed after giving up (e.g. an
-infinite-rework guard trip) — has its line flipped from <code>- [x]</code> to <code>- [!]</code>
+infinite-rework guard trip) — has its line flipped from <code>- [~]</code> to <code>- [!]</code>
 (blocked). This way the item is neither silently skipped as done nor
 auto-retried into a storm: you flip <code>- [!]</code> → <code>- [ ]</code> by hand to retry once
 you've addressed the cause (granted a permission, fixed a flaky test, split a
@@ -3891,7 +3897,7 @@ too-big item), or delete the line if it's not worth retrying. (A task closed
 <em>after</em> a clean completion keeps its <code>- [x]</code> — only a failure indication flips
 it.) A task that can't <strong>publish</strong> its change — e.g. the forge rejected the
 push — is a separate case: it parks in <code>AWAITING_INPUT</code> with a mail-in patch
-attached and keeps its <code>- [x]</code>, so it waits on you rather than looping.</p>
+attached and keeps its <code>- [~]</code>, so it waits on you rather than looping.</p>
 <p>Agent-authored deposits always land as <code>- [?]</code>, never <code>- [ ]</code>, and there's no
 config knob to change that. A deposit's title and detail are agent-authored
 text, and once a <code>- [ ]</code> line is consumed it becomes a verbatim task prompt
@@ -3902,10 +3908,15 @@ structurally unreachable by autonomy until you edit the box yourself. That's
 the per-item approval gate: agent-authored text never becomes an autonomous
 prompt without a human decision.</p>
 <h3 id="granting-the-deposit-tool">Granting the deposit tool<a class="headerlink" href="#granting-the-deposit-tool" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="nt">permissions</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">allowedTools</span><span class="p">:</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"backlog_deposit"</span><span class="w">   </span><span class="c1"># plus the role's usual tools (file_read, run_shell, git_*, ...)</span>
+<p>Grant it to a role, in the project's swarm file:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">roles</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">coder</span>
+<span class="w">    </span><span class="nt">permissions</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">allowedTools</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"backlog_deposit"</span><span class="w">   </span><span class="c1"># plus the role's usual tools (file_read, run_shell, git_*, ...)</span>
 </code></pre></div>
+<p>The project file has a <code>permissions.allowedTools</code> list too. It is recorded but
+not enforced, so it neither grants nor withholds a tool.</p>
 <p>The agent calls it with a <code>kind</code> (<code>bug</code> | <code>optimisation</code> | <code>inefficiency</code> |
 <code>refactor</code>), a short <code>title</code>, a <code>detail</code>, and an optional <code>evidence</code> string.
 The daemon validates the fields, secret-scans the rendered line (a match is
@@ -3959,10 +3970,6 @@ looks like:</p>
 <span class="w">  </span><span class="nt">allowedTaskTypes</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"backlog"</span>
 
-<span class="nt">permissions</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">allowedTools</span><span class="p">:</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"backlog_deposit"</span>
-
 <span class="nt">backlogDeposits</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">maxPerTask</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
 </code></pre></div>
@@ -3972,7 +3979,7 @@ tool can propose <code>- [?]</code> items — but nothing consumes them yet. Fli
 turn into draft pull requests.</p>
 <p>If a <code>backlog-item</code> run exhausts its retries or hard-fails a step, it
 terminates with no PR opened. The next tick's reconcile pass finds the
-terminal-failed item and flips its box from <code>- [x]</code> to <code>- [!]</code> in the backlog
+terminal-failed item and flips its box from <code>- [~]</code> to <code>- [!]</code> in the backlog
 file, so nothing is silently lost — investigate, then flip it back to
 <code>- [ ]</code> to retry, or delete the line if it's not worth retrying.</p>
 <h2 id="refreshing-the-workspace-before-scheduled-work">Refreshing the workspace before scheduled work<a class="headerlink" href="#refreshing-the-workspace-before-scheduled-work" title="Permanent link">&para;</a></h2>

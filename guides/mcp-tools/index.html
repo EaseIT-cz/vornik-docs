@@ -3841,16 +3841,17 @@ control plane as a reviewable diff without leaking anything. A project-level
 server's name must also appear in the project's <code>permissions.secrets</code>.</p>
 <p><strong>Where a <code>secret://NAME</code> value comes from.</strong> Vornik reads the daemon's
 environment first (the files under <code>~/.config/vornik/secrets/</code>, loaded at
-start), then the <strong>operator credentials</strong>: values stored encrypted in the
-daemon's credential store. A server whose credential exists in neither is not
+start), then, on Enterprise Edition, the <strong>operator credentials</strong>: values
+stored encrypted in the daemon's credential store. A server whose credential exists in neither is not
 registered, and the MCP section of the control plane lists it under
 <strong>Waiting for credentials</strong>. Every server the daemon refuses to register, for
 this reason or another (an <code>auth:</code> block that does not resolve, a project
 entry that names a server <code>config.yaml</code> does not define), is also listed
 under <strong>Refused at registration</strong> with the reason. The daemon does not retry
 a refused server; fix the configuration and reload.</p>
-<p><strong>Adding a value without a shell</strong> (any install, and the only way on a hosted
-instance):</p>
+<p><strong>Adding a value to the credential store</strong> (Enterprise Edition; on Community
+Edition, set it in the daemon's environment. The console is the only way on a
+hosted instance):</p>
 <ul>
 <li><strong>Manage → Keys &amp; access → Credentials</strong> (<code>/ui/credentials</code>): enter the name and the
   value. The value is write-only: it is stored encrypted, never shown again,
@@ -3858,7 +3859,7 @@ instance):</p>
   with no restart. Remove or replace a value on the same page. On a hosted
   instance the owner opens it from the same Admin menu, which shows them only
   My account and Keys &amp; access.</li>
-<li><strong>From a shell</strong> (Enterprise Edition, as is the credential store):
+<li><strong>From a shell</strong>:
   <code>printf '%s' "$TOKEN" | vornikctl credential set NAME</code>
   with an admin-class key (<code>VORNIK_API_KEY</code>); <code>vornikctl credential list</code> and
   <code>remove NAME</code> do the rest. The value is read from standard input only, and
@@ -4041,8 +4042,9 @@ admin audit trail with who consented, to which resource, and with which scopes �
 never the token. That is what makes a grant auditable after the fact.</p>
 <h3 id="daemon-level-servers">Daemon-level servers<a class="headerlink" href="#daemon-level-servers" title="Permanent link">&para;</a></h3>
 <p>The same <code>auth:</code> block works in <code>config.yaml</code>'s <code>mcp.servers</code>. Note the
-difference in blast radius: a daemon-level server is reachable from <strong>every</strong>
-project, so a credential attached there shares one account with all of them.
+difference in blast radius: any project can use a daemon-level server by
+listing its name in its own <code>mcp.servers</code>, so a credential attached there shares
+one account with all of them.
 Prefer a project-scoped server for anything account-bearing.</p>
 <p>The control-plane MCP tab can edit <code>auth:</code> blocks directly. The project-config
 form has no auth fields, but it preserves a block you hand-wrote rather than
@@ -4083,9 +4085,30 @@ behaviour, but you probably want to know it happened, because the credential tha
 server uses may still permit whatever the new tool does.</p>
 <p>Vornik classifies every advertised tool as read-only or mutating at connect time,
 using the server's own <code>readOnlyHint</code> / <code>destructiveHint</code> annotations where it
-supplies them and the tool name otherwise. Anything it cannot recognise as a read
-is treated as mutating — the safe direction, since the tool nobody anticipated is
-exactly the one a denylist would miss.</p>
+supplies them and the tool name otherwise. By name, a tool is a read only when
+both are true:</p>
+<ul>
+<li>a read verb (<code>get</code>, <code>list</code>, <code>search</code>, <code>fetch</code>, ...) is one of the first three
+  words: <code>get_issue</code>, <code>drive_search</code>, <code>brave_web_search</code>;</li>
+<li>no word says it writes. <code>delete_search_index</code>, <code>mark_as_read</code>, <code>check_in</code> and
+  <code>search_flights_book</code> are mutating, and so is a tool that takes any SQL,
+  when it is recognised by name, such as <code>sql_query</code>.</li>
+</ul>
+<p>Everything else is treated as mutating, so a read with an unusual name
+(<code>pull_request_read</code>, <code>docs_export_markdown</code>) is too. To correct that, the server
+sets <code>readOnlyHint: true</code>. In your own projects you can also name the tool in
+<code>allowed_tools</code>, which exposes it whatever the verdict.</p>
+<p>In a project an assistant manages, a tool judged mutating is never approved as a
+read. The assistant can name it in <code>write_tools</code>; its workflows may then propose
+calls that you approve, but they never receive the result. For a tool that only
+reads, the server's <code>readOnlyHint: true</code> is the only way.</p>
+<p>After an update, a tool that was approved as a read and is now judged mutating
+stops running. <code>vornikctl doctor</code> names it under <code>agent_read_tools_rejudged</code>,
+and your paired phone shows it on the Approvals page. To use it again, the
+assistant removes the server and adds it again, and you approve it: as a read if
+the server now sets <code>readOnlyHint: true</code>, otherwise named in <code>write_tools</code>.
+Removing the server deletes its stored sign-in and suspends the standing grants
+that write through it.</p>
 <p>Names are split on separators <em>and</em> on camelCase, so <code>drive_search</code>,
 <code>calendar_listEvents</code> and <code>calendar.listEvents</code> are all read correctly. Servers
 mix these conventions freely and you do not get to choose which one yours uses.</p>
@@ -4102,7 +4125,9 @@ tool as safe without leaving a trace.</p>
 </code></pre></div>
 <p>With that set, the daemon <strong>refuses to register the server</strong> if it advertises a
 mutating tool while <code>allowed_tools</code> is empty — that combination means "expose
-everything", and everything now includes something destructive. If
+everything", and everything now includes something destructive. The error names the
+tools to add to <code>allowed_tools</code>. An update that judges names more strictly can
+cause this at the first start, for a server that connected before. If
 <code>allowed_tools</code> <em>is</em> set, registration proceeds and you get the warning, because
 the allow-list is already keeping the tool away from the model and taking a whole
 integration offline because an upstream release added a tool would be worse than
@@ -4152,9 +4177,12 @@ a person approved in <code>/inbox</code>. No broker role may hold them, a server
 be both <code>broker_read_only</code> and <code>broker_write</code>, and nothing executes unless
 the daemon runs with <code>broker.writes: on</code>.</p>
 <p>Vornik cannot check either claim. <code>broker_read_only</code> is your statement that the
-listed tools do not change anything. <code>operator_authored: true</code> says the server
-serves only content you wrote, and it is what lets a broker workflow skip the
-injection scan on its output. Leave it off for mail, web pages, tickets or
+listed tools do not change anything; a <a href="../../security-model/">mission</a> of the
+project may then call them too, with nobody watching, and it may run on a
+remote model, whose provider then receives what they return. (In a project an
+agent administers, a mission's own turns get no MCP tool.)</p>
+<p><code>operator_authored: true</code> says the server serves only content you wrote, and it
+is what lets a broker workflow skip the injection scan on its output. Leave it off for mail, web pages, tickets or
 anything else a stranger can write into.</p>
 <h2 id="throttling-tools-with-toolratelimits">Throttling tools with <code>toolRateLimits</code><a class="headerlink" href="#throttling-tools-with-toolratelimits" title="Permanent link">&para;</a></h2>
 <p>Some tools are expensive or sensitive — placing orders, scraping the web. Give

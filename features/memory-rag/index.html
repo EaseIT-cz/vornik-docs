@@ -2109,6 +2109,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#choosing-an-embedding-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing an embedding model
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3488,6 +3499,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#choosing-an-embedding-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing an embedding model
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3644,6 +3666,35 @@ endpoint embeddings really use — typically a local Ollama / TEI server),
 not the chat-provider model catalog. If no embedding endpoint is
 configured, embeddings fall back to the agent/chat endpoint and the chat
 catalog is checked instead.</p>
+<h3 id="choosing-an-embedding-model">Choosing an embedding model<a class="headerlink" href="#choosing-an-embedding-model" title="Permanent link">&para;</a></h3>
+<p>In this version Vornik stores 1024 numbers for each note, and a model must
+return exactly that many. <code>bge-m3</code> does.</p>
+<p>Some models return more. Setup accepts the Qwen3 (<code>qwen3-embedding</code>) and OpenAI
+(<code>text-embedding-3</code>) ones and asks them for 1024 numbers instead; it saves this
+as <code>memory.embedding_shorten: true</code>. <strong>Search is then somewhat less exact than
+the model could be.</strong> In our own test with a Qwen3 model, over 40 questions, the
+right document came first for 32 instead of 36, and was among the first five for
+37 instead of 38. <code>bge-m3</code>, which needs no shortening, came first for 34. We did
+not test the OpenAI models. So use a wide model because it is the one you have,
+not to get better search. Setup refuses other models that do not return 1024.
+Storing a wide model's numbers at full length is planned, not available yet;
+shortening will stay a choice.</p>
+<p><strong>After changing the model</strong>, notes already stored keep the old model's numbers,
+and searching them by meaning does not work well. Setup names the projects. When
+Vornik has restarted, run this for each of them, on the machine Vornik runs on
+(on a managed instance, ask your operator):</p>
+<div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>memory<span class="w"> </span>reembed<span class="w"> </span>--project<span class="w"> </span>&lt;id&gt;
+</code></pre></div>
+<p>A paid provider charges for it, so Vornik does not start it by itself. The
+command renews notes. The names of people and things in the knowledge graph keep
+the old model's numbers.</p>
+<p><strong>Notes that were never stored by meaning.</strong> If an earlier model did not fit,
+some notes may be parked: only word search finds them, setup does not name their
+projects, and Vornik does not retry all of them. After the restart, list a
+project's parked notes and send them again by their ids:</p>
+<div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>memory<span class="w"> </span>dlq<span class="w"> </span>list<span class="w"> </span>--project<span class="w"> </span>&lt;id&gt;
+vornikctl<span class="w"> </span>memory<span class="w"> </span>dlq<span class="w"> </span>replay<span class="w"> </span>&lt;note<span class="w"> </span>id&gt;<span class="w"> </span>&lt;note<span class="w"> </span>id&gt;
+</code></pre></div>
 <h2 id="the-memory-firewall">The memory firewall<a class="headerlink" href="#the-memory-firewall" title="Permanent link">&para;</a></h2>
 <p>The firewall is a deterministic, in-process check on the recall path — no LLM,
 no extra database round-trips. It runs independently of the <code>memory-rag</code> feature
