@@ -1891,6 +1891,8 @@
       
         
       
+        
+      
     
     
     
@@ -2146,7 +2148,35 @@
   <span class="md-ellipsis">
     
   
-    Forge — GitHub automation
+    Forge: work on GitHub and GitLab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/github/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forge on GitHub
   
 
     
@@ -5221,6 +5251,23 @@ reading.
   With the retention sweeper on, events are kept 7 days, and a stored push
   target and its bearer token are deleted 7 days after no push can still
   use them.
+- <strong>A person can preview a workflow before approving it.</strong> The preview is one
+  run, started only from a paired phone, with the reach the approval would grant
+  and only roles and connections already approved. It is built from what it may
+  use, so an effect nobody allowed does not exist in it:
+  - it has its own temporary database and files, deleted when it ends. A
+    proposed write is shown and never filed, and the assistant sees nothing;
+  - its container's key opens five API routes, only while the run lasts, and
+    only the models of the workflow's roles;
+  - it stops at a cost cap, after 10 minutes, or when the request is decided,
+    and it can neither approve nor change the request. A changed request has
+    no preview until the person starts a new one.
+  - <strong>Stays behind:</strong> one record without content (rows older than 90 days go
+    when the next preview starts), the usage of its model calls,
+    the hash of its revoked key, and what the services it read log themselves.
+  - <strong>Does not cover:</strong> a service that acts on a call it declares a read, a
+    result written to persuade the approver (the page says that a model wrote
+    it), and one model call past the cost cap.
 - <strong>A broker answer that asks the person something says so</strong>
   (<code>expects_reply</code>), so a voice client listens without its wake word. An
   agent that sets it through <code>define_workflow</code> widens what its workflow

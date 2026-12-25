@@ -2079,6 +2079,8 @@
       
         
       
+        
+      
     
     
     
@@ -2334,7 +2336,35 @@
   <span class="md-ellipsis">
     
   
-    Forge — GitHub automation
+    Forge: work on GitHub and GitLab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/github/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forge on GitHub
   
 
     
@@ -3975,7 +4005,9 @@ for what that PR looks like.</p>
 <p>That publish step needs an outbound repo to target — there's no inbound
 webhook naming one for backlog-originated work — so <code>backlog-item</code> also
 requires <code>github.repo</code> (and a working GitHub App installation; see
-<a href="../../features/forge/">Forge</a>) on the project. Setting <code>autonomy.workflow_id</code>
+<a href="../../features/forge/">Forge</a>) on the project. It works on GitHub only: on a
+GitLab project the step cannot name a repository, and <code>vornikctl doctor</code> says
+so. Setting <code>autonomy.workflow_id</code>
 to a workflow that doesn't exist is loud, not silent: it's flagged at config
 load/reload, and the tick itself skips (recorded, not a silent fallback to
 the default workflow) rather than guessing. The skip is recorded with outcome

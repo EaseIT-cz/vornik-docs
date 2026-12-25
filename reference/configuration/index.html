@@ -1891,6 +1891,8 @@
       
         
       
+        
+      
     
     
     
@@ -2146,7 +2148,35 @@
   <span class="md-ellipsis">
     
   
-    Forge — GitHub automation
+    Forge: work on GitHub and GitLab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/github/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forge on GitHub
   
 
     
@@ -10438,6 +10468,27 @@
 <td>int</td>
 <td>—</td>
 <td>Highest max_tool_iterations define_swarm may set on an agent role (default 120). It caps the role's base budget; with tool_budget.enabled the executor may scale that base by up to tool_budget.max_factor. A value above the role's current one (30 when unset) needs approval on an approver device.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>agent_admin.previews_enabled</code></td>
+<td>bool</td>
+<td>—</td>
+<td>Offer Preview on the phone page of a workflow that waits for approval: one run on the user's data that files and sends nothing, and of which only a record without content stays. On by default; only a person with an approver device can start one, and it needs api.auth_enabled. Set false to remove it.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>agent_admin.preview_usd</code></td>
+<td>float</td>
+<td>—</td>
+<td>Most a preview may spend on model calls, in USD (default 0.50, at most 5). Checked before each call, so one call can pass it. A model without a price counts as 0; a preview also stops after 10 minutes.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>agent_admin.previews_per_day</code></td>
+<td>int</td>
+<td>—</td>
+<td>Previews an agent's namespace may have in any 24 hours, counted when they start (default 5).</td>
 <td>—</td>
 </tr>
 </tbody>

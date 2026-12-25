@@ -11,7 +11,7 @@
         <link rel="canonical" href="https://docs.vornik.io/features/gitlab/">
       
       
-        <link rel="prev" href="../forge/">
+        <link rel="prev" href="../github/">
       
       
         <link rel="next" href="../companion/">
@@ -1893,6 +1893,8 @@
       
         
       
+        
+      
     
     
     
@@ -2148,7 +2150,35 @@
   <span class="md-ellipsis">
     
   
-    Forge — GitHub automation
+    Forge: work on GitHub and GitLab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../github/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forge on GitHub
   
 
     
@@ -2229,17 +2259,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-works-and-what-does-not-yet" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        What works, and what does not yet
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#setting-it-up" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2247,6 +2266,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Setting it up">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#labels-that-start-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Labels that start work
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2332,6 +2368,28 @@
     <span class="md-ellipsis">
       
         A self-managed instance on a private network
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-gitlab-refuses-a-push" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When GitLab refuses a push
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-was-tested" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What was tested
       
     </span>
   </a>
@@ -3484,17 +3542,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-works-and-what-does-not-yet" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        What works, and what does not yet
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#setting-it-up" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3502,6 +3549,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Setting it up">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#labels-that-start-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Labels that start work
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3594,6 +3658,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#when-gitlab-refuses-a-push" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When GitLab refuses a push
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-was-tested" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What was tested
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#limits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3622,88 +3708,46 @@
 
 
 <h1 id="forge-on-gitlab">Forge on GitLab<a class="headerlink" href="#forge-on-gitlab" title="Permanent link">&para;</a></h1>
-<p>Vornik reviews GitLab merge requests and turns labelled GitLab issues into
-merge requests, on gitlab.com or a self-managed instance. It reaches GitLab
-with a project or group access token and receives GitLab's webhooks on the
-same endpoint as any other webhook source. Measured against GitLab CE 19.7.0.</p>
-<h2 id="what-works-and-what-does-not-yet">What works, and what does not yet<a class="headerlink" href="#what-works-and-what-does-not-yet" title="Permanent link">&para;</a></h2>
+<p>Vornik works with gitlab.com and with GitLab servers of your own. It reaches GitLab with a project or group access
+token, and GitLab's webhooks come in on the same endpoint as those of any other source. This page is the set-up and what differs
+from GitHub. What Vornik does with issues and merge requests, and
+<a href="../forge/#what-each-forge-can-do">what each forge can do</a>, is on <a href="../forge/">Forge</a>.</p>
+<p><strong>Not there yet:</strong> weekly issue grooming, draft merge requests from a backlog file, and signing in from a GitLab pipeline with an
+OIDC token. A pipeline that calls Vornik needs a Vornik API key. <code>vornikctl doctor</code> names each setting of a project that GitLab cannot serve (<code>forge_features</code>).</p>
+<h2 id="setting-it-up">Setting it up<a class="headerlink" href="#setting-it-up" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p><strong>Create an access token.</strong> In the GitLab project (or its group):
+    <em>Settings → Access tokens</em>, role <strong>Developer</strong> or higher. Scopes:</p>
 <table>
 <thead>
 <tr>
-<th>Capability</th>
-<th>GitLab today</th>
+<th>Scope</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Review a merge request when it opens, gets new commits, or leaves draft</td>
-<td>yes</td>
+<td><code>api</code></td>
+<td>reviews, comments, merge requests, issues, pipelines and their artifacts. GitLab has no narrower scope that can write these</td>
 </tr>
 <tr>
-<td>Incremental re-review of the commits since the last review</td>
-<td>yes</td>
-</tr>
-<tr>
-<td>Findings on the diff lines they are about</td>
-<td>yes, as discussions</td>
-</tr>
-<tr>
-<td>Approve, or withdraw Vornik's approval on request changes</td>
-<td>yes, where your GitLab allows it</td>
-</tr>
-<tr>
-<td>A labelled issue becomes a branch and a merge request</td>
-<td>yes</td>
-</tr>
-<tr>
-<td>Comment commands (<code>@&lt;handle&gt; review</code>, <code>full review</code>, <code>pause</code>, <code>resume</code>)</td>
-<td>yes, from members with the Developer role or higher</td>
-</tr>
-<tr>
-<td>Answers to a comment that mentions the bot</td>
-<td>yes, in the same thread, with a reply workflow</td>
-</tr>
-<tr>
-<td>Pipeline outcomes in reviews (failed jobs, a pipeline artifact)</td>
-<td>yes, from pipelines of the merge request or of its branch</td>
-</tr>
-<tr>
-<td>Vornik's status on the commit</td>
-<td>yes, as a commit status (no line annotations: findings are discussions)</td>
-</tr>
-<tr>
-<td>A <a href="../../guides/missions/">mission</a> lists open issues, opens a draft merge request for one, and works on its comments and failed jobs</td>
-<td>yes, when switched on</td>
-</tr>
-<tr>
-<td>Agents read issues, and comment on them, label them and close duplicates</td>
-<td>yes, each write when switched on</td>
-</tr>
-<tr>
-<td>Weekly issue grooming</td>
-<td>not yet</td>
+<td><code>write_repository</code></td>
+<td>pushing a branch</td>
 </tr>
 </tbody>
 </table>
-<p>The rules that decide when a review runs (drafts, pauses, re-reviews) are
-the ones <a href="../forge/">Forge on GitHub</a> describes; GitLab's events are mapped
-onto them.</p>
-<h2 id="setting-it-up">Setting it up<a class="headerlink" href="#setting-it-up" title="Permanent link">&para;</a></h2>
-<ol>
-<li><strong>Create an access token.</strong> In the GitLab project (or its group):
-   <em>Settings → Access tokens</em>, role <strong>Developer</strong> or higher, scopes <strong>api</strong>
-   and <strong>write_repository</strong>. A project or group token is better than a
-   personal one: its user is a bot, so Vornik's own notes never trigger a
-   review.</li>
-<li><strong>Give the token to the daemon</strong> by name. Put it in a file under the
-   daemon's secrets directory (<code>~/.config/vornik/secrets/</code>, for example
-   <code>gitlab.env</code>):</li>
-</ol>
+<p>Vornik needs both; it warns at start when one is missing. It needs no <code>sudo</code>, <code>admin_mode</code> or registry scope. A project or group token is better than a
+personal one: its user is a bot, so Vornik's own notes never trigger a
+review. A token expires on the date you set; Vornik does not renew it. Put the new one under the same name. With an expired token a push is retried and fails again; no patch is shown.
+2. <strong>Give the token to the daemon</strong> by name. Put it in a file under the
+daemon's secrets directory (<code>~/.config/vornik/secrets/</code>, for example
+<code>gitlab.env</code>):</p>
 <div class="highlight"><pre><span></span><code>GITLAB_TOKEN=glpat-...
 </code></pre></div>
-<ol>
-<li><strong>Configure the project:</strong></li>
-</ol>
+</li>
+<li>
+<p><strong>Configure the project:</strong></p>
 <div class="highlight"><pre><span></span><code><span class="nt">forge</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">provider</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gitlab</span>
 <span class="w">  </span><span class="nt">gitlab</span><span class="p">:</span>
@@ -3718,20 +3762,53 @@ onto them.</p>
 <span class="w">      </span><span class="nt">change_request_workflow_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">review</span>
 <span class="w">      </span><span class="nt">workflow_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fix-issue</span>
 </code></pre></div>
-<p>Name the project's full path in <code>repos</code>, nested groups included. A
-   GitLab project block names no repository, so without <code>repos</code> the source
-   accepts events for every project a group-level webhook sends, and the
-   daemon warns about it at startup.
+<p><code>review</code> and <code>fix-issue</code> stand for your own workflows. Name the project's full path in <code>repos</code>, nested groups included. A
+GitLab project block names no repository, so without <code>repos</code> the source
+accepts events for every project a group-level webhook sends, and the
+daemon warns about it at startup.
 4. <strong>Add the webhook in GitLab:</strong> <em>Settings → Webhooks</em>. URL:
-   <code>https://&lt;your daemon&gt;/api/v1/webhooks/&lt;projectId&gt;/gitlab</code>. Triggers:
-   <strong>Merge request events</strong>, <strong>Comments</strong>, <strong>Issues events</strong>, and
-   <strong>Pipeline events</strong> for pipeline outcomes. Give the hook
-   a <strong>signing token</strong> (<code>whsec_</code> followed by a base64 key; the API field is
-   <code>signing_token</code>) and put the same value in the daemon's secrets as
-   <code>GITLAB_WEBHOOK_SIGNING_TOKEN</code>. Keep SSL verification on.</p>
+<code>https://&lt;your daemon&gt;/api/v1/webhooks/&lt;projectId&gt;/gitlab</code>; the last part is the source's <code>name</code>. Triggers:</p>
+<table>
+<thead>
+<tr>
+<th>Trigger</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Merge request events</td>
+<td>reviews</td>
+</tr>
+<tr>
+<td>Comments</td>
+<td>commands and mentions</td>
+</tr>
+<tr>
+<td>Issues events</td>
+<td>labelled issues</td>
+</tr>
+<tr>
+<td>Pipeline events</td>
+<td>pipeline outcomes</td>
+</tr>
+</tbody>
+</table>
+<p>Leave out "Confidential issues events", unless Vornik may work on confidential issues too. Give the hook a <strong>signing token</strong> (<code>whsec_</code> followed by a base64 key; the API field is
+<code>signing_token</code>) and put the same value in the daemon's secrets as
+<code>GITLAB_WEBHOOK_SIGNING_TOKEN</code>. Keep SSL verification on.
+5. <strong>Make the project's clone readable.</strong> Vornik fetches a merge request with the clone's own credentials, not with the access
+token. For a private project give the clone an SSH key or a credential helper that can read it.
+6. <strong>Check it.</strong> Start the daemon and read its log: it says for each project whether push and issue access were verified. Then run
+<code>vornikctl doctor</code>.</p>
+</li>
+</ol>
 <p>At startup the daemon checks the token: valid, active, and carrying both
 scopes. An instance that does not answer that check leaves the scopes
 unchecked rather than failing the project.</p>
+<h3 id="labels-that-start-work">Labels that start work<a class="headerlink" href="#labels-that-start-work" title="Permanent link">&para;</a></h3>
+<p>Any label starts the source's <code>workflow_id</code>. With <code>enhancement</code>, <code>feature</code> or <code>feature-request</code> the branch is
+<code>feat/issue-&lt;n&gt;</code>; with <code>bug</code> or any other label it is <code>fix/issue-&lt;n&gt;</code>. Details: <a href="#a-labelled-issue-starts-work">A labelled issue starts work</a>.</p>
 <h2 id="how-a-review-appears">How a review appears<a class="headerlink" href="#how-a-review-appears" title="Permanent link">&para;</a></h2>
 <p>Each finding becomes a discussion on the diff line it is about, on the
 version of the merge request the review read. The summary is one comment.
@@ -3789,7 +3866,7 @@ draft merge request with its change. Off by default:</p>
 <span class="w">    </span><span class="nt">repos</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">acme/team/app</span><span class="p p-Indicator">]</span><span class="w">        </span><span class="c1"># the full path, all groups included</span>
 <span class="w">    </span><span class="nt">open_change_requests</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
-<p>The rules are those of <a href="../forge/#issues-a-mission-works-on">Forge on GitHub</a>. On GitLab:</p>
+<p>The rules are those of <a href="../forge/#issues-a-mission-works-on">Forge</a>. On GitLab:</p>
 <ul>
 <li><strong>What you need.</strong> An access token with the Developer role and the scopes <code>api</code> and
   <code>write_repository</code>. The project's clone has this GitLab project as its <code>origin</code>, by <code>https</code> or SSH;
@@ -3812,7 +3889,7 @@ draft merge request with its change. Off by default:</p>
 <p>A pipeline of a mission's branch runs a model's code with the variables that branch may see. Keep
 secrets in protected variables: a mission's branch is not protected.</p>
 <h2 id="issue-tools-for-agents">Issue tools for agents<a class="headerlink" href="#issue-tools-for-agents" title="Permanent link">&para;</a></h2>
-<p>The issue tools of <a href="../forge/#issue-triage-through-the-app">Forge on GitHub</a> work on GitLab with the same keys
+<p>The issue tools of <a href="../forge/#issue-tools-for-agents">Forge</a> work on GitLab with the same keys
 under <code>forge.issues</code> and the same rules: a role gets a tool only when you list it, every write is
 off until you switch it on, and <code>writes_without_approval: true</code> is your word that text from an issue may
 steer them. Name the full project path in <code>repos</code>. On GitLab:</p>
@@ -3827,8 +3904,8 @@ steer them. Name the full project path in <code>repos</code>. On GitLab:</p>
   grooming and are not available.</li>
 </ul>
 <h2 id="pipeline-outcomes">Pipeline outcomes<a class="headerlink" href="#pipeline-outcomes" title="Permanent link">&para;</a></h2>
-<p>Turn on <code>forge.ci</code> (the keys are on <a href="../forge/">Forge on GitHub</a>, "Reading
-CI outcomes"; they behave the same). A finished pipeline is recorded, a
+<p>Turn on <code>forge.ci</code> (the keys are on <a href="../forge/#reading-ci-outcomes">Forge</a> and
+behave the same). A finished pipeline is recorded, a
 failed one triggers a review of its merge request, and the review shows
 the failing jobs. Three GitLab differences:</p>
 <ul>
@@ -3895,6 +3972,43 @@ link-local and cloud metadata addresses stay refused, and only private
 ranges (10/8, 172.16/12, 192.168/16, fc00::/7, 100.64/10) can be listed.
 When GitLab sends a download (a job's log or artifact) to another host, Vornik asks
 that host once, over <code>https</code>, without the token. No other redirect is followed.</p>
+<h2 id="when-gitlab-refuses-a-push">When GitLab refuses a push<a class="headerlink" href="#when-gitlab-refuses-a-push" title="Permanent link">&para;</a></h2>
+<p>The task stops with GitLab's answer and the change as a patch.</p>
+<table>
+<thead>
+<tr>
+<th>GitLab says</th>
+<th>Reason shown</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"You are not allowed to push code to this project"</td>
+<td>permission</td>
+<td>give the token the role Developer and the scope <code>write_repository</code>, then resume the task</td>
+</tr>
+<tr>
+<td>"You are not allowed to push code to protected branches on this project"</td>
+<td>protected</td>
+<td>your protected-branch rules cover Vornik's branches (<code>fix/…</code>, <code>feat/…</code>, <code>mission/…</code>): exclude them, or apply the patch yourself</td>
+</tr>
+<tr>
+<td>a push rule or another server hook refused it, for example the form of the commit message</td>
+<td>other</td>
+<td>read the answer; change the rule, or apply the patch yourself</td>
+</tr>
+</tbody>
+</table>
+<p>A merge request that conflicts with its target is opened as it is. GitLab shows the conflict; Vornik does not resolve it.</p>
+<h2 id="what-was-tested">What was tested<a class="headerlink" href="#what-was-tested" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>On a real GitLab (CE 19.7.0, a server of our own):</strong> the webhook events and signatures, the check of a project token, reading and comparing diffs, discussions on
+  lines, approving and withdrawing, answers in a thread, pipelines with their jobs and artifacts, and the commit status. The answers were recorded, and the tests replay them.</li>
+<li><strong>Only against a fake server, built from GitLab's documentation:</strong> the issue tools, a mission's work on issues and drafts, reading a job's log, and the two
+  push refusals about protected branches and project access.</li>
+<li><strong>Not tested:</strong> gitlab.com, the paid editions with their approval and push rules, and a whole run on a live GitLab from the event to the merge request.</li>
+</ul>
 <h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
 <ul>
 <li>One token per project block; there is no app-style routing across many

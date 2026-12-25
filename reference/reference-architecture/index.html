@@ -1891,6 +1891,8 @@
       
         
       
+        
+      
     
     
     
@@ -2146,7 +2148,35 @@
   <span class="md-ellipsis">
     
   
-    Forge — GitHub automation
+    Forge: work on GitHub and GitLab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/github/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forge on GitHub
   
 
     
@@ -4436,7 +4466,7 @@ sentence, and the status column says where those differ.</p>
 <td>TZ-2</td>
 <td>An agent on a daemon-only role reaches only the daemon socket routes on the agent allowlist; every other path is a 404.</td>
 <td><code>TestAgentSocketRoutes_AllowlistIsExact</code>; <code>TestAgentSocketAllowlist_CoversEveryAgentImageCall</code>; <code>TestUnixSocket_AdminAPIRouteRefused</code></td>
-<td><strong>SCOPED</strong>: daemon-only roles. An egress role reaches the TCP API with its project-scoped key, and no route allowlist applies there</td>
+<td><strong>SCOPED</strong>: daemon-only roles. An egress role reaches the TCP API with its project-scoped key. With API authentication on, that key opens only the same agent routes and gets a 403 elsewhere; the tests named here do not pin that part</td>
 </tr>
 <tr>
 <td>TZ-3</td>

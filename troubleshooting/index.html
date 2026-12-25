@@ -1891,6 +1891,8 @@
       
         
       
+        
+      
     
     
     
@@ -2146,7 +2148,35 @@
   <span class="md-ellipsis">
     
   
-    Forge — GitHub automation
+    Forge: work on GitHub and GitLab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/github/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forge on GitHub
   
 
     
@@ -3434,6 +3464,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#a-step-went-around-in-circles-or-used-all-its-tool-calls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A step went around in circles, or used all its tool calls
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#resume-a-failed-task-part-way" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3843,6 +3884,17 @@
     <span class="md-ellipsis">
       
         A task failed instantly
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-step-went-around-in-circles-or-used-all-its-tool-calls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A step went around in circles, or used all its tool calls
       
     </span>
   </a>
@@ -4266,6 +4318,18 @@ vornikctl<span class="w"> </span>execution<span class="w"> </span>inspect<span c
 </code></pre></div>
 <p>The usual causes: a missing container image, a mount path that does not
 exist, or a permission problem in the container runtime.</p>
+<h3 id="a-step-went-around-in-circles-or-used-all-its-tool-calls">A step went around in circles, or used all its tool calls<a class="headerlink" href="#a-step-went-around-in-circles-or-used-all-its-tool-calls" title="Permanent link">&para;</a></h3>
+<p>A model can read the same files again and again. When reading and searching keeps
+returning what the step has already seen at least twice, with nothing changed in
+between, Vornik says so in the result from the 5th such call. At the 20th it takes the
+tools away and asks for the answer. The step's outcome is then <code>degenerate_loop</code>. A step
+that uses its whole tool-call budget is also asked for its answer; its outcome is
+<code>iteration_exhausted</code>.</p>
+<p>In both cases a step that must write a file (<code>require_output_glob</code>) and has not gets up
+to two more turns in which it can only write that file.</p>
+<p>If one role ends this way often, give it a smaller question, name the files it needs in
+the prompt, or give the role a stronger model. Raise its tool-call budget only for
+<code>iteration_exhausted</code>; it does not help a step that circles.</p>
 <h3 id="resume-a-failed-task-part-way">Resume a failed task part-way<a class="headerlink" href="#resume-a-failed-task-part-way" title="Permanent link">&para;</a></h3>
 <p>On the task's page in the web UI, <strong>Retry</strong> re-runs a failed execution. A
 multi-step workflow can resume from the step that failed.</p>

@@ -2061,6 +2061,8 @@
       
         
       
+        
+      
     
     
     
@@ -2316,7 +2318,35 @@
   <span class="md-ellipsis">
     
   
-    Forge — GitHub automation
+    Forge: work on GitHub and GitLab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/github/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forge on GitHub
   
 
     
@@ -3830,7 +3860,8 @@ and <strong>End mission</strong>.</p>
   the finished jobs is what this mission cost with all its jobs. Work on a self-hosted model counts at
   the price you set for the model. A model without a price counts as $0.</li>
 <li><strong>A result</strong> says which pull request the job opened or added to, or "nothing opened" when it found
-  nothing to change. Whether the pull request was merged since is on its own page.</li>
+  nothing to change. "Work not published" means that it made commits and opened no draft; open
+  the line to read how many and where they are. Whether the pull request was merged since is on its own page.</li>
 <li><strong>A question</strong> says first what the mission needs, then the answers you can give and why it
   asks. A click on an answer writes it into the box; nothing is sent before you press <strong>Send</strong>.
   You can always answer in your own words.</li>
@@ -3853,8 +3884,8 @@ another model by itself: when its model fails three turns in a row, it asks you.
 <h2 id="let-it-work-on-github-or-gitlab-issues">Let it work on GitHub or GitLab issues<a class="headerlink" href="#let-it-work-on-github-or-gitlab-issues" title="Permanent link">&para;</a></h2>
 <p>With <code>forge.issues.open_change_requests</code> on, a mission can give a task an open,
 unassigned issue, and the task opens a <strong>draft</strong> pull request with its change. You review
-and merge it. Setup and limits: <a href="../../features/forge/#issues-a-mission-works-on">GitHub</a>,
-<a href="../../features/gitlab/#issues-a-mission-works-on">GitLab</a>. On GitLab a pull request is a merge
+and merge it. Setup and limits: <a href="../../features/forge/#issues-a-mission-works-on">both</a>,
+<a href="../../features/github/#issues-a-mission-works-on">GitHub</a>, <a href="../../features/gitlab/#issues-a-mission-works-on">GitLab</a>. On GitLab a pull request is a merge
 request, and a check is a pipeline job.</p>
 <p>The mission finds the next issue itself: it can list the open issues that nobody is
 assigned to and that no earlier task of the project worked on, the oldest first. Tell it in
@@ -3875,6 +3906,15 @@ pushed to the draft's branch, or the mission has already worked on this draft th
 answers in no review thread and resolves none.</p>
 <p>Allow only workflows that end in the step <code>forge.open_change_request</code> (<code>missions.workflows</code>),
 or other tasks will leave their change in the project's clone.</p>
+<p><strong>When the first step asks whether the bug is still there,</strong> tell it what to compare with. A
+job that is repeated starts at the work it already did, so the folder can hold its own fix.
+Write, for example: "Judge the bug by <code>origin/main</code> (<code>git show origin/main:&lt;file&gt;</code>), not by the
+files in the folder. When the prompt has a section EARLIER_WORK, check that work and go on with
+it." Use your default branch's name. On a draft, the job works on the draft's change, so the
+question does not apply.</p>
+<p>A job can still end without a draft although it made a change. Then Vornik counts the commits it
+kept and tells the mission, and you on the job's page, how many were not published and where they
+are. Nothing publishes them by itself, because the workflow's review may not have seen them.</p>
 <h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

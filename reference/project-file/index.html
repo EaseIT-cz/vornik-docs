@@ -1891,6 +1891,8 @@
       
         
       
+        
+      
     
     
     
@@ -2146,7 +2148,35 @@
   <span class="md-ellipsis">
     
   
-    Forge — GitHub automation
+    Forge: work on GitHub and GitLab
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../features/github/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forge on GitHub
   
 
     
@@ -3985,7 +4015,7 @@
 <tr>
 <td><code>webhooks.sources[].reply_workflow_id</code></td>
 <td>string</td>
-<td>Workflow that answers a comment mentioning the bot without a command; its last step posts the answer in the comment's thread. Only authors with Developer standing (on GitLab) get an answer. Empty filters such mentions, as before.</td>
+<td>Workflow that answers a comment mentioning the bot without a command; its last step posts the answer in the comment's thread. Only authors with Developer standing get an answer. GitLab only: on GitHub the App channel answers mentions and this key does nothing. Empty filters such mentions, as before.</td>
 </tr>
 <tr>
 <td><code>webhooks.sources[].change_request_workflow_id</code></td>
@@ -4130,7 +4160,7 @@
 <tr>
 <td><code>forge.provider</code></td>
 <td>string</td>
-<td>Forge provider to use for this project: github, gitlab, or gitea.</td>
+<td>Forge provider to use for this project: github or gitlab. Any other value is refused.</td>
 </tr>
 <tr>
 <td><code>forge.github.use_registration</code></td>
