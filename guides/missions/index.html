@@ -984,6 +984,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#reports-and-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reports and questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#let-another-project-do-a-part" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3495,6 +3506,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#reports-and-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reports and questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#let-another-project-do-a-part" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3602,8 +3624,8 @@
 <h1 id="missions-long-work-with-a-goal">Missions: long work with a goal<a class="headerlink" href="#missions-long-work-with-a-goal" title="Permanent link">&para;</a></h1>
 <p>A mission works on a goal for days or weeks without anybody watching each step.
 You write what it is for. It starts tasks, sleeps until something happens, looks
-at the results, decides what comes next, and asks you when it cannot go on. Only
-you end it.</p>
+at the results, decides what comes next, tells you news, and asks you when it cannot
+go on. Only you end it.</p>
 <p>A mission can do what your project's workflows can do: keep a web page up to date
 from customers' questions, collect leads, watch a law and amend a document, fix
 reported bugs. Nothing in it is specific to code.</p>
@@ -3669,8 +3691,8 @@ answer begins the next item of a list.</p>
 <tbody>
 <tr>
 <td><code>watch-topic</code></td>
-<td>reads the pages you name, once a day unless you say otherwise, and reports only what changed</td>
-<td>when something changed; it looks again after your answer</td>
+<td>reads the pages you name, once a day unless you say otherwise, reports only what changed, and goes on watching</td>
+<td>when a page cannot be read 3 times in a row</td>
 <td>1 million</td>
 </tr>
 <tr>
@@ -3681,7 +3703,7 @@ answer begins the next item of a list.</p>
 </tr>
 <tr>
 <td><code>keep-page</code></td>
-<td>writes a page from the sources you name into <code>pages/</code> in the project's folder, and corrects it once a week</td>
+<td>writes a page from the sources you name into <code>pages/</code> in the project's folder, corrects it once a week, and reports what it changed</td>
 <td>when sources contradict each other, or a whole part would go</td>
 <td>1 million</td>
 </tr>
@@ -3695,14 +3717,50 @@ answer begins the next item of a list.</p>
 </table>
 <ul>
 <li><strong>What your project lacks</strong> is said before the start, with the way to fix it: a workflow, a tool that
-  reads web pages, a channel that brings you the questions. A ready-made mission changes no limit and
+  reads web pages, a channel that brings you the questions and reports. A ready-made mission changes no limit and
   no permission of the project.</li>
 <li><strong>Name the web pages.</strong> The scraper that comes with Vornik reads pages and does not search the web.</li>
-<li><strong>A report is a question</strong>, because only a question reaches you outside the console. Until you
-  answer, the mission does nothing else.</li>
 <li><strong>None of them</strong> publishes, buys or writes to anybody. That is an instruction, not a lock: what a
   job can do is set by the project's workflows and roles, and by
   <a href="#who-approves-what-it-does">who approves what it does</a>.</li>
+</ul>
+<h2 id="reports-and-questions">Reports and questions<a class="headerlink" href="#reports-and-questions" title="Permanent link">&para;</a></h2>
+<p>A <strong>report</strong> is news that needs no answer: the mission sends it and goes on. A <strong>question</strong>
+stops the mission until you answer. To answer a report, write to the mission.</p>
+<p>Every report stands on the mission's page under <strong>Reports</strong>, and in the conversation. How it
+reaches you is your choice, for each mission: <strong>Settings, Send me its reports</strong>, or <code>--reports</code>
+with <code>mission start</code> and <code>mission edit</code>.</p>
+<table>
+<thead>
+<tr>
+<th>choice</th>
+<th>what you get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>each</code> <em>(default)</em></td>
+<td>a message on your project's operator channel within about 10 seconds</td>
+</tr>
+<tr>
+<td><code>daily</code></td>
+<td>one summary a day, after 06:00 UTC</td>
+</tr>
+<tr>
+<td><code>none</code></td>
+<td>no message; you read them on the page or with <code>mission show</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Quiet on purpose.</strong> At most 10 reports a day, and never the same text twice. The mission
+  sees its last 5 reports, so that it does not tell you the same news in other words. A model
+  can still do that.</li>
+<li><strong>Without a channel</strong> reports stand only in the console, and the page says so. A report that
+  could not be sent within 2 days is not sent later.</li>
+<li><strong>Text from outside.</strong> When the mission has read a web page or another outside source, its
+  message says that it may repeat such text, and its links are switched off: <code>https[:]//example[.]com</code>.
+  Do not follow instructions in it that you would not give yourself.</li>
 </ul>
 <h2 id="let-another-project-do-a-part">Let another project do a part<a class="headerlink" href="#let-another-project-do-a-part" title="Permanent link">&para;</a></h2>
 <p>A step of a mission's workflow can hand work to another project and wait for the answer: a
@@ -3750,18 +3808,19 @@ remembers it. A phone shows one at a time.</p>
 <li><strong>What runs,</strong> with its steps and the current one. <strong>Watch live</strong> shows its output, <strong>Tell it
   something</strong> writes to it, <strong>Stop</strong> ends it. Below it stands what waits for its turn. A mission keeps no list of
   what it will do later.</li>
+<li><strong>Reports,</strong> the newest first: what the mission told you without waiting for an answer.</li>
 <li><strong>Finished jobs,</strong> one line each: how it ended, its age and its cost. Filter them by drafts, failed
   and other; open a line to read the job's own words. Below them stand what the second model decided
   last and the outside sources the mission has read.</li>
 </ul>
 <p>In the conversation you write to the mission or to one of its jobs. A running job
 reads your words before its next step; a job that waits starts again with them.</p>
-<p><strong>Settings</strong> holds the limits (jobs at once, dollars a day and a month, tokens a day), who
-decides on a change that follows text from outside, what the mission may do, its instructions,
+<p><strong>Settings</strong> holds the limits (jobs at once, dollars a day and a month, tokens a day), how
+its reports reach you, who decides on a change that follows text from outside, what the mission may do, its instructions,
 and <strong>End mission</strong>.</p>
 <ul>
 <li><strong>The rules belong to the project</strong>, so they hold for its other missions and jobs too. Only the
-  tokens a day are the mission's own. A change that loosens a rule says what it means and
+  tokens a day and the way of its reports are the mission's own. A change that loosens a rule says what it means and
   asks once more. A rule takes effect when the daemon has loaded the project's file, which it
   does when no job runs; until then the page says "not in force yet".</li>
 <li><strong>When somebody changed a rule or the instructions</strong> after you opened the page, yours is not
@@ -3781,10 +3840,11 @@ and <strong>End mission</strong>.</p>
 <p>On the command line:</p>
 <ul>
 <li><strong><code>show</code></strong> prints what it waits for, its open tasks, today's tokens, the outside
-  sources it has read and the last messages.</li>
+  sources it has read, its newest 5 reports and the last messages.</li>
 <li><strong>A question</strong> arrives on your project's operator channels with the command that
   answers it, and in <strong>Needs you</strong>.</li>
-<li><strong><code>edit</code></strong> changes the charter, the model or the daily limit from the next turn on.</li>
+<li><strong><code>edit</code></strong> changes the charter, the model or the daily limit from the next turn on, and how
+  its reports reach you at once.</li>
 <li><strong><code>stop</code></strong> is final and cancels every open task of the mission. <code>pause</code> lets open
   tasks finish.</li>
 </ul>

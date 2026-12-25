@@ -4292,8 +4292,11 @@ operator decided it needs, and a model sees only what reaches its container.</p>
   (<code>missions.enabled</code>). A mission runs a model again and again with nobody
   watching. Reading, starting, editing, answering, pausing and stopping one takes
   operator access; an agent's key and a project's key are refused. Its turn
-  can start and cancel its own tasks, ask the operator and read; it cannot
-  send, publish or reach another project. Its tasks
+  can start and cancel its own tasks, ask the project's operators, report to them and read; it
+  cannot send to anybody else, publish or reach another project. A report goes to the
+  channel a question goes to, at most 10 a day. Likely secrets are removed from both. After
+  the mission has read an outside source, both say that they may repeat its text, and
+  addresses, mentions and commands in them are written so that a chat does not make them live. Its tasks
 stay in the project too, unless the project lists others in <code>missions.call_projects</code> (none
 by default) and those accept its calls. A called task runs with its own project's rights
 and budget, counts toward the mission's tokens and stops with it, and what it read from

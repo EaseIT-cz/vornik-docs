@@ -3758,10 +3758,10 @@ caching in their AWS model cards. The Qwen models marked on OpenRouter are
 provider, not a generic HTTP endpoint.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">chat</span><span class="p">:</span>
 <span class="w">  </span><span class="c1"># Off by default. Recommended value: "auto".</span>
-<span class="w">  </span><span class="c1">#   "auto"   - cache the system prompt and the conversation automatically.</span>
-<span class="w">  </span><span class="c1">#   "prefix" - only cache requests the caller explicitly marks.</span>
+<span class="w">  </span><span class="c1">#   "auto" - cache the system prompt and the conversation automatically.</span>
 <span class="w">  </span><span class="nt">prompt_cache_mode</span><span class="p">:</span><span class="w"> </span><span class="s">"auto"</span>
 </code></pre></div>
+<p>The old value <code>prefix</code> still loads and means <code>auto</code>.</p>
 <p>It is safe to turn on globally: a provider that takes no marks is sent none.
 Writing to the cache on Claude, or on Qwen through OpenRouter, costs 1.25 times
 the normal input price and reading costs less than the normal price, so the
@@ -3793,9 +3793,11 @@ use the key. If a Claude subscription is also enabled, it keeps them; to use
 the key instead, add <code>{ prefix: "claude-", kind: "anthropic" }</code> under
 <code>chat.router.routes</code>.</p>
 <h3 id="seeing-the-effect">Seeing the effect<a class="headerlink" href="#seeing-the-effect" title="Permanent link">&para;</a></h3>
-<p>The spend dashboard at <code>/ui/spend</code> adds two columns once caching is on: a
-cache hit ratio and an estimated dollar saving versus the uncached rate. If a
-project's hit ratio stays at zero, caching isn't helping there — usually
+<p>The spend dashboard at <code>/ui/spend</code> shows a cache hit ratio for each API key and
+for each role and model: the share of all input that was read from the cache.
+Under the total it shows what caching saved, after the extra price of cache
+writes, or what it cost if too little was read back. If a
+ratio stays at zero, caching isn't helping there — usually
 because the backend doesn't support it, the project runs too infrequently, or
 your provider plan doesn't include cache capacity for large prompts.</p>
 <hr />

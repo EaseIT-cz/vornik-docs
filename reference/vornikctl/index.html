@@ -14199,13 +14199,17 @@ the commands do not work while they are off.</p>
 </tbody>
 </table>
 <h2 id="vornikctl-mission-edit">vornikctl mission edit<a class="headerlink" href="#vornikctl-mission-edit" title="Permanent link">&para;</a></h2>
-<p>Change a mission's charter, model or daily token limit</p>
+<p>Change a mission's charter, model, daily token limit or how its reports reach you</p>
 <p>Change what a mission works by. Give at least one of the flags; the rest
 stays as it is. The charter is replaced whole: mission show prints the present
 one.</p>
 <p>The change takes effect at the next turn, which runs within 10 seconds unless
 the mission is paused. It also ends a sleep at the daily limit. The admin audit
 keeps the old and the new values.</p>
+<p>--reports says how you get what the mission reports without waiting for an
+answer: each at once, daily for one summary after 06:00 UTC, none for no
+message. Every report also stands on the mission's page and in mission show.
+Changing only this holds at once and does not wake the mission.</p>
 <div class="highlight"><pre><span></span><code>vornikctl mission edit &lt;mission-id&gt; [flags]
 </code></pre></div>
 <table>
@@ -14231,6 +14235,11 @@ keeps the old and the new values.</p>
 <td><code>--model</code></td>
 <td></td>
 <td>The new model, from the daemon's model catalogue; empty means the model chat uses</td>
+</tr>
+<tr>
+<td><code>--reports</code></td>
+<td></td>
+<td>How its reports reach you: each (at once), daily (one summary) or none</td>
 </tr>
 </tbody>
 </table>
@@ -14318,6 +14327,11 @@ after 3 failures in a row the mission waits for you.</p>
 <td><code>--print</code></td>
 <td><code>false</code></td>
 <td>With --from: print the finished charter and start nothing</td>
+</tr>
+<tr>
+<td><code>--reports</code></td>
+<td></td>
+<td>How its reports reach you: each (at once, the default), daily or none</td>
 </tr>
 <tr>
 <td><code>--set</code></td>

@@ -3634,7 +3634,8 @@ reranking</strong>).</p>
   Input served from a provider's cache is not counted. A persistently high ratio
   flags context bloat.</li>
 <li><strong>Cache hit ratio</strong> and <strong>dollars saved</strong> — how much the provider's
-  <a href="../cost-and-caching/">prompt caching</a> is actually saving. The embedding cache
+  <a href="../cost-and-caching/">prompt caching</a> is actually saving, after the extra price
+  of cache writes. The embedding cache
   and Vornik's own response cache have their own tiles.</li>
 <li><strong>Estimated token counts</strong> — a <code>~</code> before a token figure means at least one
   call behind that line reported no token count, so the total is partly derived
@@ -3714,7 +3715,8 @@ gets <code>403</code>.</p>
 <li><strong>Queue, scheduling, and leases</strong> — queue depth by status, how long tasks wait
   before running, leases acquired and expired, and recoveries of expired leases.</li>
 <li><strong>LLM cost and tokens</strong> — dollar spend per project and per model, prompt and
-  completion tokens, tool-calling iterations, and cache savings.</li>
+  completion tokens, tool-calling iterations, what cache reads saved, and what
+  cache writes cost above plain input.</li>
 <li><strong>Model quality</strong> — per role and model: success rate, effective cost per
   success, and rates of parse failures, schema violations, refusals, and
   degenerate loops.</li>

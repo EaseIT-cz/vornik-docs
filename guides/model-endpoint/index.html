@@ -3502,8 +3502,10 @@ key's project scope, model routing, the budget, the usage and audit records,
 and the EU AI Act output mark. Each path also answers under <code>/api/v1/</code>.</p>
 <p><strong>What is measured.</strong> On 2026-12-02 the official <code>anthropic</code> Python SDK
 2.16.0 and <code>openai</code> Python SDK 3.62.2 parsed Vornik's buffered replies and
-streams, with text and a tool call, from these handlers. A full Claude Code
-or Codex session against a running daemon has not been measured yet.</p>
+streams, with text and a tool call, from these handlers. On 2026-12-25
+Codex 0.180.0 (<code>codex exec</code>) fixed a bug in a file through a running daemon with
+an open-weight model, under the names <code>gpt-6-luna</code> and <code>gpt-5.5</code>. Starting a
+sub-agent was checked with a scripted model only.</p>
 <h2 id="what-you-need">What you need<a class="headerlink" href="#what-you-need" title="Permanent link">&para;</a></h2>
 <ul>
 <li>A Vornik install with a chat provider configured.</li>
@@ -3536,6 +3538,9 @@ or Codex session against a running daemon has not been measured yet.</p>
 <span class="n">wire_api</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"responses"</span>
 </code></pre></div>
 <p>Then export <code>VORNIK_API_KEY</code> with the key before starting Codex.</p>
+<p>Codex picks its tools by the model's name. With a name it knows (<code>gpt-6-luna</code>,
+for example) it offers its full set, sub-agents included; with any other name it
+warns that it has no metadata for the model and offers a basic set. Both work.</p>
 <h2 id="what-is-not-supported">What is not supported<a class="headerlink" href="#what-is-not-supported" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Tool calls arrive whole.</strong> A reply streams its text as it is written;
@@ -3572,15 +3577,20 @@ model may treat neighbouring levels as the same, and may think even at
   once per daemon. An agent that relies on a stop sequence will not see the
   model stop at it.
 - <strong>Server tools are dropped.</strong> A Messages tool with a server type (web
-  search, for example) and a Responses tool other than a function tool
-  (Codex's sub-agent tools, hosted web search) are left out of the request
-  and logged once: Vornik runs no server tools. Codex and Claude Code still
-  work; those features are not available through Vornik.
+  search, for example) and Codex's hosted <code>web_search</code> and <code>tool_search</code> are
+  left out of the request and logged once: Vornik runs no server tools. Codex
+  and Claude Code still work; those features are not available through Vornik.
+  Codex's own tools, its sub-agents and its free-text tools included, work.
+- <strong>Codex's <code>--output-schema</code> has no effect.</strong> The schema is ignored and the
+  answer is free text.
+- <strong>A Codex session begun with another provider may not continue here.</strong> Its
+  history can hold encrypted or hosted-tool items that Vornik cannot read; the
+  request is refused with 400, naming the item. Start a new session.
 - <strong>Responses are stateless.</strong> <code>previous_response_id</code> is refused with 400;
   send the whole input on every request, as Codex does.
 - <strong>Images are inline only.</strong> An image or document must be base64 or a
   <code>data:</code> URL; a URL Vornik would have to fetch is refused with 400. An image
-  inside a Messages tool result reaches the model as <code>[image omitted]</code>.
+  inside a tool's result reaches the model as <code>[image omitted]</code>.
 - <strong><code>count_tokens</code> is an estimate:</strong> the request's text length divided by 4.
 - <strong>Errors keep their source private.</strong> A provider's own error text is
   logged, never returned; the reply carries Vornik's code and message in the

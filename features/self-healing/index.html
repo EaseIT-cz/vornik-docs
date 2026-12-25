@@ -3637,8 +3637,9 @@ family:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">config_assistant</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">judge_model</span><span class="p">:</span><span class="w"> </span><span class="s">"&lt;a</span><span class="nv"> </span><span class="s">model</span><span class="nv"> </span><span class="s">of</span><span class="nv"> </span><span class="s">a</span><span class="nv"> </span><span class="s">different</span><span class="nv"> </span><span class="s">family</span><span class="nv"> </span><span class="s">from</span><span class="nv"> </span><span class="s">your</span><span class="nv"> </span><span class="s">chat</span><span class="nv"> </span><span class="s">model&gt;"</span>
 </code></pre></div>
-<p><code>vornikctl doctor</code> checks this pair in the <code>healing_judge_family</code> row, and the
-daemon logs a warning at start when it is refused. The
+<p><code>vornikctl doctor</code> names this pair in the <code>healing_judge_family</code> row. The row
+warns only while a healing trigger is open; before that nothing waits for a
+judge. The daemon logs a warning at start when the pair is refused. The
 <a href="../config-assistant/">configuration assistant</a> page describes the judge.</p>
 <h2 id="proving-a-repair-trials-and-the-scorecard">Proving a repair: trials and the scorecard<a class="headerlink" href="#proving-a-repair-trials-and-the-scorecard" title="Permanent link">&para;</a></h2>
 <p>A candidate is a proposed new version of the workflow. It must pass a trial
