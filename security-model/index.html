@@ -4764,9 +4764,14 @@ reading.
   filter drivers and <code>core.hooksPath</code> dropped), and never read state an agent
   can write. A task the daemon cannot give a worktree fails before any
   container starts.</li>
-<li><strong>Warm containers</strong> (<code>runtimePolicy: warm</code>) mount no project and hold one key
-  bound to the project for as long as they live. Their steps pass the same checks
-  as any other. The workspace is emptied before each task; <code>/tmp</code> is not.</li>
+<li><strong>One container, one task.</strong> Every task step starts its own container, and it
+  is removed when the step ends, so files, processes and credentials of one task
+  do not reach the next. <code>runtimePolicy: warm</code>, which reused containers before
+  2027.1.0, now means the same as <code>ephemeral</code>.</li>
+<li><strong>Repairs stay off other containers.</strong> <code>podman system migrate</code>, which repairs
+  Podman's pause process, stops every container of the daemon's user. The daemon
+  runs it only after it listed that user's containers and none was live. A
+  container that starts right after the list can still be stopped.</li>
 <li>Inputs are staged only from the task's own project (the <code>files</code> of a
 <code>call_project</code> step are copied into the called project first); outputs are harvested
   through one pinned directory handle, so a running agent cannot swap files
@@ -4785,7 +4790,11 @@ reading.
   read-only mount. A timer that installs after every changed lockfile is shipped
   and off. With it on, whoever can change a lockfile on the project's branch or in
   its checkout decides what the host downloads and which module or index names it
-  contacts, and no person looks first.</li>
+  contacts, and no person looks first. <code>vornikctl deps prune</code>, which that timer
+  also runs, deletes installed trees that no lockfile and no container uses. It
+  deletes only directories that an install recorded, inside the cache directory, and
+  nothing when it cannot read every project and the container list. The daemon never
+  deletes one.</li>
 <li><strong>Credentials stay out of containers.</strong> Third-party API credentials live in
   the gateway, MCP credentials in the daemon, and an agent's tool arguments
   carry none. The exceptions are the ones an operator configures; see
@@ -5046,6 +5055,19 @@ reading.
   address. The scraper, which is not Go, keeps one table that tests hold
   equal to the daemon's web-write table and that refuses every address
   shape the list refuses.
+- <strong>The scraper's browser has one way out.</strong> Every connection it makes goes
+  through a proxy inside the scraper process: the page, its redirects,
+  images, frames, popups, workers and WebSockets. The proxy resolves the
+  name, refuses plain <code>http://</code> and any host with a refused address, and
+  connects to the address it checked, so a second DNS answer cannot redirect
+  it. The browser sends no DNS query and no WebRTC or WebTransport traffic
+  around it. Limits:
+  - <code>allowed_hosts</code> covers the page itself and its redirects. Images,
+    scripts, frames and popups may come from any public host.
+  - The proxy listens on loopback in the scraper's container, without a
+    password. It gives another process there only public addresses, which
+    that process can reach already.
+  - The interactive login browser, which a person drives, does not use it.
 - <strong>Operator vouches.</strong> An operator-listed allowed host bypasses the list,
   metadata addresses included. Operator-listed private ranges
   (<code>agent_admin.private_api_hosts</code>, <code>companion_push.allowed_cidrs</code>) apply

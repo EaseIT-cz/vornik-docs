@@ -2191,6 +2191,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#remove-old-copies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Remove old copies
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3509,6 +3520,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#remove-old-copies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Remove old copies
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3690,9 +3712,10 @@ step: add the dependency to the project's main checkout and install it first.</p
 <p><code>vornikctl deps install --all</code> installs what is missing for every active project
 that declares dependencies. It prints one line when nothing is missing. A project
 that fails does not stop the others; the command then ends with an error that
-names it.</p>
-<p>A systemd timer that runs it every 10 minutes is installed with Vornik and is
-<strong>off</strong>. Turn it on:</p>
+names it. With <code>--prune</code> it then removes old copies
+(<a href="#remove-old-copies">Remove old copies</a>).</p>
+<p>A systemd timer that runs it with <code>--prune</code> every 10 minutes is installed with
+Vornik and is <strong>off</strong>. Turn it on:</p>
 <table>
 <thead>
 <tr>
@@ -3729,15 +3752,35 @@ spends no attempt. Its page says so. With the timer on it then starts by itself.
 mission does the same; when a task gave up, the mission tells you the command and
 starts the work again later. A step that finds other lock files after the task's
 own work fails as before.</p>
-<p><strong>Old copies stay.</strong> Each change of a lock file adds a complete copy, for a large
-Go project several hundred megabytes, and nothing removes the earlier ones. To free
-the disk: stop new work, wait until no task runs, delete the directories in
-<code>runtime.dependency_cache_path</code> that <code>vornikctl deps status</code> does not name.</p>
+<h3 id="remove-old-copies">Remove old copies<a class="headerlink" href="#remove-old-copies" title="Permanent link">&para;</a></h3>
+<p>Each change of a lock file adds a complete copy, for a large Go project several
+hundred megabytes. <code>vornikctl deps prune</code> lists the copies that nothing needs any
+more, with their size, and deletes nothing. Add <code>--apply</code> to delete them. Run it as
+the user that runs the daemon. The timer does both after each install, with the
+default grace time.</p>
+<p>A copy is removed when all of this holds:</p>
+<ul>
+<li>No lock file names it. Vornik reads the checkout of every active project, the
+  branch its tasks start from, and the checkout of every task that still has one.</li>
+<li>No install and no starting step used it in the last 7 days. <code>--grace</code> changes
+  that; the shortest is <code>1h</code>.</li>
+<li>No container on the host mounts it, running or stopped.</li>
+</ul>
+<p><strong>"Nothing removed" is not "nothing to remove".</strong> When a project, a lock file or
+podman's list of containers cannot be read, the command deletes nothing, names what it
+could not read, and ends with an error. Directories in the cache that no install
+recorded are never deleted; the output calls them "not examined". That includes what
+an interrupted install left (<code>.staging-...</code>): delete it by hand when no install runs.</p>
+<p>An archived project does not keep its copies. After you restore it, run <code>vornikctl
+deps install</code> for it again. After an upgrade from a version without this command,
+restart the daemon before the first removal: only then does it record which copy a
+starting step uses. Do not share one cache directory between hosts: the command sees
+only the containers of its own host.</p>
 <p><strong>After a change of the agent image</strong>, add <code>--reinstall</code>: the installed packages
 are then replaced by ones for the image that the project's roles use now. When an
 image was rebuilt under the same name, <code>vornikctl deps status</code> says so; reinstall
 if its Python changed. The previous copy is kept, because running steps may use
-it. The output says where it is; remove it later. Projects with the same lock files
+it. The output says where it is; <code>vornikctl deps prune</code> removes it later. Projects with the same lock files
 share one copy, so keep them on the same image.</p>
 <p>Every role with a workspace gets the packages; it is not a grant. A reviewer can
 therefore run the tests of the change it reviews. <code>vornikctl doctor</code> reports for

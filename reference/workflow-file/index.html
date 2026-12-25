@@ -3430,7 +3430,7 @@
 <tr>
 <td><code>steps[].maxToolIterations</code></td>
 <td>int</td>
-<td>Lowers, but never raises, the step role's tool-call budget, in tool calls; zero or unset leaves the role's configured budget unchanged. A warm role container cannot apply the per-step limit.</td>
+<td>Lowers, but never raises, the step role's tool-call budget, in tool calls; zero or unset leaves the role's configured budget unchanged.</td>
 </tr>
 <tr>
 <td><code>steps[].on_success</code></td>
@@ -3541,6 +3541,26 @@
 <td><code>steps[].require_review_actions</code></td>
 <td>bool</td>
 <td>Requires the review file matched by require_output_glob to open with a Verdict: line and a numbered ## Actions list, or No action: ship., within its first 150 words. A violation receives one corrective retry, then follows on_fail.</td>
+</tr>
+<tr>
+<td><code>steps[].require_csv</code></td>
+<td>list</td>
+<td>On an agent step, CSV files whose form the daemon checks after the step. A file that is missing, larger than 4 MB or not as declared fails the step with a schema violation; the agent gets one corrective retry, then on_fail applies. A value that begins with =, +, - or @ is refused too, because a spreadsheet would run it as a formula.</td>
+</tr>
+<tr>
+<td><code>steps[].require_csv[].file</code></td>
+<td>string</td>
+<td>The file's path. One that starts with project/ lies in the task's project folder, any other in the step's workspace. No wildcard.</td>
+</tr>
+<tr>
+<td><code>steps[].require_csv[].columns</code></td>
+<td>list</td>
+<td>The column names. The first line of the file must be exactly these, in this order, and every other line must have as many fields.</td>
+</tr>
+<tr>
+<td><code>steps[].require_csv[].filled</code></td>
+<td>list</td>
+<td>Those of the columns that may not be empty in any line.</td>
 </tr>
 <tr>
 <td><code>steps[].require_tools</code></td>

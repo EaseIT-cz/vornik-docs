@@ -3412,6 +3412,12 @@ listed in the <a href="../reference/configuration/">Configuration reference</a>.
 <p>Config is <strong>hot-reloadable</strong>: send <code>SIGHUP</code> (or <code>vornikctl config reload</code>) and the
 daemon re-reads the file and re-applies what can change without a restart. Use
 <code>vornikctl config show</code> to see the effective configuration.</p>
+<p>You can add a project, or change a project's display name, its limit on tasks at
+once or its Slack allowlists while its tasks run. A change that a running task
+reads, such as permissions or a budget, waits until that task ends, <strong>and the
+whole reload waits with it</strong>. The command then exits with an error that names the
+task, the settings and everything else that waits. Vornik tries again by itself.
+To load the rest now, take back the change it names.</p>
 <h2 id="what-you-configure">What you configure<a class="headerlink" href="#what-you-configure" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong><code>api</code></strong> — bind address / ports for the HTTP API, and whether an API key is

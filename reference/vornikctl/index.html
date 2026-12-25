@@ -3624,6 +3624,50 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vornikctl-deps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl deps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-deps-install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl deps install
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-deps-prune" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl deps prune
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-deps-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl deps status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vornikctl-devices" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6939,6 +6983,50 @@
     <span class="md-ellipsis">
       
         vornikctl credential set
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-deps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl deps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-deps-install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl deps install
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-deps-prune" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl deps prune
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-deps-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl deps status
       
     </span>
   </a>
@@ -11348,6 +11436,127 @@ since it was read and the line's value is the stored one.</p>
 <p>It refuses a terminal on standard input, so the value is never typed where it
 is echoed, and it never appears in an argument.</p>
 <div class="highlight"><pre><span></span><code>vornikctl credential set NAME
+</code></pre></div>
+<h2 id="vornikctl-deps">vornikctl deps<a class="headerlink" href="#vornikctl-deps" title="Permanent link">&para;</a></h2>
+<p>Install, inspect and prune project dependency trees</p>
+<h2 id="vornikctl-deps-install">vornikctl deps install<a class="headerlink" href="#vornikctl-deps-install" title="Permanent link">&para;</a></h2>
+<p>Install the dependencies that projects declare, inside their agent image</p>
+<p>Install the lockfiles a project declares under dependencies: into the
+dependency cache, running pip or go INSIDE the agent image its roles use. Agent
+containers mount the result read-only, so they need no network for it. Run on
+the host that runs the agent containers, as the user that runs the daemon; on a
+multi-node deployment, on each node. Only images already present on this host
+are used (never pulled): the image comes from the project's swarm config.</p>
+<p>pip (a hash-pinned requirements file): every role must use images that agree on
+one Python, since one tree serves them all. Source distributions are refused
+(--only-binary=:all:), so no package build code ever runs, and a lockfile that
+does not pin every dependency with a hash is refused. The install fetches from
+the package index.</p>
+<p>go (the module's go.sum, with go.mod beside it): downloads the modules from
+proxy.golang.org, checked against go.sum. Private modules, replace lines with a
+local path, and more than one module per project are not supported. Run the
+command again whenever go.mod or go.sum changes: until then the project's steps
+refuse to start.</p>
+<p>--from <directory> installs offline, with no network at all, from a directory
+filled on a connected host: Python wheels at its top, Go modules under go/. A
+failed connected install prints the command that fills it. Offline, a Go module
+whose hash go.sum does not list is refused.</p>
+<p>The lock files are those of the project's checkout and, for a project whose
+tasks start from origin, also those of its branch as the checkout last fetched
+it. The output names the commit.</p>
+<p>--reinstall installs every declared tree again and puts it in the place of the
+one that is there. Use it when the project's roles moved to another image, or
+when 'vornikctl deps status' says that an image was rebuilt with another
+Python. The previous tree is moved aside, because running steps may still use
+it, and the output says where. Projects with the same lock files share one tree.</p>
+<p>--all installs what is missing for every active project that declares
+dependencies. When nothing is missing it prints one line and starts no
+container. A project that fails does not stop the others; the command then ends
+with an error that names it. Run it on a timer to keep up with changed lock
+files: the shipped units are vornik-deps.timer (quickstart) and
+vornik-enterprise-deps.timer (packages), both off until you turn them on. Nobody
+then reads a change to a lock file before it is downloaded.</p>
+<p>--prune, with --all, then removes the trees that nothing needs any more, as
+'vornikctl deps prune --apply' does. It also runs when an install failed: on a
+full disk that is what lets the next one succeed.</p>
+<div class="highlight"><pre><span></span><code>vornikctl deps install &lt;project&gt; | --all [flags]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--all</code></td>
+<td><code>false</code></td>
+<td>install what is missing for every active project that declares dependencies</td>
+</tr>
+<tr>
+<td><code>--from</code></td>
+<td></td>
+<td>install offline from this directory of wheels and Go modules</td>
+</tr>
+<tr>
+<td><code>--prune</code></td>
+<td><code>false</code></td>
+<td>with --all: afterwards remove the trees that nothing needs any more</td>
+</tr>
+<tr>
+<td><code>--reinstall</code></td>
+<td><code>false</code></td>
+<td>replace trees that are already installed, for the project's current images</td>
+</tr>
+</tbody>
+</table>
+<h2 id="vornikctl-deps-prune">vornikctl deps prune<a class="headerlink" href="#vornikctl-deps-prune" title="Permanent link">&para;</a></h2>
+<p>Preview or remove installed trees that nothing needs any more</p>
+<p>Each change of a lock file adds a complete tree to the dependency cache. This
+command lists the trees that nothing needs any more and their size. It deletes
+nothing until you add --apply.</p>
+<p>A tree goes when all of this holds:
+  - no lock file names it: not the checkout of an active project, not the branch
+    of origin its tasks start from, not the checkout of a task;
+  - no install and no starting step used it within --grace (default 7 days);
+  - no container on this host mounts it, running or stopped.
+Copies that 'deps install --reinstall' moved aside go by the last two rules.</p>
+<p>An archived project does not keep its trees. After you restore it, run
+'vornikctl deps install' for it again.</p>
+<p>When a project, a lock file or the list of containers cannot be read, nothing
+is removed, and the command names what it could not read and ends with an
+error. Entries of the cache that no install recorded are never removed; the
+output names them as not examined.</p>
+<p>Run it on the host that runs the agent containers, as the user that runs the
+daemon. The timer units run it after each install, with the default grace time.</p>
+<div class="highlight"><pre><span></span><code>vornikctl deps prune [flags]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--apply</code></td>
+<td><code>false</code></td>
+<td>actually delete the trees (default: preview only)</td>
+</tr>
+<tr>
+<td><code>--grace</code></td>
+<td><code>168h0m0s</code></td>
+<td>keep a tree that was installed or used within this time (at least 1h)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="vornikctl-deps-status">vornikctl deps status<a class="headerlink" href="#vornikctl-deps-status" title="Permanent link">&para;</a></h2>
+<p>Show each project's dependency trees and whether they are installed</p>
+<div class="highlight"><pre><span></span><code>vornikctl deps status [project]
 </code></pre></div>
 <h2 id="vornikctl-devices">vornikctl devices<a class="headerlink" href="#vornikctl-devices" title="Permanent link">&para;</a></h2>
 <p>List, revoke or remove approver devices</p>

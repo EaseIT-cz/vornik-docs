@@ -981,6 +981,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Start with a ready-made one">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#build-a-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build a list
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3533,6 +3550,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Start with a ready-made one">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#build-a-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build a list
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3743,6 +3777,12 @@ answer begins the next item of a list.</p>
 <td>at the start and at every check-in</td>
 <td>0.5 million</td>
 </tr>
+<tr>
+<td><code>build-list</code></td>
+<td>finds companies, suppliers, events or grants on public pages, keeps a table of them in <code>lists/</code> in the project's folder, and once a week takes off what is no longer of use</td>
+<td>once after the first search, and before each new kind of source</td>
+<td>4 million</td>
+</tr>
 </tbody>
 </table>
 <ul>
@@ -3760,6 +3800,48 @@ answer begins the next item of a list.</p>
 <li><strong>None of them</strong> publishes, buys or writes to anybody. That is an instruction, not a lock: what a
   job can do is set by the project's workflows and roles, and by
   <a href="#who-approves-what-it-does">who approves what it does</a>.</li>
+</ul>
+<h3 id="build-a-list">Build a list<a class="headerlink" href="#build-a-list" title="Permanent link">&para;</a></h3>
+<p>You answer three questions: what goes on the list and what does not fit, where to look (one kind of
+source a line, the best first), and when an entry is no longer of use.</p>
+<div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>mission<span class="w"> </span>start<span class="w"> </span>-p<span class="w"> </span>my-project<span class="w"> </span>--from<span class="w"> </span>build-list<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--set<span class="w"> </span><span class="nv">entries</span><span class="o">=</span><span class="s2">"Grants that pay small museums in the EU for digitising. A loan does not fit."</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--set<span class="w"> </span><span class="nv">sources</span><span class="o">=</span><span class="s2">"The EU's funding calls https://ec.europa.eu/info/funding-tenders/</span>
+<span class="s2">Foundations for culture"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--set<span class="w"> </span><span class="nv">over</span><span class="o">=</span><span class="s2">"Its deadline has passed, or the money is given out."</span><span class="w"> </span>--print
+</code></pre></div>
+<p>You get two files in the project's folder, which a spreadsheet opens:</p>
+<table>
+<thead>
+<tr>
+<th>file</th>
+<th>what is in it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lists/entries.csv</code></td>
+<td>one line for each entry: its page, a sentence copied from that page (<code>quote</code>), why we think it fits (<code>conclusion</code>), the address of a contact page, until when it is of use, a status, and when it was last checked</td>
+</tr>
+<tr>
+<td><code>lists/rejected.csv</code></td>
+<td>what was looked at and left out, with the reason, so that it is not found again</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>It needs its own workflow,</strong> <code>build-list</code>, which ships with Vornik and uses the role <code>researcher</code>. Without it the mission cannot start,
+  and Vornik says how to add it.</li>
+<li><strong>A program checks the form of both files</strong> after each job: the columns, their order, the number of fields in each line, and that name, page, quote
+  and conclusion are filled in. A file that is wrong goes back to the agent once; then the job fails. It does not check
+  whether a quote is true. That is the agent's second look at each page, so open the page before you rely on an entry.</li>
+<li><strong><code>status</code> is yours.</strong> Jobs write <code>new</code> and are told not to change it. Do not add, remove or rename columns: the check would refuse the file. Save it with commas, not
+  semicolons.</li>
+<li><strong>No personal data by default:</strong> a contact is the address of a public contact page. Names, personal addresses and phone numbers of people are left out. This is an instruction, not a
+  lock.</li>
+<li><strong>It costs more than the others.</strong> In one run of a similar list with local models, a job used 1 to 2 million tokens. So the mission is told to add at most 5 entries in a job and to run at most
+  2 jobs a day; the daily token limit is what Vornik enforces. This ready-made one has not been measured yet.</li>
+<li><strong>One list for a project.</strong> Use a second project for a second list.</li>
 </ul>
 <h2 id="reports-and-questions">Reports and questions<a class="headerlink" href="#reports-and-questions" title="Permanent link">&para;</a></h2>
 <p>A <strong>report</strong> is news that needs no answer: the mission sends it and goes on. A <strong>question</strong>

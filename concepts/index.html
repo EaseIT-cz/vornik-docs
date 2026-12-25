@@ -3543,11 +3543,8 @@ and for each role says how many agents to run and what runtime they need.</p>
 <li><strong>The lead role.</strong> One role is the swarm's lead. The lead plans the work
   and hands pieces off to specialist roles. The other roles do focused
   jobs: research, write, code, review, and so on.</li>
-<li><strong>Runtime policy.</strong> Each role is either <strong>warm</strong> (kept running, ready to
-  pick up work immediately) or <strong>ephemeral</strong> (started on demand and torn
-  down when idle). Ephemeral is the default; make a role warm only when
-  startup cost or latency justifies it. A warm role cannot work on the
-  project's files, and <code>/tmp</code> in its container keeps files between tasks.</li>
+<li><strong>One container per step.</strong> An agent's container is started for one step of
+  one task and removed after it. Nothing is reused for the next task.</li>
 </ul>
 <p>Every agent runs in its own isolated Podman container, with a per-role
 network policy that controls whether it can reach the network at all. New
@@ -3691,8 +3688,8 @@ capabilities keep that observable without adding a separate control service:</p>
 <li>vornik writes it to the project's durable <strong>queue</strong> with its priority.</li>
 <li>The scheduler picks eligible tasks by priority and dependency state,
    respecting each project's concurrency limit.</li>
-<li>vornik resolves the project's <strong>workflow</strong> and <strong>swarm</strong>, then starts or
-   reuses the needed agent containers.</li>
+<li>vornik resolves the project's <strong>workflow</strong> and <strong>swarm</strong>, then starts a
+   container for each agent step.</li>
 <li>The workflow runs asynchronously — agents <strong>delegate</strong>, branch, and draw
    on <strong>memory</strong> as the workflow allows.</li>
 <li>Outputs are persisted as <strong>artifacts</strong>; status and logs are available

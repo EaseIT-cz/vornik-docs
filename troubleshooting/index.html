@@ -4364,9 +4364,16 @@ podman<span class="w"> </span>images<span class="w">          </span><span class
 </code></pre></div>
 <h3 id="permission-or-user-mapping-errors">Permission or user-mapping errors<a class="headerlink" href="#permission-or-user-mapping-errors" title="Permanent link">&para;</a></h3>
 <p>Rootless errors that mention <code>newuidmap</code>, <code>newgidmap</code> or a "pause process"
-usually mean the user-namespace mapping needs a refresh:</p>
-<div class="highlight"><pre><span></span><code>podman<span class="w"> </span>system<span class="w"> </span>migrate
+usually mean the user-namespace mapping needs a refresh. The command for it
+<strong>stops every container of your user</strong>, other programs' containers too. Look at
+what is running first:</p>
+<div class="highlight"><pre><span></span><code>podman<span class="w"> </span>ps<span class="w"> </span>--all<span class="w">          </span><span class="c1"># paused containers show only with --all</span>
+podman<span class="w"> </span>system<span class="w"> </span>migrate<span class="w">    </span><span class="c1"># stops all of them</span>
 </code></pre></div>
+<p>Vornik runs this command by itself only when a container start fails with a
+"pause process" error and no container of your user is live. Otherwise the
+step fails, and its error says that the command was not run and why. When
+<code>podman ps</code> fails too, Vornik does not run it: run it yourself.</p>
 <p>If that does not help, check that your user has subordinate UID and GID
 ranges. As a last resort, the runtime settings can run agents in the host
 user namespace; see <a href="../reference/configuration/">Configuration reference</a>.</p>
