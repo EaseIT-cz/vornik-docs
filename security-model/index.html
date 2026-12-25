@@ -4550,7 +4550,10 @@ reading.
   package (the signature is checked on a private copy of the file and
   enforced again by the package manager at install), a downgrade, and an
   unaccepted licence version.</li>
-<li><strong>Order.</strong> It waits for idle, stops, snapshots, installs and starts.</li>
+<li><strong>Order.</strong> It waits for idle, stops, snapshots, installs and starts.
+  While it waits, queued tasks do not start. Only an admin-class caller
+  can hold them; a hold ends by itself after at most one hour unless
+  renewed, and each hold and release writes an admin-audit row.</li>
 <li><strong>Rollback.</strong> A failed start rolls back by itself. Once the new
   version has started, the upgrade is final, because it may already
   have accepted writes.</li>

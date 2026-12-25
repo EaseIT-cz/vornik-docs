@@ -7739,6 +7739,20 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>memory.search_candidates_per_arm</code></td>
+<td>int</td>
+<td>—</td>
+<td>How many notes each of the two searches behind a recall (by meaning, by words) may contribute, 20 to 200 (0 = default 20). At 20 a search returns at most 40 notes; 50 or more lets a limit of 50 return 50, when the project has that many matches. Above 20 a widened round of memory.sufficiency or memory.retrieval_routing also sends the reranker a longer list. It can change which notes are returned and their order, and a search reads more rows.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>memory.recall_hint_without_reranker</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Let a delegation return a memory hint from a search by meaning and words that no reranker scored: the note must rank high in both and share the words of the prompt. Off (the default), such a search gives no hint. In a test with 16 unrelated prompts it gave a false hint for 3, with each of two embedding models. Recall results do not change.</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>memory.sufficiency.enabled</code></td>
 <td>bool</td>
 <td><code>false</code></td>
@@ -7770,7 +7784,7 @@
 <td><code>memory.reranker.enabled</code></td>
 <td>bool</td>
 <td><code>false</code></td>
-<td>Let a model re-order recalled notes by relevance: for the hint shown before a delegation, which appears only with this on, and for a companion recall that asks with sufficient: true. Adds one model call, seconds, to those two; every other search is unchanged.</td>
+<td>Let a model re-order recalled notes by relevance: for the hint shown before a delegation, which a search by meaning gives only with this on or with memory.recall_hint_without_reranker, and for a companion recall that asks with sufficient: true. Adds one model call, seconds, to those two; every other search is unchanged.</td>
 <td>—</td>
 </tr>
 <tr>

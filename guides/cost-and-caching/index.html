@@ -3767,6 +3767,8 @@ Writing to the cache on Claude, or on Qwen through OpenRouter, costs 1.25 times
 the normal input price and reading costs less than the normal price, so the
 saving comes from repeated turns. Turning the setting off does not stop a
 provider that caches by itself.</p>
+<p>One request to the chat API can switch caching off for itself with
+<code>"cache_strategy": {"mode": "off"}</code>.</p>
 <div class="admonition note">
 <p class="admonition-title">Provider caches have a short lifetime</p>
 <p>Many providers hold a cached prefix for only a few minutes between hits. A
@@ -3844,11 +3846,10 @@ common way to run up an unexpected bill.</p>
 </code></pre></div>
 <hr />
 <h2 id="recall-reranking-quality-vs-latency">Recall reranking (quality vs. latency)<a class="headerlink" href="#recall-reranking-quality-vs-latency" title="Permanent link">&para;</a></h2>
-<p>By default, memory recall ranks results with a fast vector + keyword blend (no
-model call). You can optionally add an <strong>LLM reranker</strong> that re-scores the top
-candidates by relevance — it produces sharper ordering, and it is what makes
-<strong>scored-sufficiency</strong> retrieval (widen-and-retry until enough genuinely
-relevant hits) meaningful.</p>
+<p>By default, memory recall ranks results by merging a vector search and a
+keyword search, without a model call. An optional <strong>LLM reranker</strong> scores the
+top candidates by relevance. <strong>Scored sufficiency</strong> needs it: it searches again,
+wider, until enough hits are relevant.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">memory</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">reranker</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">                    </span><span class="c1"># default false</span>
@@ -3861,18 +3862,24 @@ relevant hits) meaningful.</p>
 <span class="w">    </span><span class="nt">score_floor</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.6</span>
 <span class="w">    </span><span class="nt">max_rounds</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
 </code></pre></div>
+<p>Set <code>memory.search_candidates_per_arm</code> (default 20, at most 200) higher
+together with <code>sufficiency</code>. At 20, a further round of a vector and keyword
+search has no new candidates: it costs no model call and finds nothing more.
+Values above 20 can change which notes a search returns, and make it slower.</p>
 <div class="admonition warning">
-<p class="admonition-title">Reranking adds seconds — it is scoped on purpose</p>
-<p>The reranker is <strong>one extra LLM call per recall</strong>, and on a small model
-that is still a few seconds. To keep interactive use snappy, reranking is
-applied <strong>only to the non-interactive context-assembly path</strong> (the
-pre-delegation recall hint). The interactive surfaces — the agent's
-<code>memory_search</code> tool and the <code>recall</code> command — deliberately stay on the
-fast ranking and never pay this cost. If a rerank call exceeds
-<code>timeout_seconds</code> it falls back to the fast ranking; results are never
-dropped. Keep <code>model</code> small and watch recall latency; lower
-<code>max_candidates</code> or set <code>enabled: false</code> if it bites.</p>
+<p class="admonition-title">Reranking adds seconds</p>
+<p>The reranker is <strong>one extra model call per recall</strong>, a few seconds even on
+a small model. It runs in two places: the memory hint a <code>delegate</code> returns,
+and a companion <code>recall</code> that asks for <code>sufficient: true</code>. The agent's
+<code>memory_search</code> tool and a plain <code>recall</code> never pay for it. A call that
+exceeds <code>timeout_seconds</code> falls back to the fast ranking, and no result is
+dropped. Keep <code>model</code> small; lower <code>max_candidates</code> or set
+<code>enabled: false</code> if recalls become slow.</p>
 </div>
+<p>Without the reranker, a vector and keyword search gives no hint before a
+delegation. <code>memory.recall_hint_without_reranker</code> (default <code>false</code>) allows one
+for notes that rank high in both searches and share the words of the prompt. In
+a test it was wrong for 3 of 16 unrelated prompts.</p>
 <hr />
 <h2 id="per-project-api-keys">Per-project API keys<a class="headerlink" href="#per-project-api-keys" title="Permanent link">&para;</a></h2>
 <p>API keys let you attribute traffic — and therefore cost — to the right
