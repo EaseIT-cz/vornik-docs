@@ -14933,6 +14933,8 @@ and the heartbeat re-arms them after every fire.</p>
       --timezone Europe/Prague</p>
 <p>By default the CLI prints the parsed reminder, asks for y/N confirmation,
 then commits. Pass --yes to skip the prompt (scripted use).</p>
+<p>The limits are the same as in chat: 50 pending reminders per operator, at
+most 365 days ahead for a one-shot reminder, at most 2000 characters.</p>
 <p>This command always creates a text-kind reminder (static content,
 delivered verbatim). For a task-kind "scheduled update" — one that
 runs a task on a cadence and delivers its outcome — ask the bot in

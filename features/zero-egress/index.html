@@ -2180,6 +2180,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#install-by-itself-after-every-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install by itself after every change
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3487,6 +3498,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#install-by-itself-after-every-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install by itself after every change
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3664,6 +3686,53 @@ steps. A role can set its own <code>GOFLAGS</code>, <code>GOPROXY</code> or <cod
 <code>go.sum</code>.</strong> A step whose files differ from the installed ones refuses to start
 and names the command. A task that adds a dependency therefore stops at its next
 step: add the dependency to the project's main checkout and install it first.</p>
+<h3 id="install-by-itself-after-every-change">Install by itself after every change<a class="headerlink" href="#install-by-itself-after-every-change" title="Permanent link">&para;</a></h3>
+<p><code>vornikctl deps install --all</code> installs what is missing for every active project
+that declares dependencies. It prints one line when nothing is missing. A project
+that fails does not stop the others; the command then ends with an error that
+names it.</p>
+<p>A systemd timer that runs it every 10 minutes is installed with Vornik and is
+<strong>off</strong>. Turn it on:</p>
+<table>
+<thead>
+<tr>
+<th>installed with</th>
+<th>command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>quickstart</td>
+<td><code>systemctl --user enable --now vornik-deps.timer</code></td>
+</tr>
+<tr>
+<td>Enterprise package (RPM, DEB)</td>
+<td><code>sudo systemctl enable --now vornik-enterprise-deps.timer</code></td>
+</tr>
+</tbody>
+</table>
+<p>Without systemd, run the command from cron as the user that runs the daemon.
+What it did is in the journal: <code>journalctl --user -u vornik-deps</code> or
+<code>journalctl -u vornik-enterprise-deps</code>.</p>
+<p><strong>Read this first.</strong> The timer downloads as soon as a lock file changes on the
+project's branch or in its checkout. Nobody reads the change before. Hashes, the
+agents' memory limit and "no build code" hold as in an install by hand, but
+whoever can change a lock file decides what this host downloads and which names it
+sends to <code>proxy.golang.org</code>, or to another package index that a pip lock file
+names. Turn the timer on only where a person reviews changes to lock files before
+they are merged. On a host without a network, add <code>--from &lt;directory&gt;</code> to the
+command with <code>systemctl edit</code> (with <code>--user</code> for the quickstart), so that an update does
+not replace your change.</p>
+<p><strong>A task waits for its dependencies.</strong> A task that finds them missing before it did
+any work goes back to the queue, looks again every 5 minutes for half an hour, and
+spends no attempt. Its page says so. With the timer on it then starts by itself. A
+mission does the same; when a task gave up, the mission tells you the command and
+starts the work again later. A step that finds other lock files after the task's
+own work fails as before.</p>
+<p><strong>Old copies stay.</strong> Each change of a lock file adds a complete copy, for a large
+Go project several hundred megabytes, and nothing removes the earlier ones. To free
+the disk: stop new work, wait until no task runs, delete the directories in
+<code>runtime.dependency_cache_path</code> that <code>vornikctl deps status</code> does not name.</p>
 <p><strong>After a change of the agent image</strong>, add <code>--reinstall</code>: the installed packages
 are then replaced by ones for the image that the project's roles use now. When an
 image was rebuilt under the same name, <code>vornikctl deps status</code> says so; reinstall

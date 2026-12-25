@@ -3728,7 +3728,7 @@ answer begins the next item of a list.</p>
 <tr>
 <td><code>compare-options</code></td>
 <td>collects facts with sources about each option and recommends one</td>
-<td>with its recommendation, then whether it may stop</td>
+<td>with its recommendation; then it is done, and you end it</td>
 <td>5 million</td>
 </tr>
 <tr>
@@ -3749,6 +3749,13 @@ answer begins the next item of a list.</p>
 <li><strong>What your project lacks</strong> is said before the start, with the way to fix it: a workflow, a tool that
   reads web pages, a channel that brings you the questions and reports. A ready-made mission changes no limit and
   no permission of the project.</li>
+<li><strong>To have it look sooner,</strong> write to it: "Please look now." It then goes back to its own times.</li>
+<li><strong>What a look costs.</strong> In our trial with one local model (qwen4), <code>watch-topic</code> used about 200,000 tokens for
+  a look at two pages, <code>keep-page</code> 90,000 to 440,000, and a check-in of <code>follow-goal</code> about 3,000. <code>compare-options</code>
+  used 1.4 and 3.6 million for two options. These are single runs; another model or longer pages give other numbers.</li>
+<li><strong>Check what matters</strong> at the source; every fact comes with its address. In the trial the model counted 8 releases
+  where there were 9, reckoned 24 months to a date 12 months away, and recommended an option for something that the
+  other option can do too.</li>
 <li><strong>Name the web pages.</strong> The scraper that comes with Vornik reads pages and does not search the web.</li>
 <li><strong>None of them</strong> publishes, buys or writes to anybody. That is an instruction, not a lock: what a
   job can do is set by the project's workflows and roles, and by
@@ -3786,7 +3793,7 @@ with <code>mission start</code> and <code>mission edit</code>.</p>
 <li><strong>Quiet on purpose.</strong> At most 10 reports a day, and never the same text twice. The mission
   sees its last 5 reports, so that it does not tell you the same news in other words. A model
   can still do that.</li>
-<li><strong>Without a channel</strong> reports stand only in the console, and the page says so. A report that
+<li><strong>Without a channel</strong> reports stand only in the console, and the page and <code>mission show</code> say so. A report that
   could not be sent within 2 days is not sent later.</li>
 <li><strong>Text from outside.</strong> When the mission has read a web page or another outside source, its
   message says that it may repeat such text, and its links are switched off: <code>https[:]//example[.]com</code>.
@@ -3877,7 +3884,8 @@ and <strong>End mission</strong>.</p>
 <li><strong><code>edit</code></strong> changes the charter, the model or the daily limit from the next turn on, and how
   its reports reach you at once.</li>
 <li><strong><code>stop</code></strong> is final and cancels every open task of the mission. <code>pause</code> lets open
-  tasks finish.</li>
+  tasks finish. The word "stop" in the conversation ends nothing: use this command, or
+  <strong>Settings, End mission</strong> on the page.</li>
 </ul>
 <p>Without <code>--model</code> the mission uses the model that chat uses. A mission never moves to
 another model by itself: when its model fails three turns in a row, it asks you.</p>
@@ -4038,6 +4046,10 @@ included. With two families, each held change waits for you.</p>
 <ul>
 <li><strong>It does nothing.</strong> Its page and <code>show</code> say why: it waits for your answer, sleeps until a time,
   or has reached a limit.</li>
+<li><strong>A job waits for the project's dependencies.</strong> They changed and are not installed on Vornik's host.
+  The job waits half an hour and then starts by itself when they are there. After that the mission
+  tells you the command to run, and starts the work again later. To have it done without you, turn on
+  the <a href="../../features/zero-egress/#install-by-itself-after-every-change">timer</a>.</li>
 <li><strong>It works on the wrong thing.</strong> Write to it with <code>say</code>; change the charter with
   <code>edit</code> when the correction must hold for good.</li>
 <li><strong>Before you turn missions off</strong>, stop every mission and wait until <code>show</code> lists no

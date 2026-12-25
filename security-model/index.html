@@ -4782,7 +4782,10 @@ reading.
   against <code>go.sum</code> or the public checksum database, and never runs git. With
   <code>--from &lt;directory&gt;</code> the container has no network, and a package or module
   whose hash is not in the lockfile is refused. Agents get the result as a
-  read-only mount.</li>
+  read-only mount. A timer that installs after every changed lockfile is shipped
+  and off. With it on, whoever can change a lockfile on the project's branch or in
+  its checkout decides what the host downloads and which module or index names it
+  contacts, and no person looks first.</li>
 <li><strong>Credentials stay out of containers.</strong> Third-party API credentials live in
   the gateway, MCP credentials in the daemon, and an agent's tool arguments
   carry none. The exceptions are the ones an operator configures; see
