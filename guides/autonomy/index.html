@@ -3945,8 +3945,8 @@ prompt without a human decision.</p>
 <span class="w">      </span><span class="nt">allowedTools</span><span class="p">:</span>
 <span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"backlog_deposit"</span><span class="w">   </span><span class="c1"># plus the role's usual tools (file_read, run_shell, git_*, ...)</span>
 </code></pre></div>
-<p>The project file has a <code>permissions.allowedTools</code> list too. It is recorded but
-not enforced, so it neither grants nor withholds a tool.</p>
+<p>If the project file has a <code>permissions.allowedTools</code> list too, add the tool
+there as well: a role can use a tool only when both lists allow it.</p>
 <p>The agent calls it with a <code>kind</code> (<code>bug</code> | <code>optimisation</code> | <code>inefficiency</code> |
 <code>refactor</code>), a short <code>title</code>, a <code>detail</code>, and an optional <code>evidence</code> string.
 The daemon validates the fields, secret-scans the rendered line (a match is

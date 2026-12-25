@@ -3510,7 +3510,7 @@
 <tr>
 <td><code>permissions.allowedTools</code></td>
 <td>list</td>
-<td>Records which tools this project is meant to use. It is shown but not enforced: agents can use a tool that is not on it. To restrict tools, set roles[].permissions.allowedTools in the swarm file.</td>
+<td>Restricts which tools the project's agents can use: a role can use a tool only when this list and its own roles[].permissions.allowedTools in the swarm file both allow it. It gives no role a tool. Entries are tool names, mcp__<server><strong><tool>, mcp</strong><server><strong>* or mcp</strong>*. Empty means no restriction by the project. memory_search, skill_fetch, current_time, tool_result_read and tool_search are never taken away. The chat assistant and missions are not roles and are not restricted by it. Before 2027.1.0 this list was not enforced.</td>
 </tr>
 <tr>
 <td><code>permissions.api_providers</code></td>

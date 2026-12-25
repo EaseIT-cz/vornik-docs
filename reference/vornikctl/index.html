@@ -11345,10 +11345,9 @@ is echoed, and it never appears in an argument.</p>
   config_validation     Validate all project/swarm/workflow YAML configs
   workflow_swarm_compat Flag (project, workflow) pairs whose swarm can't satisfy the workflow's roles
   role_prompt_sanity    Lint swarm role prompts: tool refs vs allowedTools, output shape, untrusted_content awareness
-  project_tool_list_unenforced
-                        Projects whose roles may use a tool outside the project's
-                        permissions.allowedTools. That list is recorded, not enforced;
-                        the role's list in the swarm file is
+  project_tool_list
+                        Projects whose permissions.allowedTools takes tools from their
+                        roles: names the project, the roles and the tools
   eval_suite_lint       Parse configs/evals/*.json; flag suites with missing/incompatible project/workflow/swarm
   database_schema       Verify expected tables and indexes exist (incl. 2026.4.11+ additions)
   orphan_fk_rows        Detect orphan audit / watcher rows referencing missing tasks (cost-ledger rows are kept, reported)

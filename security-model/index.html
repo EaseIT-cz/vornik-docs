@@ -4330,7 +4330,10 @@ outside counts for the caller. An MCP tool counts as a read only when
   listed under Taint lineage below. A search of the project's memory counts as
   low and holds nothing by itself. Text that started a task (an issue label, a
   webhook) is not a source. The issue a mission gives a task is one: that task's draft
-  pull request is held in <code>enforce</code> and decided in <code>judge</code>.
+  pull request is held in <code>enforce</code> and decided in <code>judge</code>. So is the list of open issues
+  a mission may read where <code>forge.issues.open_change_requests</code> is on: anybody who can open
+  an issue writes its title. After a list that shows an issue, this holds for the writes of
+  every task the mission starts, until you clear its sources.
   A mission's task may open a draft pull request only where you set
   <code>forge.issues.open_change_requests</code> and list the repository, never with a change
   under <code>.github/</code>, and nothing in Vornik marks that draft ready or merges it.
@@ -4684,6 +4687,22 @@ reading.
   device at all, with the daemon reachable over a unix socket for tools and
   model calls. Roles that need the internet opt in to an isolated <code>egress</code>
   namespace; <code>host</code> networking is available but discouraged.</li>
+<li><strong>Two tool lists, and both must allow a tool.</strong> A role's list in the swarm
+  file says which tools its steps may use. A project's
+  <code>permissions.allowedTools</code>, when it has one, narrows every role of that
+  project; it gives no role a tool. An empty list narrows nothing.</li>
+<li>For the tools of MCP servers and the <code>forge_*</code> tools, the daemon checks
+    both lists at every call and refuses before anything is sent. For the
+    built-in tools the container checks them, from the list the daemon gives
+    it at the start of the step.</li>
+<li>Five tools stay with every role whatever the lists say: <code>memory_search</code>,
+    <code>skill_fetch</code>, <code>current_time</code>, <code>tool_result_read</code> and <code>tool_search</code>. They
+    only read.</li>
+<li>The lists do not restrict the chat assistant or missions, which are not
+    roles. Narrow those with <code>allowed_tools</code> on the server.</li>
+<li><code>vornikctl doctor</code> (<code>project_tool_list</code>) and the daemon's log name the
+    projects whose list takes tools from their roles. Before 2027.1.0 the
+    project's list was recorded and not enforced.</li>
 <li><strong>Per-task credentials.</strong> Each task step gets its own short-lived,
   project-bound key. If minting it fails, the step is refused; it never falls
   back to a static or provider key.</li>
@@ -4704,8 +4723,10 @@ reading.
   image and never pulls one. The container gets private copies of the lockfiles
   and no other project file. pip needs a hash for every package and runs no
   build code. Go downloads only from <code>proxy.golang.org</code>, checks every module
-  against <code>go.sum</code> or the public checksum database, and never runs git. Agents
-  get the result as a read-only mount.</li>
+  against <code>go.sum</code> or the public checksum database, and never runs git. With
+  <code>--from &lt;directory&gt;</code> the container has no network, and a package or module
+  whose hash is not in the lockfile is refused. Agents get the result as a
+  read-only mount.</li>
 <li><strong>Credentials stay out of containers.</strong> Third-party API credentials live in
   the gateway, MCP credentials in the daemon, and an agent's tool arguments
   carry none. The exceptions are the ones an operator configures; see

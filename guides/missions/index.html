@@ -3654,47 +3654,32 @@ vornikctl<span class="w"> </span>mission<span class="w"> </span>say<span class="
 vornikctl<span class="w"> </span>mission<span class="w"> </span>edit<span class="w">  </span>-p<span class="w"> </span>my-project<span class="w"> </span>&lt;mission-id&gt;<span class="w"> </span>--daily-tokens<span class="w"> </span><span class="m">15000000</span>
 vornikctl<span class="w"> </span>mission<span class="w"> </span>pause<span class="w"> </span><span class="p">|</span><span class="w"> </span>resume<span class="w"> </span><span class="p">|</span><span class="w"> </span>stop<span class="w"> </span>-p<span class="w"> </span>my-project<span class="w"> </span>&lt;mission-id&gt;
 </code></pre></div>
-<p><strong>In the browser.</strong> Open <strong>Manage, Missions</strong> in the console, also on a phone. The list
+<p><strong>In the browser.</strong> The first page of the console lists the missions that have not ended. All
+of them are under <strong>Manage, Missions</strong>, also on a phone. The list
 puts a mission that waits for you first. A mission's page is where you follow and steer it;
-only an administrator sees it. Four stages stand side by side:</p>
-<table>
-<thead>
-<tr>
-<th>stage</th>
-<th>you see</th>
-<th>you set</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Next up</td>
-<td>jobs that have not started</td>
-<td>how many jobs a mission may have open</td>
-</tr>
-<tr>
-<td>Working</td>
-<td>each job with its steps and the current one. <strong>Steer</strong> writes to it, <strong>Watch</strong> shows its live output, <strong>Stop</strong> ends it</td>
-<td>dollars a day and a month, tokens a day</td>
-</tr>
-<tr>
-<td>Before it leaves</td>
-<td>what waits for you, what the second model decided last, the outside sources</td>
-<td>who decides on a change that follows text from outside</td>
-</tr>
-<tr>
-<td>Results</td>
-<td>how each ended job went, its cost and its draft pull request</td>
-<td>which workflows it may start; whether it may open drafts and comment, where the project names repositories</td>
-</tr>
-</tbody>
-</table>
+only an administrator sees it. The jobs stand on the left, the conversation on the right.
+<strong>Jobs</strong>, <strong>Both</strong> and <strong>Talk</strong> at the top show one of them or both, and your browser
+remembers it. A phone shows one at a time.</p>
+<p>The jobs, from top to bottom:</p>
 <ul>
-<li><strong>A held draft</strong> opens on the page: the question, why the second model was not sure, what
-  the job has read, the draft's title and text, and the change file by file. Open the draft, block it, or ask the mission
-  about it. The change is shown up to 100 files, 40 KB a file and 200 KB together, and likely
-  secrets are masked; the page says when something is missing.</li>
-<li><strong>Talk to it</strong> is always open. Write to the mission or to one of its jobs. A running job
-  reads your words before its next step; a job that waits starts again with them.</li>
+<li><strong>What needs you.</strong> A held draft has the button <strong>Look and decide</strong>. It opens the question,
+  why the second model was not sure, what the job has read, the draft's title and text, and the
+  change file by file. Open the draft, block it, or ask the mission about it. The change is shown
+  up to 100 files, 40 KB a file and 200 KB together, and likely secrets are masked; the page says
+  when something is missing.</li>
+<li><strong>What runs,</strong> with its steps and the current one. <strong>Watch live</strong> shows its output, <strong>Tell it
+  something</strong> writes to it, <strong>Stop</strong> ends it. Below it stands what waits for its turn. A mission keeps no list of
+  what it will do later.</li>
+<li><strong>Finished jobs,</strong> one line each: how it ended, its age and its cost. Filter them by drafts, failed
+  and other; open a line to read the job's own words. Below them stand what the second model decided
+  last and the outside sources the mission has read.</li>
+</ul>
+<p>In the conversation you write to the mission or to one of its jobs. A running job
+reads your words before its next step; a job that waits starts again with them.</p>
+<p><strong>Settings</strong> holds the limits (jobs at once, dollars a day and a month, tokens a day), who
+decides on a change that follows text from outside, what the mission may do, its instructions,
+and <strong>End mission</strong>.</p>
+<ul>
 <li><strong>The rules belong to the project</strong>, so they hold for its other missions and jobs too. Only the
   tokens a day are the mission's own. A change that loosens a rule says what it means and
   asks once more. A rule takes effect when the daemon has loaded the project's file, which it
@@ -3703,14 +3688,14 @@ only an administrator sees it. Four stages stand side by side:</p>
   saved, and you see the current values. <code>vornikctl mission edit</code> has no such check: the
   last edit wins.</li>
 <li><strong>Dollars</strong> at the top are the whole project's, because the limits count those. Under
-  Results is what this mission cost with all its jobs. Work on a self-hosted model counts at
+  the finished jobs is what this mission cost with all its jobs. Work on a self-hosted model counts at
   the price you set for the model. A model without a price counts as $0.</li>
 <li><strong>A result</strong> says which pull request the job opened, or "nothing opened" when it found
   nothing to change. Whether the pull request was merged since is on its own page.</li>
 <li><strong>A question</strong> says first what the mission needs, then the answers you can give and why it
-  asks. You can always answer in your own words.</li>
-<li>The page updates itself every 10 seconds. A mission keeps no list of what it will do next,
-  so "Next up" is often empty.</li>
+  asks. A click on an answer writes it into the box; nothing is sent before you press <strong>Send</strong>.
+  You can always answer in your own words.</li>
+<li>The page updates itself every 10 seconds.</li>
 </ul>
 <p>An open question is also in <strong>Needs you</strong>. Starting a mission and <code>untaint</code> are on the
 command line only.</p>
@@ -3729,8 +3714,14 @@ another model by itself: when its model fails three turns in a row, it asks you.
 <h2 id="let-it-work-on-github-issues">Let it work on GitHub issues<a class="headerlink" href="#let-it-work-on-github-issues" title="Permanent link">&para;</a></h2>
 <p>With <code>forge.issues.open_change_requests</code> on, a mission can give a task an open,
 unassigned issue, and the task opens a <strong>draft</strong> pull request with its change. You review
-and merge it. Setup and limits: <a href="../../features/forge/#issues-a-mission-works-on">Forge</a>.
-Allow only workflows that end in the step <code>forge.open_change_request</code> (<code>missions.workflows</code>),
+and merge it. Setup and limits: <a href="../../features/forge/#issues-a-mission-works-on">Forge</a>.</p>
+<p>The mission finds the next issue itself: it can list the open issues that nobody is
+assigned to and that no earlier task of the project worked on, the oldest first. Tell it in
+the charter to work through them, and which labels to take or leave. Assign an issue to
+somebody to keep it from the mission. When nothing is left, it says so once and looks again
+later. The titles are text from outside, so from its first look on, the writes of all its
+tasks follow the rule under <a href="#who-approves-what-it-does">Who approves what it does</a>.</p>
+<p>Allow only workflows that end in the step <code>forge.open_change_request</code> (<code>missions.workflows</code>),
 or other tasks will leave their change in the project's clone.</p>
 <h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
 <table>

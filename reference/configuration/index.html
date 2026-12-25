@@ -5775,7 +5775,7 @@
 <td><code>runtime.agent_llm.health.open_cooldown</code></td>
 <td>string</td>
 <td>—</td>
-<td>How long the circuit stays open before a half-open probe, e.g. 30s (default 30s).</td>
+<td>How long the circuit stays open before a half-open probe, e.g. 30s (default 30s). After a provider usage limit it stays open longer: until the reset time the provider gave, at most 1h, or 5m when it gave none.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -7406,7 +7406,7 @@
 <td><code>chat.router.health.open_cooldown</code></td>
 <td>string</td>
 <td>—</td>
-<td>How long the circuit stays open before a half-open probe, e.g. 30s (default 30s).</td>
+<td>How long the circuit stays open before a half-open probe, e.g. 30s (default 30s). After a provider usage limit it stays open longer: until the reset time the provider gave, at most 1h, or 5m when it gave none.</td>
 <td>—</td>
 </tr>
 <tr>

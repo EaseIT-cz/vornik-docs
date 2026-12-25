@@ -4169,7 +4169,8 @@ not <em>start</em> a review on its own.</p>
 and <code>forge_list_labels</code>. The daemon calls GitHub with the App's installation
 token; the agent receives bounded, marked untrusted text. An issue names its
 assignees, and the filter <code>unassigned: true</code> lists only issues nobody has. Pull requests are
-excluded. The calling role must explicitly list each tool in <code>allowedTools</code>.</p>
+excluded. The calling role must explicitly list each tool in <code>allowedTools</code>, and so must
+the project's <code>permissions.allowedTools</code> when the project has that list.</p>
 <p>Start with a report that proposes labels and duplicate references. With a
 configured <code>forge:</code> block, scope reads to your configured repo:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">forge</span><span class="p">:</span>
@@ -4357,7 +4358,10 @@ opens a draft pull request with its change. Off by default; GitHub only.</p>
 <li><strong>What you need.</strong> The project's clone must have <code>acme/service</code> as its <code>origin</code>, to fetch from and to push to, the
   App needs write access to contents and pull requests there, and the task's workflow
   needs a step with the handler <code>forge.open_change_request</code>.</li>
-<li><strong>Which issues.</strong> Open ones that nobody is assigned to.</li>
+<li><strong>Which issues.</strong> Open ones that nobody is assigned to. The mission can list them, the
+  oldest first, with title, labels and age. The list leaves out issues that an earlier task
+  of the project worked on; you can still name such an issue to the mission for a second try.
+  It reads at most the 450 oldest open entries, pull requests counted.</li>
 <li><strong>One draft per task</strong>, on a branch <code>mission/issue-&lt;n&gt;-…</code> that starts at the newest
   default branch. It says "Refs #n" and quotes the issue; it does not close it. Vornik
   never marks it ready, approves it or merges it.</li>

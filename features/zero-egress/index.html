@@ -3609,8 +3609,8 @@ host. The daemon itself never downloads or installs anything.</p>
 </tr>
 <tr>
 <td>host without a network</td>
-<td><code>--from &lt;directory of wheels&gt;</code></td>
-<td>not supported</td>
+<td><code>--from &lt;directory&gt;</code> of wheels</td>
+<td><code>--from &lt;directory&gt;</code> of modules, all of them listed in <code>go.sum</code></td>
 </tr>
 <tr>
 <td>refused</td>
@@ -3634,6 +3634,12 @@ steps. A role can set its own <code>GOFLAGS</code>, <code>GOPROXY</code> or <cod
 <code>go.sum</code>.</strong> A step whose files differ from the installed ones refuses to start
 and names the command. A task that adds a dependency therefore stops at its next
 step: add the dependency to the project's main checkout and install it first.</p>
+<p><strong>After a change of the agent image</strong>, add <code>--reinstall</code>: the installed packages
+are then replaced by ones for the image that the project's roles use now. When an
+image was rebuilt under the same name, <code>vornikctl deps status</code> says so; reinstall
+if its Python changed. The previous copy is kept, because running steps may use
+it. The output says where it is; remove it later. Projects with the same lock files
+share one copy, so keep them on the same image.</p>
 <p>Every role with a workspace gets the packages; it is not a grant. A reviewer can
 therefore run the tests of the change it reviews. <code>vornikctl doctor</code> reports for
 each project whether its declared dependencies are installed.</p>
