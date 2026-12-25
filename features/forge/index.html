@@ -3834,7 +3834,7 @@ GitLab project.</p>
 <tr>
 <td>Weekly grooming: moved labels, labels with evidence, approved closes</td>
 <td>yes</td>
-<td><strong>no</strong></td>
+<td>yes</td>
 </tr>
 <tr>
 <td>Weekly grooming: customer lines</td>
@@ -4120,7 +4120,7 @@ lists only those that nobody has. Pull requests are left out. A role must list e
 <p><code>forge.github.repo</code>, the older <code>github.repo</code> and <code>github_app.repo_allowlist</code> also count as allowed repositories. An empty set allows
 none. The clone's remote or a repository named in a task never adds one.</p>
 <p><strong>Labels.</strong> When the reports are good, turn on <code>labels_enabled</code> and give the role <code>forge_add_labels</code> and <code>forge_set_labels</code>. Each label must
-be in <code>allowed_labels</code>, exactly. Adding keeps all other labels. Setting replaces the labels that are in <code>allowed_labels</code> and keeps the others that were
+be in <code>allowed_labels</code>, exactly; on GitLab a name with one colon also finds your <a href="../gitlab/#scoped-labels">scoped label</a>. Adding keeps all other labels. Setting replaces the labels that are in <code>allowed_labels</code> and keeps the others that were
 there when it read them. When somebody changes labels between that read and the write, one change can be lost; have one writer when that matters.</p>
 <p><strong>Closing duplicates</strong> needs <code>close_enabled: true</code> and the tool <code>forge_close_issue</code>, with the issue's number, another number in
 <code>duplicate_of</code> from the same allowed repository, and an explanation. The daemon checks that both are issues, posts the explanation, marked as
@@ -4159,11 +4159,11 @@ power loss can drop about the last second. When the forge has accepted a write, 
 fails to form the answer or to store the result; in the second case the pending record stays, and the daemon logs the issue as an error for you to check. A record has task, project, execution, operation,
 repository, issue, labels and a hash of the explanation, not its text.</p>
 <h3 id="weekly-grooming-comments-release-labels-and-approved-closes">Weekly grooming: comments, release labels and approved closes<a class="headerlink" href="#weekly-grooming-comments-release-labels-and-approved-closes" title="Permanent link">&para;</a></h3>
-<p><strong>GitHub only.</strong> A project can groom its tracker weekly without you. It adds missing labels,
+<p>A project can groom its tracker weekly without you. It adds missing labels,
 moves issues between release labels, leaves a dated status comment on every
 stale issue, and proposes closes you approve on your phone. The
-<code>housekeeping</code> project template does this for one repository on a Sunday
-evening reminder. Each write is bounded by the daemon, not by the model's
+<code>housekeeping</code> project template does this for one GitHub repository on a Sunday
+evening reminder; <a href="../gitlab/#weekly-grooming">on GitLab</a> you change its <code>forge</code> block. Each write is bounded by the daemon, not by the model's
 instructions:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">forge</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">provider</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">github</span>
@@ -4191,7 +4191,7 @@ instructions:</p>
   <code>allowed_labels</code>, and it checks both before it changes anything. A priority,
   a type or <code>security</code> can never be taken off this way.</li>
 <li><strong>Evidence for a label.</strong> Adding a label listed in <code>evidence_labels</code>, by any
-  tool, needs a <code>sha</code>. Vornik then checks GitHub: the commit must be on the
+  tool, needs a <code>sha</code>. Vornik then asks the forge: the commit must be on the
   default branch and its message must cite the issue (<code>#N</code>). Otherwise it
   refuses.</li>
 <li><strong>Status comments.</strong> <code>forge_add_comment</code> posts a comment under Vornik's own
@@ -4202,7 +4202,7 @@ instructions:</p>
   cannot know that. Comments of other workflows are posted whole. The filter reads
   common English wordings only; a paraphrase passes. A task that has read another
   repository through the forge tools may not comment.</li>
-<li><strong>What the customer gets.</strong> Every issue opens with one plain-words line,
+<li><strong>What the customer gets</strong> (GitHub only). Every issue opens with one plain-words line,
   <code>**For the customer:** &lt;what the people who use the product get&gt;</code>, so people
   who are not engineers can help groom. With <code>customer_lines_enabled</code>,
   <code>forge_set_customer_line</code> adds that line at the top of an open issue that has

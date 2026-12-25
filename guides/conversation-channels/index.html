@@ -4064,6 +4064,12 @@ is what lets vornik reply.</p>
   already part of continue the conversation without a mention. A new top-level
   message in a channel still needs an @-mention, which is what keeps the bot out
   of conversations between colleagues.</li>
+<li><strong>A thread is a reply to its first message.</strong> Under a task's question, what the
+  person who started the task types is the answer; quote nothing in it. Under
+  any other message about a task, vornik knows which task you mean. Under
+  anybody else's message, vornik reads that message when you first bring it into
+  the thread. When a task asks its question <em>inside</em> a running thread, use the
+  buttons or type exactly one of the options; other words are part of the talk.</li>
 <li>Images posted to Slack are read: they go to the model directly when it can see
   images, and to the vision role when it cannot. Voice memos are transcribed when
   voice is configured.</li>
@@ -4238,6 +4244,11 @@ Transcription of incoming voice messages is not affected.</p>
 remembers context across messages even if a channel reconnects. vornik sends one
 complete reply per turn rather than streaming it word by word (live typing
 indicators are specific to the Telegram and web chat experiences).</p>
+<p>When you reply to a message in Telegram, vornik sees the message you replied to,
+or the part of it you marked. A reply to a task's question answers it. Reply to
+the notice that a task finished or failed to talk about the result: vornik knows
+which task you mean, and nothing runs again by itself. To run it again, use
+<code>/retry</code> with the task's id, or ask vornik, which asks you to confirm.</p>
 <p>For tuning the model behavior and safety controls that sit behind every reply,
 see <a href="../workflows-and-llm-controls/">Workflows and LLM controls</a>.</p>
 

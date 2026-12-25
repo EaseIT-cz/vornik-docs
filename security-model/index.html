@@ -4318,13 +4318,30 @@ operator decided it needs, and a model sees only what reaches its container.</p>
   the operator surface (configuration, reloads, daemon-wide repairs); a
   second decides who may read error text and logs (operator, scrubbed, or
   denied, with denied as the default).</li>
+<li><strong>A reply shows the assistant what it replies to, as data.</strong> In Telegram and in a Slack
+  thread the text that a person replies to is given to the model after the person's own words:
+  at most 800 characters, inside the marker for untrusted content, also when the assistant wrote
+  it. It is never read as a command, an approval or an answer. Link codes, detected secrets and
+  the credentials section of a Telegram completion notice are left out. A task is named only when
+  the person (Telegram) or the app (Slack) reaches its project. A reply to a task's question
+  answers it: on Telegram from anybody with access to the project, in Slack only from the person
+  who started the task. Budget and untrusted-input questions stay in the web UI, and so does every
+  question that is withheld because of a data-subject restriction (Art 18), for replies and buttons.</li>
 <li><strong>Missions are off by default, and only the operator steers them</strong>
   (<code>missions.enabled</code>). A mission runs a model again and again with nobody
   watching. Reading, starting, editing, answering, pausing and stopping one takes
-  operator access; an agent's key and a project's key are refused. Its turn
+  operator access; an agent's key and a project's key are refused. From Telegram and Slack
+  an administrator can do so too, when the chat account is linked to their Vornik account and the
+  chat is private; an entry in the channel's allowlist is not enough, and in a group nobody can. This is
+  checked at every message, at every tap and again before an answer is sent. So whoever holds an administrator's unlocked
+  Telegram or Slack account can give a mission orders, and end it. Only
+  text the person typed in that chat counts as their word: forwarded messages, files, quotations and
+  voice messages are refused. Pasted text cannot be told from typed text. No model stands between the person and
+  the mission. The answers go through Telegram's or Slack's servers. Its turn
   can start and cancel its own tasks, ask the project's operators, report to them and read; it
   cannot send to anybody else, publish or reach another project. A report goes to the
-  channel a question goes to, at most 10 a day. Likely secrets are removed from both. After
+  channel a question goes to, at most 10 a day. Questions are limited only when the mission's
+  instructions have the line <code>Questions a day: N</code> (1 to 3). Vornik then keeps the limit and shows the model its earlier questions with your answers at every turn. Likely secrets are removed from both. After
   the mission has read an outside source, both say that they may repeat its text, and
   addresses, mentions and commands in them are written so that a chat does not make them live. Its tasks
 stay in the project too, unless the project lists others in <code>missions.call_projects</code> (none
@@ -4342,10 +4359,12 @@ outside counts for the caller. An MCP tool counts as a read only when
   rule for who may use it as the API and the same actions, and an edit there writes the same admin-audit row. It shows
   what a mission, a task or an issue wrote as plain text, without links; the one link to
   the outside is a draft pull request that Vornik itself opened. The page also changes
-  the project's guardrails (cost limits, open jobs, workflows, who decides on held writes). That takes an
-  administrator who may change configuration; it writes the project file with a backup
+  the project's guardrails (cost limits, open jobs, workflows, the projects its jobs may call, rounds on one
+  draft, who decides on held writes and whether a subtask's reading counts). That takes an
+  administrator who may change configuration, and others do not see the forms; no tool of a mission or a task reaches them. It writes the project file with a backup
   and an admin-audit row with the old and the new value. A change that loosens a guardrail is
-  asked twice, which prevents a slip and does not stop an administrator. To show a held draft, Vornik stores
+  asked twice, which prevents a slip and does not stop an administrator. The page shows which chats or address the
+  project's messages go to, and the console cannot change that. To show a held draft, Vornik stores
   its title, its text and the change with the task's run (at most 200 KB) in the database, so it is in the database's backups too. Likely
   secrets are masked there; the draft itself holds what the task wrote. What a mission stores passes the secrets
   detector, even when <code>secrets.enabled</code> is false.
@@ -4356,7 +4375,8 @@ outside counts for the caller. An MCP tool counts as a read only when
   model decides these writes, and it answers a mission's question when you have
   already written the answer: the mission gets your own paragraph, never the
   model's words, at most three times before you are asked again. A question
-  to you says when it may repeat outside text. <code>vornikctl mission show</code> and the mission's page list the
+  to you says when it may repeat outside text. An administrator chooses for each mission which messages leave the console; no model can.
+  With "Needs you" switched off, a held write still waits, but only the console says so. <code>vornikctl mission show</code> and the mission's page list the
   sources; <code>vornikctl mission untaint</code> clears them and writes an admin-audit row.
   What it does not cover: taint review is off or advisory unless you set it to
   <code>enforce</code> or <code>judge</code>, and then nothing waits; and what these two do not hold is
@@ -4372,7 +4392,8 @@ outside counts for the caller. An MCP tool counts as a read only when
   under <code>.github/</code> (on GitLab: <code>.gitlab-ci.yml</code>, <code>.gitlab/</code> and the project's own CI file), and nothing in
   Vornik marks that draft ready or merges it. GitLab obeys a line such as <code>/merge</code> in a posted
   text, so Vornik makes such a line plain text in everything it posts there. A confidential
-  GitLab issue is never given to a mission.
+  GitLab issue is never given to a mission. GitLab also removes a scoped label (<code>key::value</code>) when another
+  of its scope is set, so Vornik refuses to set one where that would take off a label no tool call named.
   With the same switch a mission may later add commits and one comment to a draft that one
   of its own tasks opened. The proof is Vornik's own record of that task, not what the pull request
   says. It never forces a push. When somebody else has pushed, or after three rounds
@@ -4683,6 +4704,12 @@ reading.
   withholds secret-bearing lines and replaces e-mail addresses, home paths,
   IP addresses and the host name. The same rule applies to the chat model's
   status tools.</li>
+<li><strong>Files and the health check in Telegram.</strong> <code>/files</code> sends a task's result files to whoever may
+  access the project, in their private chat only; the right is checked at the list and again at
+  the tap. The file goes through Telegram's servers and stays in the chat, also after the right ends.
+  <code>/health</code> answers only an administrator in a linked private chat. It is built
+  from fixed words and counts, so it holds no secret, path, address, error text or name of a
+  failed check. It does tell Telegram's servers which parts have findings.</li>
 <li>Every AI-generated chat reply carries the EU AI Act Art 50(1) disclosure
   for its channel; a turn whose disclosure cannot be delivered is refused.</li>
 <li><strong>The web chat shows exchanges, never tool results.</strong> A reply runs in the
@@ -4930,6 +4957,12 @@ reading.
   prompts, transcripts, task messages) and redacts what it finds.</li>
 <li>Credentials an assistant provides are sealed at rest with a key file the
   operator must back up; the doctor checks that the key opens them.</li>
+<li><strong>One kind of password is delivered on purpose.</strong> When the operator maps a
+  tool in <code>secrets.tool_credentials</code>, the viewing password that tool issues is
+  sealed at rest and sent to the private chats that watch the task. A group
+  gets a link to the task page instead. A value shaped like a known API key is
+  never carried. A mapped name covers whole name parts only, so a look-alike
+  tool is not covered.</li>
 <li>Operator credentials (values the configuration references as
   <code>secret://NAME</code>, Enterprise Edition only) are sealed the same way. They are written from the
   console's Credentials page, the MCP form, or <code>vornikctl credential</code> through

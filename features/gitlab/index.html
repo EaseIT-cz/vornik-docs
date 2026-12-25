@@ -2342,6 +2342,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#weekly-grooming" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Weekly grooming
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Weekly grooming">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scoped-labels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scoped labels
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pipeline-outcomes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3625,6 +3653,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#weekly-grooming" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Weekly grooming
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Weekly grooming">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scoped-labels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scoped labels
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pipeline-outcomes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3712,7 +3768,7 @@
 token, and GitLab's webhooks come in on the same endpoint as those of any other source. This page is the set-up and what differs
 from GitHub. What Vornik does with issues and merge requests, and
 <a href="../forge/#what-each-forge-can-do">what each forge can do</a>, is on <a href="../forge/">Forge</a>.</p>
-<p><strong>Not there yet:</strong> weekly issue grooming, draft merge requests from a backlog file, and signing in from a GitLab pipeline with an
+<p><strong>Not there yet:</strong> the customer lines of weekly grooming, draft merge requests from a backlog file, and signing in from a GitLab pipeline with an
 OIDC token. A pipeline that calls Vornik needs a Vornik API key. <code>vornikctl doctor</code> names each setting of a project that GitLab cannot serve (<code>forge_features</code>).</p>
 <h2 id="setting-it-up">Setting it up<a class="headerlink" href="#setting-it-up" title="Permanent link">&para;</a></h2>
 <ol>
@@ -3900,9 +3956,74 @@ steer them. Name the full project path in <code>repos</code>. On GitLab:</p>
 <li><code>sort: comments</code> is refused: GitLab has no such order.</li>
 <li>The title, text and comments of a confidential issue, and internal comments, are left out,
   and the answer says so.</li>
-<li>Moving a label, labels that need a commit as evidence, close batches and customer lines belong to weekly
-  grooming and are not available.</li>
+<li>Adding a label never takes another one off, also with <a href="#scoped-labels">scoped labels</a>.</li>
+<li>Customer lines are not available: <code>forge_set_customer_line</code> is refused.</li>
 </ul>
+<h2 id="weekly-grooming">Weekly grooming<a class="headerlink" href="#weekly-grooming" title="Permanent link">&para;</a></h2>
+<p><a href="../forge/#weekly-grooming-comments-release-labels-and-approved-closes">Weekly grooming</a> works on a GitLab
+project with the same keys, limits and approvals as on GitHub. Take the <code>housekeeping</code> template and replace its
+<code>forge</code> block:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">forge</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">provider</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gitlab</span>
+<span class="w">  </span><span class="nt">issues</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">repos</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">acme/team/app</span><span class="p p-Indicator">]</span><span class="w">          </span><span class="c1"># the full path, all groups included</span>
+<span class="w">    </span><span class="nt">labels_enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">writes_without_approval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">   </span><span class="c1"># issue text steers these writes</span>
+<span class="w">    </span><span class="nt">allowed_labels</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">bug</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">enhancement</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">documentation</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">P1</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">P2</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">P3</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"release::current"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"release::next"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">removable_labels</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"release::current"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"release::next"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">evidence_labels</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"release::current"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">max_label_writes_per_run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60</span>
+<span class="w">    </span><span class="nt">comments_enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">max_comments_per_run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">40</span>
+<span class="w">    </span><span class="nt">close_batches_enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">max_close_proposals_per_run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span>
+<span class="w">    </span><span class="nt">dry_run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">                   </span><span class="c1"># write nothing until you have read a run</span>
+</code></pre></div>
+<p>List the labels your project has. The workflow also proposes <code>security</code>, <code>parked</code>, <code>triage:consider</code>, <code>triage:needs-details</code> and
+<code>triage:parked</code>; one that is not listed is refused. Leave <code>customer_lines_enabled</code> out. The clone in the project's folder needs its own credentials (step 5 of <a href="#setting-it-up">Setting it up</a>).</p>
+<ul>
+<li><strong>Closing.</strong> You approve each close on your phone. GitLab stores no reason, so the comment opens with "Closed as completed." or
+  "Closed as not planned." An issue with more than 100 comments is not closed.</li>
+<li><strong>A label can start work.</strong> When a webhook source with a <code>workflow_id</code> covers the same project, each label that grooming
+  adds starts that workflow. Groom only where no such source exists.</li>
+<li><strong>Confidential issues.</strong> Vornik reads their labels and dates, not their text, so do not expect a useful
+  comment there.</li>
+</ul>
+<h3 id="scoped-labels">Scoped labels<a class="headerlink" href="#scoped-labels" title="Permanent link">&para;</a></h3>
+<p>GitLab Premium and Ultimate keep one label for each scope: setting <code>release::current</code> removes <code>release::next</code>.
+Vornik works with that, and with ordinary labels on every edition:</p>
+<table>
+<thead>
+<tr>
+<th>Your GitLab label</th>
+<th>In <code>allowed_labels</code></th>
+<th>What the weekly run does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>release::next</code></td>
+<td><code>release::next</code></td>
+<td>The workflow asks for <code>release:next</code>; Vornik reads that as your <code>release::next</code></td>
+</tr>
+<tr>
+<td><code>release:next</code></td>
+<td><code>release:next</code></td>
+<td>Used as it is</td>
+</tr>
+<tr>
+<td>both exist</td>
+<td>both</td>
+<td>Each name means itself</td>
+</tr>
+</tbody>
+</table>
+<p>Names in the configuration are exact: write a label as GitLab shows it. The translation goes only from one colon to
+two, and only to a label you listed.</p>
+<p><strong>Vornik looks at the issue before it writes a scoped label.</strong> When the issue already has another label of the same scope, Vornik
+refuses to add one and tells the agent why. Only a move replaces a label: the one it names, which must be in
+<code>removable_labels</code>. One gap stays: a label that somebody adds in the moment between that look and the write is still
+removed by GitLab. A dry run does not look at the issue's labels, so a real run can refuse a write that the dry run listed.</p>
 <h2 id="pipeline-outcomes">Pipeline outcomes<a class="headerlink" href="#pipeline-outcomes" title="Permanent link">&para;</a></h2>
 <p>Turn on <code>forge.ci</code> (the keys are on <a href="../forge/#reading-ci-outcomes">Forge</a> and
 behave the same). A finished pipeline is recorded, a
@@ -4005,7 +4126,7 @@ that host once, over <code>https</code>, without the token. No other redirect is
 <ul>
 <li><strong>On a real GitLab (CE 19.7.0, a server of our own):</strong> the webhook events and signatures, the check of a project token, reading and comparing diffs, discussions on
   lines, approving and withdrawing, answers in a thread, pipelines with their jobs and artifacts, and the commit status. The answers were recorded, and the tests replay them.</li>
-<li><strong>Only against a fake server, built from GitLab's documentation:</strong> the issue tools, a mission's work on issues and drafts, reading a job's log, and the two
+<li><strong>Only against a fake server, built from GitLab's documentation:</strong> the issue tools, weekly grooming with scoped labels, a mission's work on issues and drafts, reading a job's log, and the two
   push refusals about protected branches and project access.</li>
 <li><strong>Not tested:</strong> gitlab.com, the paid editions with their approval and push rules, and a whole run on a live GitLab from the event to the merge request.</li>
 </ul>

@@ -4136,6 +4136,10 @@ result says whether it was stored (<code>correction_decision</code>).</p>
 <div class="highlight"><pre><span></span><code>/recall how does the scheduler lease tasks?
 /remember the broker API rejects fractional shares with error 10243 — keep shares whole
 </code></pre></div>
+<p><strong>Documents or reviews.</strong> Memory holds your documents and also the reviews that
+workflows wrote about them, and <code>recall</code> searches both. To get only one kind, pass
+<code>class</code>: <code>spec</code> returns documents, <code>decision</code> returns reviews and rulings. Without
+<code>class</code> nothing is left out.</p>
 <p>Notes go through vornik's full ingest pipeline (secret scanning, dedup, policy),
 and large content should be sent through the ingest workflow rather than a single
 <code>remember</code> call.</p>

@@ -4047,6 +4047,11 @@
 <td>bool</td>
 <td>When true, the proposal file is a list of items and each is staged as its own row. Allowed only for a daemon tool whose schema the daemon owns.</td>
 </tr>
+<tr>
+<td><code>deliverables</code></td>
+<td>list</td>
+<td>The output files meant for the person who gets the result, as file names or globs without a folder, such as triage-report.md or deliverable.*. Only these are attached to or listed in a message; the others stay with the task, and the message says how many there are. When no file matches, none is sent and the message says so. The list also covers the tasks this workflow delegates to. Absent means every output file is delivered.</td>
+</tr>
 </tbody>
 </table>
 

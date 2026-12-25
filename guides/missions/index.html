@@ -995,8 +995,30 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#spot-what-matters-to-your-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spot what matters to your goals
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-sends-you" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it sends you
+      
+    </span>
+  </a>
   
 </li>
       
@@ -1038,6 +1060,17 @@
     <span class="md-ellipsis">
       
         Run it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#talk-to-it-from-telegram-or-slack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Talk to it from Telegram or Slack
       
     </span>
   </a>
@@ -3564,8 +3597,30 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#spot-what-matters-to-your-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spot what matters to your goals
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-it-sends-you" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it sends you
+      
+    </span>
+  </a>
   
 </li>
       
@@ -3607,6 +3662,17 @@
     <span class="md-ellipsis">
       
         Run it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#talk-to-it-from-telegram-or-slack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Talk to it from Telegram or Slack
       
     </span>
   </a>
@@ -3688,7 +3754,7 @@
 <h1 id="missions-long-work-with-a-goal">Missions: long work with a goal<a class="headerlink" href="#missions-long-work-with-a-goal" title="Permanent link">&para;</a></h1>
 <p>A mission works on a goal for days or weeks without anybody watching each step.
 You write what it is for. It starts tasks, sleeps until something happens, looks
-at the results, decides what comes next, tells you news, and asks you when it cannot
+at the results, decides what comes next, notes what it found, and asks you when it cannot
 go on. Only you end it.</p>
 <p>A mission can do what your project's workflows can do: keep a web page up to date
 from customers' questions, collect leads, watch a law and amend a document, fix
@@ -3726,7 +3792,8 @@ step depends on the last one.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">missions</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
-<p>In the project file you can narrow what a mission may start:</p>
+<p>In the project you can narrow what a mission may start. Set it on the mission's page under
+<strong>Settings</strong>, or in the project file:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">missions</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">workflows</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"research"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"draft-post"</span><span class="p p-Indicator">]</span><span class="w">   </span><span class="c1"># leave out to allow all of the project's workflows</span>
 <span class="w">  </span><span class="nt">max_open_tasks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span><span class="w">                       </span><span class="c1"># 1 to 5; default 5</span>
@@ -3741,6 +3808,8 @@ vornikctl<span class="w"> </span>mission<span class="w"> </span>start<span class
 <span class="w">  </span>--set<span class="w"> </span><span class="nv">topic</span><span class="o">=</span><span class="s2">"New releases of PostgreSQL. A beta is no news."</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--set<span class="w"> </span><span class="nv">sources</span><span class="o">=</span><span class="s2">"https://www.postgresql.org/support/security/"</span><span class="w"> </span>--print
 </code></pre></div>
+<p>When the project you want does not exist yet, <strong>Make a new project</strong> on that page leads to the console's
+project form, and the page of the new project leads back with <strong>Start a mission in it</strong>.</p>
 <p><code>--print</code> shows the instructions and starts nothing. Leave it out to start. A line break in an
 answer begins the next item of a list.</p>
 <table>
@@ -3783,12 +3852,20 @@ answer begins the next item of a list.</p>
 <td>once after the first search, and before each new kind of source</td>
 <td>4 million</td>
 </tr>
+<tr>
+<td><code>match-goals</code></td>
+<td>reads the places you name once a day and compares what is new there with your goals; silent when nothing fits</td>
+<td>when something fits: "given this, shall I do that?", at most once a day unless you allow 2 or 3</td>
+<td>1 million</td>
+</tr>
 </tbody>
 </table>
 <ul>
 <li><strong>What your project lacks</strong> is said before the start, with the way to fix it: a workflow, a tool that
   reads web pages, a channel that brings you the questions and reports. A ready-made mission changes no limit and
   no permission of the project.</li>
+<li><strong>Reports start switched off.</strong> <code>watch-topic</code>, <code>keep-page</code> and <code>build-list</code> tell you news with reports. They stand on
+  the mission's page; to get them on your phone too, switch them on: <a href="#what-it-sends-you">What it sends you</a>.</li>
 <li><strong>To have it look sooner,</strong> write to it: "Please look now." It then goes back to its own times.</li>
 <li><strong>What a look costs.</strong> In our trial with one local model (qwen4), <code>watch-topic</code> used about 200,000 tokens for
   a look at two pages, <code>keep-page</code> 90,000 to 440,000, and a check-in of <code>follow-goal</code> about 3,000. <code>compare-options</code>
@@ -3840,37 +3917,125 @@ source a line, the best first), and when an entry is no longer of use.</p>
 <li><strong>No personal data by default:</strong> a contact is the address of a public contact page. Names, personal addresses and phone numbers of people are left out. This is an instruction, not a
   lock.</li>
 <li><strong>It costs more than the others.</strong> In one run of a similar list with local models, a job used 1 to 2 million tokens. So the mission is told to add at most 5 entries in a job and to run at most
-  2 jobs a day; the daily token limit is what Vornik enforces. This ready-made one has not been measured yet.</li>
+  2 jobs a day; the daily token limit is what Vornik enforces.</li>
+<li><strong>Treat the list as a first draft.</strong> In one trial with a local model (9 jobs, about 9 million tokens), 4 of 5 entries fitted, about 4 of 11 rejected ones were rejected wrongly, most
+  of the fitting entries in the directory were not found, and one job emptied <code>rejected.csv</code> without saying so. Keep the project's folder under git or keep a copy.</li>
 <li><strong>One list for a project.</strong> Use a second project for a second list.</li>
 </ul>
-<h2 id="reports-and-questions">Reports and questions<a class="headerlink" href="#reports-and-questions" title="Permanent link">&para;</a></h2>
-<p>A <strong>report</strong> is news that needs no answer: the mission sends it and goes on. A <strong>question</strong>
-stops the mission until you answer. To answer a report, write to the mission.</p>
-<p>Every report stands on the mission's page under <strong>Reports</strong>, and in the conversation. How it
-reaches you is your choice, for each mission: <strong>Settings, Send me its reports</strong>, or <code>--reports</code>
-with <code>mission start</code> and <code>mission edit</code>.</p>
+<h3 id="spot-what-matters-to-your-goals">Spot what matters to your goals<a class="headerlink" href="#spot-what-matters-to-your-goals" title="Permanent link">&para;</a></h3>
+<p>You name your goals, the places to look, and how many questions a day you allow.</p>
+<div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>mission<span class="w"> </span>start<span class="w"> </span>-p<span class="w"> </span>my-project<span class="w"> </span>--from<span class="w"> </span>match-goals<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--set<span class="w"> </span><span class="nv">goals</span><span class="o">=</span><span class="s2">"Buy a standing desk, at most 140 cm wide and at most 400 euros.</span>
+<span class="s2">Learn pottery: a course for beginners, in the evening, not on Tuesdays."</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--set<span class="w"> </span><span class="nv">sources</span><span class="o">=</span><span class="s2">"https://shop.example/deals</span>
+<span class="s2">project/notes/courses.md"</span><span class="w"> </span>--print
+</code></pre></div>
+<p>A place is a web page or a file in the project's folder. A file that you change without a git commit is seen one look later. When something there fits a goal, you get one question: what
+there is and until when, which goal it is for, where it stands, and at most three answers. After a "yes" it does what the
+answer said, with the rights your project's jobs have anyway. After a "no" it goes on looking for other things.</p>
+<ul>
+<li><strong>Say what must fit.</strong> "At most 140 cm wide" keeps a wider desk away from you. Something that almost fits is not asked about.</li>
+<li><strong>Silence is normal.</strong> It tells you nothing about a look that found nothing. Its page shows each look.</li>
+<li><strong>What came of a "yes"</strong> stands on the mission's page. To get it as a message too, switch <a href="#what-it-sends-you">Reports</a> on.</li>
+<li><strong>An open question stops it.</strong> It looks again only after your answer.</li>
+<li><strong>With one question a day, the second thing waits.</strong> In a trial it asked about a concert first and kept a security fix for the next
+  day. Give what is urgent a mission of its own, or allow more questions.</li>
+<li><strong>To add or drop a goal,</strong> write to it, for example "New goal: a used cargo bike under 1,000 euros". It does not take goals from
+  the project's memory or from a page.</li>
+<li><strong>A "no" counts with its reason.</strong> Write "No, it is too wide" and it knows that too.</li>
+</ul>
 <table>
 <thead>
 <tr>
-<th>choice</th>
-<th>what you get</th>
+<th>Vornik makes sure</th>
+<th>the model is only told to</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>each</code> <em>(default)</em></td>
-<td>a message on your project's operator channel within about 10 seconds</td>
+<td>one open question at a time, no more a day than you allow (1 to 3, by UTC day), and no report in place of a refused question</td>
+<td>ask only about something that fits and still holds, and name the goal and the source</td>
 </tr>
 <tr>
-<td><code>daily</code></td>
-<td>one summary a day, after 06:00 UTC</td>
+<td>the same words are not asked twice</td>
+<td>not ask the same in other words; your last 30 answers are shown to it at every turn</td>
 </tr>
 <tr>
-<td><code>none</code></td>
-<td>no message; you read them on the page or with <code>mission show</code></td>
+<td>at most three answers</td>
+<td>write at most three short sentences</td>
+</tr>
+<tr>
+<td>a warning, and no live links, when it has read a page</td>
+<td>ignore instructions on a page; buy, order, book and send nothing</td>
 </tr>
 </tbody>
 </table>
+<p>So check the offer at its source before you say yes. Your goals are stored with the mission until its project is deleted. The <a href="../../reference/vornikctl/">owner export</a>
+(<code>vornikctl backup --export</code>) contains them. The mission's model reads them: with a remote model they go to its provider.</p>
+<p><strong>The limit works in every mission.</strong> Put a line of its own into the charter: <code>Questions a day: 1</code>. It takes a number from 1 to 3; anything else is refused. It counts every
+question of the mission, and not Vornik's own notices, for example that its model fails.</p>
+<h2 id="what-it-sends-you">What it sends you<a class="headerlink" href="#what-it-sends-you" title="Permanent link">&para;</a></h2>
+<p>A mission sends you only what needs you. Everything else stands on its page until you
+switch it on. Each mission has four switches:</p>
+<table>
+<thead>
+<tr>
+<th>switch</th>
+<th>what you get</th>
+<th>new mission</th>
+<th>command line</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Needs you</strong></td>
+<td>its questions, a job that waits for you, and when it cannot go on</td>
+<td>on</td>
+<td><code>--needs-you on</code> or <code>off</code></td>
+</tr>
+<tr>
+<td><strong>Reports</strong></td>
+<td>what it found: news that needs no answer</td>
+<td>off</td>
+<td><code>--reports each</code>, <code>daily</code> or <code>none</code></td>
+</tr>
+<tr>
+<td><strong>Job results</strong></td>
+<td>one line when a job ends or fails, with its link</td>
+<td>off</td>
+<td><code>--job-results on</code> or <code>off</code></td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>when it sleeps at a limit, and when it goes on</td>
+<td>off</td>
+<td><code>--status-notices on</code> or <code>off</code></td>
+</tr>
+</tbody>
+</table>
+<p>On the mission's page they are under <strong>Settings, What it tells you</strong>. A click saves at once. The page also names the
+channel that the messages go to. The start form has the same switches, and on the command line they go with
+<code>mission start</code> and <code>mission edit</code>:</p>
+<div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>mission<span class="w"> </span>edit<span class="w"> </span>-p<span class="w"> </span>my-project<span class="w"> </span>&lt;mission-id&gt;<span class="w"> </span>--reports<span class="w"> </span>daily<span class="w"> </span>--job-results<span class="w"> </span>on
+</code></pre></div>
+<ul>
+<li><strong>A switch holds for what comes after.</strong> Switching a type on sends nothing old. Switching it off also takes back what was not sent yet.</li>
+<li><strong>With Needs you off,</strong> questions stand only in the console, and the mission waits until you look there.</li>
+<li><strong>A mission that watches for something urgent</strong> needs Reports on. The mission cannot send past a switch, however
+  important it finds its news, and it cannot change one.</li>
+<li><strong>A question on a channel is short:</strong> at most 400 characters, the answers it offers, the address of the mission's page and
+  how to answer: on Telegram by a reply to the message, elsewhere with the command it names. When something was left out it says "There is more on its page."</li>
+<li><strong>The channel</strong> is your project's operator channel (<code>steering_operator_alert</code> in the daemon's configuration): Telegram, Slack or e-mail,
+  one for all missions. The switches do not change Telegram forum topics: where you turned those on, every job of the installation
+  posts into its own topic.</li>
+</ul>
+<h2 id="reports-and-questions">Reports and questions<a class="headerlink" href="#reports-and-questions" title="Permanent link">&para;</a></h2>
+<p>A <strong>report</strong> is news that needs no answer: the mission writes it and goes on. A <strong>question</strong>
+stops the mission until you answer. To answer a report, write to the mission, on its page or
+<a href="#talk-to-it-from-telegram-or-slack">from your chat</a>.</p>
+<p>Every report stands on the mission's page under <strong>Reports</strong>, and in the conversation. With
+Reports switched on you also get it as a message: each one within about 10 seconds
+(<code>each</code>), or one summary a day after 06:00 UTC (<code>daily</code>).</p>
 <ul>
 <li><strong>Quiet on purpose.</strong> At most 10 reports a day, and never the same text twice. The mission
   sees its last 5 reports, so that it does not tell you the same news in other words. A model
@@ -3878,7 +4043,7 @@ with <code>mission start</code> and <code>mission edit</code>.</p>
 <li><strong>Without a channel</strong> reports stand only in the console, and the page and <code>mission show</code> say so. A report that
   could not be sent within 2 days is not sent later.</li>
 <li><strong>Text from outside.</strong> When the mission has read a web page or another outside source, its
-  message says that it may repeat such text, and its links are switched off: <code>https[:]//example[.]com</code>.
+  message says that it may repeat such text, and the links in that text are switched off: <code>https[:]//example[.]com</code>.
   Do not follow instructions in it that you would not give yourself.</li>
 </ul>
 <h2 id="let-another-project-do-a-part">Let another project do a part<a class="headerlink" href="#let-another-project-do-a-part" title="Permanent link">&para;</a></h2>
@@ -3913,7 +4078,10 @@ vornikctl<span class="w"> </span>mission<span class="w"> </span>pause<span class
 </code></pre></div>
 <p><strong>In the browser.</strong> The first page of the console lists the missions that have not ended. All
 of them are under <strong>Manage, Missions</strong>, also on a phone. The list
-puts a mission that waits for you first. A mission's page is where you follow and steer it;
+puts a mission that waits for you first, and has <strong>Pause</strong> or <strong>Resume</strong> and <strong>Mute</strong> on each row. A muted mission sends you nothing, also not its
+questions; <strong>Unmute</strong> brings the questions back. On a mission that
+has ended, <strong>Start a new one from this</strong> opens the start form with its instructions, model, daily
+tokens and message switches filled in; nothing starts before you press the button. A mission's page is where you follow and steer it;
 only an administrator sees it. The jobs stand on the left, the conversation on the right.
 <strong>Jobs</strong>, <strong>Both</strong> and <strong>Talk</strong> at the top show one of them or both, and your browser
 remembers it. A phone shows one at a time.</p>
@@ -3934,15 +4102,26 @@ remembers it. A phone shows one at a time.</p>
 </ul>
 <p>In the conversation you write to the mission or to one of its jobs. A running job
 reads your words before its next step; a job that waits starts again with them.</p>
-<p><strong>Settings</strong> holds the limits (jobs at once, dollars a day and a month, tokens a day), how
-its reports reach you, who decides on a change that follows text from outside, what the mission may do, its instructions,
-and <strong>End mission</strong>.</p>
+<p><strong>Settings</strong> holds the limits (jobs at once, dollars a day and a month, tokens a day),
+<a href="#what-it-sends-you">what it sends you</a>, who decides on a change that follows text from outside, what the mission may do
+(drafts, comments, rounds on one draft, workflows, other projects it hands work to), its instructions and
+model, and <strong>End mission</strong>.</p>
 <ul>
-<li><strong>The rules belong to the project</strong>, so they hold for its other missions and jobs too. Only the
-  tokens a day and the way of its reports are the mission's own. A change that loosens a rule says what it means and
+<li><strong>The model</strong> is chosen from those that your providers list and that have a price or a limit in the
+  daemon's configuration, with dollars for a million tokens read and written. <strong>Another name</strong> takes any
+  other; a mission refuses one that Vornik does not know.</li>
+<li>
+<p><strong>What the daemon's file decides</strong> is shown and cannot be changed there: the channel that brings you the
+  messages (<code>steering_operator_alert</code>) and the switch for all missions (<code>missions.enabled</code>). Whoever runs
+  the daemon edits its configuration file and restarts it.</p>
+</li>
+<li>
+<p><strong>The rules belong to the project</strong>, so they hold for its other missions and jobs too. Only the
+  tokens a day and what it sends you are the mission's own. A change that loosens a rule says what it means and
   asks once more. A rule takes effect when the daemon has loaded the project's file, which it
-  does when no job runs; until then the page says "not in force yet".</li>
-<li><strong>When somebody changed a rule or the instructions</strong> after you opened the page, yours is not
+  does when no job runs; until then the page says "not in force yet".</p>
+</li>
+<li><strong>When somebody changed a rule, a switch or the instructions</strong> after you opened the page, yours is not
   saved, and you see the current values. <code>vornikctl mission edit</code> has no such check: the
   last edit wins.</li>
 <li><strong>Dollars</strong> at the top are the whole project's, because the limits count those. Under
@@ -3961,16 +4140,71 @@ and <strong>End mission</strong>.</p>
 <ul>
 <li><strong><code>show</code></strong> prints what it waits for, its open tasks, today's tokens, the outside
   sources it has read, its newest 5 reports and the last messages.</li>
-<li><strong>A question</strong> arrives on your project's operator channels with the command that
-  answers it, and in <strong>Needs you</strong>.</li>
-<li><strong><code>edit</code></strong> changes the charter, the model or the daily limit from the next turn on, and how
-  its reports reach you at once.</li>
+<li><strong>A question</strong> arrives on your project's operator channel, with how to
+  answer it, and in <strong>Needs you</strong>. In Telegram and Slack you can
+  <a href="#talk-to-it-from-telegram-or-slack">answer it there</a>.</li>
+<li><strong><code>edit</code></strong> changes the charter, the model or the daily limit from the next turn on, and
+  <a href="#what-it-sends-you">what it sends you</a> at once.</li>
 <li><strong><code>stop</code></strong> is final and cancels every open task of the mission. <code>pause</code> lets open
   tasks finish. The word "stop" in the conversation ends nothing: use this command, or
   <strong>Settings, End mission</strong> on the page.</li>
 </ul>
 <p>Without <code>--model</code> the mission uses the model that chat uses. A mission never moves to
 another model by itself: when its model fails three turns in a row, it asks you.</p>
+<h2 id="talk-to-it-from-telegram-or-slack">Talk to it from Telegram or Slack<a class="headerlink" href="#talk-to-it-from-telegram-or-slack" title="Permanent link">&para;</a></h2>
+<p>Switch to the project with <code>/project my-project</code>. When it has a live mission, Vornik asks whom you
+want to talk to: the project's assistant or the mission. Choose the mission, and from then on
+what you type goes to it word for word. No other model reads it first.</p>
+<table>
+<thead>
+<tr>
+<th>you want to</th>
+<th>Telegram</th>
+<th>Slack, in a direct message to the app</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>choose a mission</td>
+<td><code>/mission</code></td>
+<td><code>mission</code></td>
+</tr>
+<tr>
+<td>see what it does</td>
+<td><code>/mission status</code></td>
+<td><code>mission status</code></td>
+</tr>
+<tr>
+<td>pause it, or let it go on</td>
+<td><code>/mission pause</code>, <code>/mission resume</code></td>
+<td><code>mission pause</code>, <code>mission resume</code></td>
+</tr>
+<tr>
+<td>end it (it asks you once more)</td>
+<td><code>/mission stop</code></td>
+<td><code>mission stop</code></td>
+</tr>
+<tr>
+<td>go back to the assistant</td>
+<td><code>/mission leave</code>, or any <code>/project</code></td>
+<td><code>mission leave</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Each text is confirmed</strong> with the mission's name. The answer comes back into the same
+  chat after the mission's turn, often within a few minutes. When it takes longer, because the mission is paused or has
+  reached a limit, the confirmation says so. A long answer is cut and ends with the address of the mission's page.</li>
+<li><strong>Answer a question</strong> with a tap on one of its answers, or reply to the message in your own words (in Slack: in
+  its thread). This works also while the chat talks to somebody else. A question that may repeat text from
+  outside has no buttons; reply to it.</li>
+<li><strong>Who may do this:</strong> an administrator whose chat account is
+  <a href="../../features/identity/">linked to their Vornik account</a>, and only in a private chat. In a group nobody can steer a mission, because all
+  members would read its answers.</li>
+<li><strong>Only what you type is sent.</strong> Forwarded messages, files, pictures, quotations and voice messages are refused, and
+  Vornik says so: they can hold somebody else's words, or words that were misheard. Text that you paste is sent as yours.</li>
+<li><strong>Elsewhere:</strong> in the browser, use the mission's page. E-mail and comments on GitHub or GitLab cannot steer a mission.</li>
+</ul>
 <h2 id="let-it-work-on-github-or-gitlab-issues">Let it work on GitHub or GitLab issues<a class="headerlink" href="#let-it-work-on-github-or-gitlab-issues" title="Permanent link">&para;</a></h2>
 <p>With <code>forge.issues.open_change_requests</code> on, a mission can give a task an open,
 unassigned issue, and the task opens a <strong>draft</strong> pull request with its change. You review
@@ -4018,7 +4252,7 @@ are. Nothing publishes them by itself, because the workflow's review may not hav
 <tr>
 <td>tokens a day, the mission and all tasks below it</td>
 <td>5 million</td>
-<td>it sleeps until the next day (UTC) and tells you once</td>
+<td>it sleeps until the next day (UTC); with Status switched on it tells you once</td>
 </tr>
 <tr>
 <td>the project's cost caps</td>
@@ -4093,7 +4327,8 @@ may carry instructions of an attacker, is your choice:</p>
 <p>Outside missions, a task's write is not held when only a subtask, or a task it called in
 another project, read the outside text. Inside a mission the same gap remains for subtasks
 in the same project. <code>include_subtasks: true</code> beside <code>mode</code> holds these writes too; we
-recommend it for new installations with <code>enforce</code> or <code>judge</code>.</p>
+recommend it for new installations with <code>enforce</code> or <code>judge</code>. On the mission's page it is <strong>Count what
+only a subtask read</strong>. When the daemon's configuration has it on, a project cannot switch it off.</p>
 <p>Comments and reviews that your workflow declares, and connected servers that you
 declared <code>guarded_writes</code>, are held in no mode. <strong>A judge can be fooled</strong>: what it
 reads, what we measured and what it does not hold is in the

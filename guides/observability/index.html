@@ -3615,13 +3615,28 @@ doing: a set of operator dashboards in the Web UI, and a Prometheus metrics
 endpoint for your own monitoring stack.</p>
 <h2 id="the-dashboards">The dashboards<a class="headerlink" href="#the-dashboards" title="Permanent link">&para;</a></h2>
 <h3 id="home">Home<a class="headerlink" href="#home" title="Permanent link">&para;</a></h3>
-<p>The Web UI landing page (<code>/ui/</code>) answers two questions, in order. <strong>Needs
-you</strong> lists what waits for you, with its action: the first rows of the
+<p>The Web UI landing page (<code>/ui/</code>) says what waits for you, what is unhealthy and
+what happened. <strong>Needs you</strong> lists what waits, with its action: the first rows of the
 inbox (approvals, questions, failed work), requests waiting on your approver
 device, and the error checks of the last doctor report anyone ran, with its
 age. Its count is the inbox's count. <strong>Health</strong> lists problems only: a spend
 spike and readiness checks that are not ok. When nothing waits and nothing is
 unhealthy, the page shows one line, "All clear".</p>
+<p><strong>What happened</strong> lists what Vornik did in the last 7 days, newest first, at
+most 20 rows. Each row is a link and names its project and age:</p>
+<ul>
+<li>a job that is done, failed, was cancelled or waits for you;</li>
+<li>a <a href="../missions/">mission</a> that reported, asks, sleeps or ended;</li>
+<li>a request that was approved or refused;</li>
+<li>a configuration change that could not be loaded.</li>
+</ul>
+<p>Jobs of one mission (or one project) that end the same way within an hour of
+each other are one row: "12 jobs done". Subtasks are left out unless they wait
+for you. Of a mission you see its last question, not earlier ones. A failed load
+of the configuration is shown until the next attempt or a restart.</p>
+<p>You see only the projects you may open. Mission rows, requests decided on an
+approver phone and the configuration row need the right to those pages. A row
+says so when its text may repeat words from an outside source.</p>
 <h3 id="diagnostics">Diagnostics<a class="headerlink" href="#diagnostics" title="Permanent link">&para;</a></h3>
 <p>The overview under <strong>Diagnostics</strong> (<code>/ui/diagnostics</code>) keeps the statistics in
 <strong>At a glance</strong>: task counts, spend over 24 hours, 7 and 30 days and the month,

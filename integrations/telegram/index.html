@@ -1796,6 +1796,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#get-a-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get a file
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ask-how-vornik-is" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ask how Vornik is
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#good-to-know" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3448,6 +3470,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#get-a-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get a file
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ask-how-vornik-is" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ask how Vornik is
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#good-to-know" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3519,6 +3563,52 @@ bot. On failure, it distinguishes:</p>
 </ul>
 <p>Saving re-runs this same check first — a token the test rejects cannot be
 saved.</p>
+<h2 id="get-a-file">Get a file<a class="headerlink" href="#get-a-file" title="Permanent link">&para;</a></h2>
+<p>Send one of these to the bot in your private chat with it:</p>
+<table>
+<thead>
+<tr>
+<th>You send</th>
+<th>You see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/files</code></td>
+<td>the files of the project you chose with <code>/project</code></td>
+</tr>
+<tr>
+<td><code>/files &lt;project&gt;</code></td>
+<td>the files of that project's 30 newest tasks</td>
+</tr>
+<tr>
+<td><code>/files &lt;task-id&gt;</code></td>
+<td>the files of that task and of the tasks it started; <code>/tasks</code> lists the ids</td>
+</tr>
+</tbody>
+</table>
+<p>Each file is a button, at most 10. Tap one and the bot sends it. No AI model takes part.</p>
+<ul>
+<li>You need access to the project. The bot does not send files in a group, because
+  everybody there would see them.</li>
+<li>You see results only, not a step's transcript. When the workflow
+  <a href="../../guides/artifacts-and-delivery/#choosing-which-files-are-sent">names its files</a>, you
+  see those, and for a finished task the number of the others.</li>
+<li>Telegram takes files up to 50 MB from a bot. For a bigger one the bot sends
+  the link to the file in the console. The link needs <code>telegram.web_ui_base_url</code>.</li>
+</ul>
+<h2 id="ask-how-vornik-is">Ask how Vornik is<a class="headerlink" href="#ask-how-vornik-is" title="Permanent link">&para;</a></h2>
+<p><code>/health</code> tells an administrator what works, what does not, and which parts
+need a person. The answer comes within about half a minute.</p>
+<ul>
+<li>Your Telegram account must be <a href="../../features/identity/">linked</a> to an
+  administrator's account, and the chat must be private.</li>
+<li>The answer names parts, such as "AI models" or "Database", and how many findings each
+  has. It contains no secret, path, address or error text. The console's home
+  page names the problems, and <code>vornikctl doctor</code> on the server explains each one.</li>
+<li>When the database is down, the bot cannot confirm who you are and refuses.
+  Then <a href="../../troubleshooting/#quick-checks">ask the server</a>.</li>
+</ul>
 <h2 id="good-to-know">Good to know<a class="headerlink" href="#good-to-know" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Only one Telegram bot can be connected at a time (daemon-scope means a

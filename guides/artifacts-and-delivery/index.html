@@ -953,6 +953,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Where files go">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#choosing-which-files-are-sent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing which files are sent
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3562,6 +3579,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Where files go">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#choosing-which-files-are-sent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing which files are sent
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3849,7 +3883,8 @@ delivers it as a download.</p>
   retrieve that project's artifacts — you can't pull another project's files by
   guessing a task id.</li>
 <li><strong>Without a name you get a result, never an internal log.</strong> The tool sends the
-  newest output file that is not a step transcript. When the task has none, it
+  newest output file that is not a step transcript, and that the workflow sends
+  when it <a href="#choosing-which-files-are-sent">names its files</a>. When the task has none, it
   looks at the tasks it delegated to. When those have none either, nothing is
   sent and the answer lists the names of the files there are. Any of them can be
   sent by name.</li>
@@ -3859,13 +3894,18 @@ literal path from the workflow prompt. For example, an agent writes
 <code>artifacts/out/research.md</code>, while the durable catalogue may expose
 <code>research-20260817-929c.md</code>; the date and execution suffix prevent collisions
 between runs. Terminal task status includes this harvested inventory so callers
-do not mistake the renamed file for a missing output. Raw <code>*-response-…md</code>
+do not mistake the renamed file for a missing output. When the
+workflow <a href="#choosing-which-files-are-sent">names its files</a>, the inventory lists
+those and says how many other files there are. Raw <code>*-response-…md</code>
 step transcripts are diagnostics, not deliverables; explicit artifact listings
 label them accordingly.</p>
 <h2 id="where-files-go">Where files go<a class="headerlink" href="#where-files-go" title="Permanent link">&para;</a></h2>
 <p>File delivery is bound to the channel the conversation started on:</p>
 <ul>
-<li><strong>Telegram</strong> — delivered as a document upload (up to <strong>50 MiB</strong> per file).</li>
+<li><strong>Telegram</strong> — delivered as a document upload (up to <strong>50 MiB</strong> per file).
+  You can also <a href="../../integrations/telegram/#get-a-file">pick a file yourself</a> with <code>/files</code>.
+  For a workflow that <a href="#choosing-which-files-are-sent">names its files</a>,
+  <code>/files</code> lists only those.</li>
 <li><strong>Slack</strong> — uploaded into the originating channel or DM thread (up to
   <strong>50 MiB</strong> per file).</li>
 <li><strong>Email</strong> — delivered as an attachment on a reply in the same thread
@@ -3878,6 +3918,29 @@ label them accordingly.</p>
 scheduled task publishes OUTPUT artifacts, Vornik automatically attaches them
 to the original Telegram, Slack, or email destination before posting the
 completion summary. Scratch/intermediate files are never forwarded.</p>
+<h3 id="choosing-which-files-are-sent">Choosing which files are sent<a class="headerlink" href="#choosing-which-files-are-sent" title="Permanent link">&para;</a></h3>
+<p>By default a person gets every output file of a task. A workflow that also writes
+working papers can name the files meant for the reader:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">deliverables</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"triage-report.md"</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"chart-*.png"</span>
+</code></pre></div>
+<ul>
+<li>Give file names or globs without a folder. An entry with a folder is refused
+  when the workflow loads.</li>
+<li>Only matching files are sent: with a scheduled update, to a Telegram chat or
+  forum topic, with progress messages in the chat, and when you ask the assistant
+  for "the file" without a name.</li>
+<li>The message says how many other files there are and which task's page has them.
+  The assistant can still send any of them by name.</li>
+<li>When nothing matches, no file is sent and the message says so.</li>
+<li>After a retry you get the newest file of each name, once.</li>
+<li>The list also covers the tasks that the workflow delegates to. If a workflow
+  without a list delegates to one that has a list, that one's list counts.</li>
+<li>A run uses the list its workflow had when the run started.</li>
+</ul>
+<p>Of the workflows that come with Vornik, <code>issue-triage</code>, <code>deep-research</code> and
+<code>parallel-research</code> name their report.</p>
 <p>A run can end without sending its result, for example when Vornik restarts at
 that moment. Vornik then sends the outcome 15 to 20 minutes later, marked as
 late, and the update keeps its schedule.</p>
@@ -3888,6 +3951,8 @@ receives, unless it was already told in an earlier conversation. Each email
 also carries the EU AI Act Art 50(2) machine-readable mark in its
 <code>Auto-Submitted</code> and <code>X-AI-Generated</code> headers, and each Slack message in its
 message metadata.</p>
+<p>Reply to a scheduled update in Telegram, or in the Slack thread under it, to ask
+about it: vornik knows which task you mean.</p>
 <p>Attachments are collected from the scheduled task <strong>and any tasks it delegated
 to</strong>. A scheduled prompt frequently runs a router workflow that hands the real
 work to a child task, and the deliverable is written there — collecting only

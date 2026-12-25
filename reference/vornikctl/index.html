@@ -14440,7 +14440,7 @@ the commands do not work while they are off.</p>
 </tbody>
 </table>
 <h2 id="vornikctl-mission-edit">vornikctl mission edit<a class="headerlink" href="#vornikctl-mission-edit" title="Permanent link">&para;</a></h2>
-<p>Change a mission's charter, model, daily token limit or how its reports reach you</p>
+<p>Change a mission's charter, model, daily token limit or the messages it sends you</p>
 <p>Change what a mission works by. Give at least one of the flags; the rest
 stays as it is. The charter is replaced whole: mission show prints the present
 one.</p>
@@ -14450,7 +14450,11 @@ keeps the old and the new values.</p>
 <p>--reports says how you get what the mission reports without waiting for an
 answer: each at once, daily for one summary after 06:00 UTC, none for no
 message. Every report also stands on the mission's page and in mission show.
-Changing only this holds at once and does not wake the mission.</p>
+--needs-you, --job-results and --status-notices switch the other messages on or
+off: questions and what else waits for you, one line when a job ends, and its
+sleep at a limit. With --needs-you off, questions stand only in the console.
+Changing only these holds at once, for what comes after, and does not wake the
+mission.</p>
 <div class="highlight"><pre><span></span><code>vornikctl mission edit &lt;mission-id&gt; [flags]
 </code></pre></div>
 <table>
@@ -14473,14 +14477,29 @@ Changing only this holds at once and does not wake the mission.</p>
 <td>The new limit of tokens a day</td>
 </tr>
 <tr>
+<td><code>--job-results</code></td>
+<td></td>
+<td>on or off: one line when a job ends or fails (a new mission: off)</td>
+</tr>
+<tr>
 <td><code>--model</code></td>
 <td></td>
 <td>The new model, from the daemon's model catalogue; empty means the model chat uses</td>
 </tr>
 <tr>
+<td><code>--needs-you</code></td>
+<td></td>
+<td>on or off: message you when it asks, a job waits for you or it cannot go on (a new mission: on)</td>
+</tr>
+<tr>
 <td><code>--reports</code></td>
 <td></td>
 <td>How its reports reach you: each (at once), daily (one summary) or none</td>
+</tr>
+<tr>
+<td><code>--status-notices</code></td>
+<td></td>
+<td>on or off: when it sleeps at a limit and goes on (a new mission: off)</td>
 </tr>
 </tbody>
 </table>
@@ -14533,6 +14552,9 @@ shows the finished charter and starts nothing, so you can edit it first.</p>
 <p>Without --model the mission uses the model chat uses. When its model is not
 available, no other model takes its place: the turn is tried again later, and
 after 3 failures in a row the mission waits for you.</p>
+<p>It sends you questions and what else needs you, and nothing more. --reports,
+--job-results and --status-notices switch the other messages on. What is not
+sent stands on the mission's page.</p>
 <div class="highlight"><pre><span></span><code>vornikctl mission start [charter] [flags]
 </code></pre></div>
 <table>
@@ -14560,9 +14582,19 @@ after 3 failures in a row the mission waits for you.</p>
 <td>Begin with this ready-made starting point (mission starters lists them)</td>
 </tr>
 <tr>
+<td><code>--job-results</code></td>
+<td></td>
+<td>on or off: one line when a job ends or fails (a new mission: off)</td>
+</tr>
+<tr>
 <td><code>--model</code></td>
 <td></td>
 <td>The mission's model, from the daemon's model catalogue (default: the model chat uses)</td>
+</tr>
+<tr>
+<td><code>--needs-you</code></td>
+<td></td>
+<td>on or off: message you when it asks, a job waits for you or it cannot go on (a new mission: on)</td>
 </tr>
 <tr>
 <td><code>--print</code></td>
@@ -14572,12 +14604,17 @@ after 3 failures in a row the mission waits for you.</p>
 <tr>
 <td><code>--reports</code></td>
 <td></td>
-<td>How its reports reach you: each (at once, the default), daily or none</td>
+<td>How its reports reach you: each (at once), daily (one summary) or none (the default)</td>
 </tr>
 <tr>
 <td><code>--set</code></td>
 <td><code>[]</code></td>
 <td>An answer for --from, as question=answer; repeat it for each question</td>
+</tr>
+<tr>
+<td><code>--status-notices</code></td>
+<td></td>
+<td>on or off: when it sleeps at a limit and goes on (a new mission: off)</td>
 </tr>
 <tr>
 <td><code>--workflow</code></td>

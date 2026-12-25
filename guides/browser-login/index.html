@@ -3624,6 +3624,11 @@ deliberately distinct from a rejected credential.</p>
 <p>A <code>204</code> with three <code>Set-Cookie</code> headers is success. The key must already be
 <strong>mapped to an account</strong> — an unmapped key is refused exactly like an invalid
 one, on purpose (see <em>Why every refusal looks the same</em>).</p>
+<p>The same session opens the console at <code>/ui/</code> and the API. <strong>Sign out</strong> in the
+console ends it on the daemon and clears the cookies.</p>
+<p>To use the console with a key and no session, open <strong>Sign in with an API key</strong>
+on the sign-in page. The browser asks for a name and a password: type any name,
+and the key as the password.</p>
 <p>The credential goes in the <code>Authorization</code> header and nowhere else. Never a
 query parameter, never a form field, never <code>localStorage</code>: a key in a URL
 reaches the access log, the browser history, the <code>Referer</code> of every subsequent
