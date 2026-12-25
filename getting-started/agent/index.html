@@ -3674,13 +3674,20 @@
 that runs shell commands. Ask it: "Install Vornik by following
 https://docs.vornik.io/getting-started/agent/". It runs each step below, checks
 the result, and stops when a check fails.</p>
+<p><strong>Agents: read the whole page, not a summary.</strong> A fetch tool that summarises
+drops steps. This prints the full text:</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://raw.githubusercontent.com/EaseIT-cz/vornik/main/docs/public/getting-started/agent.md
+</code></pre></div>
+<p><strong>The job is steps A0 to A5.</strong> The installer is only A1. You are done when a
+first task shows <code>COMPLETED</code> (A5), or when a step tells you to stop.</p>
 <p>Some steps stay with you:</p>
 <ul>
-<li><strong>Installing prerequisites.</strong> The installer may <code>sudo</code>-install missing
-  packages, and <code>loginctl enable-linger</code> changes the system. Your agent asks
-  you first (ground rule 1 below).</li>
-<li><strong>Your LLM key.</strong> You type it where the agent tells you. The agent never
-  shows it in chat (ground rule 2 below).</li>
+<li><strong>Installing prerequisites.</strong> Missing packages need <code>sudo</code>, and
+  <code>loginctl enable-linger</code> changes the system. Your agent asks you first
+  (ground rule 1 below). If sudo needs your password, you run the command the
+  agent gives you in your own terminal.</li>
+<li><strong>Your LLM key.</strong> You paste it in your own terminal, with the command in step
+  A2, never in the chat (ground rule 2 below).</li>
 </ul>
 <p>If you already have a Vornik (a managed instance, or one on another machine),
 your agent asks you first and connects to it instead of installing ("Connect
@@ -3695,9 +3702,14 @@ Windows, follow https://docs.vornik.io/getting-started/ instead.</p>
 this page.</p>
 <h2 id="trust-safety-read-first">Trust &amp; safety (read first)<a class="headerlink" href="#trust-safety-read-first" title="Permanent link">&para;</a></h2>
 <ul>
-<li>During install, Vornik doesn't send your data to us or any third party.
-  Secrets are written to <code>~/.config/vornik/secrets/</code> and never transmitted.</li>
-<li>Setup talks to your local daemon at <code>http://localhost:8080</code>. The outbound
+<li>Install and setup send none of your data to us. Secrets are written to
+  <code>~/.config/vornik/secrets/</code> and never sent to a Vornik service.</li>
+<li>Anonymous telemetry is on by default: one report to <code>telemetry.vornik.io</code>
+  per successful install or created project (Vornik version, OS, architecture,
+  template). Tell your user before you install. To turn it off, put
+  <code>VORNIK_TELEMETRY=off</code> in front of the installer's <code>bash</code>. Details:
+  https://docs.vornik.io/reference/telemetry-and-privacy/</li>
+<li>Setup talks to your local daemon at <code>http://localhost:8080</code>. Its other outbound
   calls are ones you trigger yourself: validating your chat/LLM key against
   the endpoint you entered, and — if you enable memory/RAG — validating your
   embedding key against that endpoint. Never any Vornik service.</li>
@@ -3796,8 +3808,21 @@ curl<span class="w"> </span>-sS<span class="w"> </span>http://localhost:8080/api
 <h3 id="a1-install-the-stack">A1. Install the stack<a class="headerlink" href="#a1-install-the-stack" title="Permanent link">&para;</a></h3>
 <p>One command builds the daemon + CLI (in an ephemeral container — no Go
 toolchain needed), starts PostgreSQL + pgvector in a container, and runs the
-daemon as a rootless <code>systemctl --user</code> service. It may <code>sudo</code>-install
-missing prerequisites — warn your user first (rule 1):</p>
+daemon as a rootless <code>systemctl --user</code> service. It takes 5 to 15 minutes.
+If your shell stops long commands, run it in the background and check it once
+a minute, not more often.</p>
+<p><strong>First, the system packages.</strong> The installer needs <code>podman</code>, a compose
+provider, <code>git</code> and <code>curl</code>, and installs what is missing with <code>sudo</code>. When
+sudo needs a password (<code>sudo -n true</code> fails), you cannot type it. So check
+first:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">command</span><span class="w"> </span>-v<span class="w"> </span>podman<span class="w"> </span>git<span class="w"> </span>curl<span class="p">;</span><span class="w"> </span>podman<span class="w"> </span>compose<span class="w"> </span>version<span class="p">;</span><span class="w"> </span>sudo<span class="w"> </span>-n<span class="w"> </span><span class="nb">true</span>
+</code></pre></div>
+<p>If something is missing and <code>sudo -n true</code> fails, ask your user to run one
+command in their own terminal, and wait until they say it is done:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>apt-get<span class="w"> </span>update<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>podman<span class="w"> </span>podman-compose<span class="w"> </span>git<span class="w"> </span>curl<span class="w">   </span><span class="c1"># Ubuntu, Debian</span>
+sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>podman<span class="w"> </span>podman-compose<span class="w"> </span>git<span class="w"> </span>curl<span class="w">                              </span><span class="c1"># Fedora</span>
+</code></pre></div>
+<p>Otherwise ask your user before you let the installer use sudo (rule 1). Then:</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Recommended for agents — verify the installer's checksum before running it:</span>
 <span class="nv">REF</span><span class="o">=</span>&lt;release&gt;<span class="w">  </span><span class="c1"># a tag from github.com/EaseIT-cz/vornik/releases that ships quickstart.sh.sha256</span>
 <span class="nv">base</span><span class="o">=</span><span class="s2">"https://raw.githubusercontent.com/EaseIT-cz/vornik/</span><span class="nv">$REF</span><span class="s2">/deployments/podman"</span>
@@ -3833,28 +3858,35 @@ commands, so source it again in each block.</p>
 <h3 id="a2-connect-an-llm-the-setup-api">A2. Connect an LLM (the setup API)<a class="headerlink" href="#a2-connect-an-llm-the-setup-api" title="Permanent link">&para;</a></h3>
 <p>The first-run web guide at <code>http://localhost:8080/ui/setup</code> and this API
 are the same flow; as an agent, drive the API. Ask your user for their
-OpenAI-compatible endpoint, model ID, and API key (rule 2), then:</p>
-<div class="highlight"><pre><span></span><code>.<span class="w"> </span>~/.config/vornik/shell-env.sh<span class="w">   </span><span class="c1"># the install's config and operator key</span>
+OpenAI-compatible endpoint and model ID. The API key must not pass through
+your chat (rule 2), so ask your user to run this in their own terminal and
+paste the key there. It stores the key where <code>shell-env.sh</code> reads it. Skip it
+when the endpoint needs no key.</p>
+<div class="highlight"><pre><span></span><code>bash<span class="w"> </span>-c<span class="w"> </span><span class="s1">'read -rsp "LLM API key: " K; umask 077; printf "VORNIK_CHAT_API_KEY=%s\n" "$K" &gt; ~/.config/vornik/secrets/chat.env'</span>
+</code></pre></div>
+<p>When they say it is done:</p>
+<div class="highlight"><pre><span></span><code>.<span class="w"> </span>~/.config/vornik/shell-env.sh<span class="w">   </span><span class="c1"># the install's config, operator key and the LLM key</span>
 <span class="nv">SID</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-fsS<span class="w"> </span>-H<span class="w"> </span><span class="s2">"X-API-Key: </span><span class="nv">$VORNIK_API_KEY</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://localhost:8080/api/v1/setup/session<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">'{}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span>-n<span class="w"> </span><span class="s1">'s/.*"id":"\([^"]*\)".*/\1/p'</span><span class="k">)</span>
 
 <span class="c1"># Validate first — this makes a live call to the provider:</span>
+<span class="nb">printf</span><span class="w"> </span><span class="s1">'{"endpoint":"%s","api_key":"%s","model":"%s"}'</span><span class="w"> </span><span class="s2">"&lt;ENDPOINT&gt;"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">VORNIK_CHAT_API_KEY</span><span class="k">:-</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="s2">"&lt;MODEL&gt;"</span><span class="w"> </span><span class="p">|</span>
 curl<span class="w"> </span>-fsS<span class="w"> </span>-H<span class="w"> </span><span class="s2">"X-API-Key: </span><span class="nv">$VORNIK_API_KEY</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"http://localhost:8080/api/v1/setup/session/</span><span class="nv">$SID</span><span class="s2">/validate"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"endpoint":"&lt;ENDPOINT&gt;","api_key":"&lt;KEY&gt;","model":"&lt;MODEL&gt;"}'</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span>--data<span class="w"> </span>@-
 </code></pre></div>
-<p><strong>Check:</strong> the response reports the endpoint and model reachable. Fix
-endpoint/key/model until it does — committing a broken config wastes a
-restart.</p>
+<p><strong>Check:</strong> the response has <code>"ping_ok":true</code>: a live call to the model worked.
+<code>"model_known":false</code> alone is not a failure: some endpoints do not list every
+model they serve. Fix endpoint/key/model until <code>ping_ok</code> is true — committing
+a broken config wastes a restart.</p>
 <div class="highlight"><pre><span></span><code>.<span class="w"> </span>~/.config/vornik/shell-env.sh<span class="w">   </span><span class="c1"># the install's config and operator key</span>
 <span class="c1"># Commit chat, then turn memory on with keyword search: it needs no</span>
 <span class="c1"># embedding endpoint, and your agent's remember/recall (Runbook B) work at</span>
 <span class="c1"># once. Add an embedding endpoint later from /ui/setup for semantic recall.</span>
 <span class="c1"># SID is the session id from the block above; set it again if your shell</span>
 <span class="c1"># did not keep it.</span>
+<span class="nb">printf</span><span class="w"> </span><span class="s1">'{"endpoint":"%s","api_key":"%s","model":"%s"}'</span><span class="w"> </span><span class="s2">"&lt;ENDPOINT&gt;"</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">VORNIK_CHAT_API_KEY</span><span class="k">:-</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="s2">"&lt;MODEL&gt;"</span><span class="w"> </span><span class="p">|</span>
 curl<span class="w"> </span>-fsS<span class="w"> </span>-H<span class="w"> </span><span class="s2">"X-API-Key: </span><span class="nv">$VORNIK_API_KEY</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"http://localhost:8080/api/v1/setup/session/</span><span class="nv">$SID</span><span class="s2">/commit"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"endpoint":"&lt;ENDPOINT&gt;","api_key":"&lt;KEY&gt;","model":"&lt;MODEL&gt;"}'</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span>--data<span class="w"> </span>@-
 curl<span class="w"> </span>-fsS<span class="w"> </span>-H<span class="w"> </span><span class="s2">"X-API-Key: </span><span class="nv">$VORNIK_API_KEY</span><span class="s2">"</span><span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"http://localhost:8080/api/v1/setup/session/</span><span class="nv">$SID</span><span class="s2">/memory/commit"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">'{"enabled":true,"keyword_only":true}'</span>
 </code></pre></div>
@@ -3935,8 +3967,8 @@ vornikctl<span class="w"> </span>task<span class="w"> </span>get<span class="w">
 vornikctl<span class="w"> </span>task<span class="w"> </span>tail<span class="w"> </span>&lt;taskId&gt;<span class="w"> </span>-p<span class="w"> </span>assistant-project<span class="w">    </span><span class="c1"># the answer, after "--- persisted ---"</span>
 </code></pre></div>
 <p><strong>Check:</strong> <code>task get</code> shows <code>Status: COMPLETED</code>, and <code>task tail</code> prints the
-answer after <code>--- persisted ---</code> (<code>task get</code> does not show it). Show your
-user the answer and the chat UI:
+answer after <code>--- persisted ---</code> (<code>task get</code> does not show it). The install is
+finished only now. Show your user the answer and the chat UI:
 <code>http://localhost:8080/ui/projects/assistant-project/chat</code>.</p>
 <h3 id="connect-to-an-existing-vornik-managed-or-on-another-machine">Connect to an existing Vornik (managed or on another machine)<a class="headerlink" href="#connect-to-an-existing-vornik-managed-or-on-another-machine" title="Permanent link">&para;</a></h3>
 <p>Use this instead of A1 to A5 when your user already has a Vornik. Its

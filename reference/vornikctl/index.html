@@ -4562,6 +4562,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#vornikctl-mission-starters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl mission starters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#vornikctl-mission-stop" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7866,6 +7877,17 @@
     <span class="md-ellipsis">
       
         vornikctl mission start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vornikctl-mission-starters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        vornikctl mission starters
       
     </span>
   </a>
@@ -14255,6 +14277,9 @@ keeps the old and the new values.</p>
 <p>Start a mission. The charter says, in your words, what the mission is for,
 what it must not do and when it has to ask you. At most 8,000 characters. Give
 it as the argument, or as a file with --charter-file (- reads standard input).</p>
+<p>Or begin with a ready-made one: mission starters lists them with their
+questions. Name it with --from and answer with --set question=answer. --print
+shows the finished charter and starts nothing, so you can edit it first.</p>
 <p>Without --model the mission uses the model chat uses. When its model is not
 available, no other model takes its place: the turn is tried again later, and
 after 3 failures in a row the mission waits for you.</p>
@@ -14280,12 +14305,36 @@ after 3 failures in a row the mission waits for you.</p>
 <td>Tokens a day for the mission and all tasks below it (default: 5000000)</td>
 </tr>
 <tr>
+<td><code>--from</code></td>
+<td></td>
+<td>Begin with this ready-made starting point (mission starters lists them)</td>
+</tr>
+<tr>
 <td><code>--model</code></td>
 <td></td>
 <td>The mission's model, from the daemon's model catalogue (default: the model chat uses)</td>
 </tr>
+<tr>
+<td><code>--print</code></td>
+<td><code>false</code></td>
+<td>With --from: print the finished charter and start nothing</td>
+</tr>
+<tr>
+<td><code>--set</code></td>
+<td><code>[]</code></td>
+<td>An answer for --from, as question=answer; repeat it for each question</td>
+</tr>
+<tr>
+<td><code>--workflow</code></td>
+<td></td>
+<td>The workflow that --from uses for its jobs (default: the first that mission starters names)</td>
+</tr>
 </tbody>
 </table>
+<h2 id="vornikctl-mission-starters">vornikctl mission starters<a class="headerlink" href="#vornikctl-mission-starters" title="Permanent link">&para;</a></h2>
+<p>List the ready-made starting points for a mission, and what the project lacks for each</p>
+<div class="highlight"><pre><span></span><code>vornikctl mission starters
+</code></pre></div>
 <h2 id="vornikctl-mission-stop">vornikctl mission stop<a class="headerlink" href="#vornikctl-mission-stop" title="Permanent link">&para;</a></h2>
 <p>Stop a mission for good and cancel its open tasks</p>
 <p>Stop a mission for good. A running turn stops and every open task of the mission is cancelled, also tasks started by its tasks. A stopped mission cannot be resumed.</p>
@@ -15737,7 +15786,7 @@ full machine-readable response.</p>
 </table>
 <h2 id="vornikctl-task-get">vornikctl task get<a class="headerlink" href="#vornikctl-task-get" title="Permanent link">&para;</a></h2>
 <p>Get a single task's details</p>
-<p>Fetch one task by ID. Prints the task envelope (status, workflow, timestamps) and, with --json, the full API response including payload.</p>
+<p>Fetch one task by ID. Prints the task envelope (status, type, priority, creation time, who started it) and, with --json, the full API response including payload.</p>
 <div class="highlight"><pre><span></span><code>vornikctl task get &lt;taskId&gt; [flags]
 </code></pre></div>
 <table>

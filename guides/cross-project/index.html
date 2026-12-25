@@ -3668,6 +3668,9 @@ call is not made and the step fails.</p>
 the answer; it must be a JSON object, and when it has a <code>data</code> field, that field is the
 answer. The called agent's log of tool calls is never passed on. With it, the result must be an object with that <code>schema</code> and a <code>status</code>, and
 its <code>data</code> is the answer.</p>
+<p>The answer can repeat a page the called agent read. With <code>taint_lineage</code> at <code>enforce</code> or
+<code>judge</code>, the caller's own writes are held for that only when <code>include_subtasks</code> is on, or
+in a mission: see the <a href="../../security-model/">security model</a>.</p>
 <p><code>payload</code> values support <code>${outputs.&lt;step-id&gt;.&lt;field&gt;}</code> from earlier <code>agent</code>,
 <code>system</code>, <code>plan</code>, <code>spawn_project</code>, <code>a2a_call</code> and <code>call_project</code> steps. A
 reference that can never resolve is refused when the workflow loads: one to a

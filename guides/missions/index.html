@@ -973,6 +973,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#start-with-a-ready-made-one" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start with a ready-made one
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#let-another-project-do-a-part" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3473,6 +3484,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#start-with-a-ready-made-one" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start with a ready-made one
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#let-another-project-do-a-part" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3623,7 +3645,65 @@ step depends on the last one.</p>
 <span class="w">  </span><span class="nt">workflows</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"research"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"draft-post"</span><span class="p p-Indicator">]</span><span class="w">   </span><span class="c1"># leave out to allow all of the project's workflows</span>
 <span class="w">  </span><span class="nt">max_open_tasks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span><span class="w">                       </span><span class="c1"># 1 to 5; default 5</span>
 <span class="w">  </span><span class="nt">call_projects</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"reviews"</span><span class="p p-Indicator">]</span><span class="w">              </span><span class="c1"># projects its tasks may call; default none</span>
+<span class="w">  </span><span class="nt">max_draft_rounds</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span><span class="w">                     </span><span class="c1"># rounds on one draft before it asks; 1 to 10; default 3</span>
 </code></pre></div>
+<h2 id="start-with-a-ready-made-one">Start with a ready-made one<a class="headerlink" href="#start-with-a-ready-made-one" title="Permanent link">&para;</a></h2>
+<p>You answer two or three questions, read the finished instructions, change what does not fit, and
+start. In the console: <strong>Manage, Missions, Start a mission</strong>. On the command line:</p>
+<div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>mission<span class="w"> </span>starters<span class="w"> </span>-p<span class="w"> </span>my-project<span class="w">       </span><span class="c1"># what there is, its questions, what is missing</span>
+vornikctl<span class="w"> </span>mission<span class="w"> </span>start<span class="w"> </span>-p<span class="w"> </span>my-project<span class="w"> </span>--from<span class="w"> </span>watch-topic<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--set<span class="w"> </span><span class="nv">topic</span><span class="o">=</span><span class="s2">"New releases of PostgreSQL. A beta is no news."</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--set<span class="w"> </span><span class="nv">sources</span><span class="o">=</span><span class="s2">"https://www.postgresql.org/support/security/"</span><span class="w"> </span>--print
+</code></pre></div>
+<p><code>--print</code> shows the instructions and starts nothing. Leave it out to start. A line break in an
+answer begins the next item of a list.</p>
+<table>
+<thead>
+<tr>
+<th><code>--from</code></th>
+<th>what it does</th>
+<th>when it asks you</th>
+<th>tokens a day</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>watch-topic</code></td>
+<td>reads the pages you name, once a day unless you say otherwise, and reports only what changed</td>
+<td>when something changed; it looks again after your answer</td>
+<td>1 million</td>
+</tr>
+<tr>
+<td><code>compare-options</code></td>
+<td>collects facts with sources about each option and recommends one</td>
+<td>with its recommendation, then whether it may stop</td>
+<td>5 million</td>
+</tr>
+<tr>
+<td><code>keep-page</code></td>
+<td>writes a page from the sources you name into <code>pages/</code> in the project's folder, and corrects it once a week</td>
+<td>when sources contradict each other, or a whole part would go</td>
+<td>1 million</td>
+</tr>
+<tr>
+<td><code>follow-goal</code></td>
+<td>asks how it went at the times you choose, and plans the next steps with you</td>
+<td>at the start and at every check-in</td>
+<td>0.5 million</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>What your project lacks</strong> is said before the start, with the way to fix it: a workflow, a tool that
+  reads web pages, a channel that brings you the questions. A ready-made mission changes no limit and
+  no permission of the project.</li>
+<li><strong>Name the web pages.</strong> The scraper that comes with Vornik reads pages and does not search the web.</li>
+<li><strong>A report is a question</strong>, because only a question reaches you outside the console. Until you
+  answer, the mission does nothing else.</li>
+<li><strong>None of them</strong> publishes, buys or writes to anybody. That is an instruction, not a lock: what a
+  job can do is set by the project's workflows and roles, and by
+  <a href="#who-approves-what-it-does">who approves what it does</a>.</li>
+</ul>
 <h2 id="let-another-project-do-a-part">Let another project do a part<a class="headerlink" href="#let-another-project-do-a-part" title="Permanent link">&para;</a></h2>
 <p>A step of a mission's workflow can hand work to another project and wait for the answer: a
 review by a team with other models, a legal check, research. Name the project in
@@ -3690,15 +3770,14 @@ and <strong>End mission</strong>.</p>
 <li><strong>Dollars</strong> at the top are the whole project's, because the limits count those. Under
   the finished jobs is what this mission cost with all its jobs. Work on a self-hosted model counts at
   the price you set for the model. A model without a price counts as $0.</li>
-<li><strong>A result</strong> says which pull request the job opened, or "nothing opened" when it found
+<li><strong>A result</strong> says which pull request the job opened or added to, or "nothing opened" when it found
   nothing to change. Whether the pull request was merged since is on its own page.</li>
 <li><strong>A question</strong> says first what the mission needs, then the answers you can give and why it
   asks. A click on an answer writes it into the box; nothing is sent before you press <strong>Send</strong>.
   You can always answer in your own words.</li>
 <li>The page updates itself every 10 seconds.</li>
 </ul>
-<p>An open question is also in <strong>Needs you</strong>. Starting a mission and <code>untaint</code> are on the
-command line only.</p>
+<p>An open question is also in <strong>Needs you</strong>. <code>untaint</code> is on the command line only.</p>
 <p>On the command line:</p>
 <ul>
 <li><strong><code>show</code></strong> prints what it waits for, its open tasks, today's tokens, the outside
@@ -3721,6 +3800,16 @@ the charter to work through them, and which labels to take or leave. Assign an i
 somebody to keep it from the mission. When nothing is left, it says so once and looks again
 later. The titles are text from outside, so from its first look on, the writes of all its
 tasks follow the rule under <a href="#who-approves-what-it-does">Who approves what it does</a>.</p>
+<p><strong>Ask for another round.</strong> Write to the mission, for example "work on the comments of
+pull request 41", when a draft of its own has review comments or failed checks. It starts a job on that
+draft's branch, and the draft gets new commits and one comment that says what changed. The
+job reads the unresolved review threads, the comments since its last round and the failed
+checks, with the end of the log for the first five that are GitHub Actions jobs. Cancelled checks do not count as failed. It starts such a round
+without your word only when the charter says so.</p>
+<p>You are asked first, on the mission's page and in <strong>Needs you</strong>, in two cases: somebody else
+pushed to the draft's branch, or the mission has already worked on this draft three times
+(<code>missions.max_draft_rounds</code>). It works only on drafts that this same mission opened. It
+answers in no review thread and resolves none.</p>
 <p>Allow only workflows that end in the step <code>forge.open_change_request</code> (<code>missions.workflows</code>),
 or other tasks will leave their change in the project's clone.</p>
 <h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
@@ -3770,7 +3859,7 @@ may carry instructions of an attacker, is your choice:</p>
 <thead>
 <tr>
 <th><code>taint_lineage</code> mode</th>
-<th>Opening a pull request</th>
+<th>Opening a pull request, or adding to its draft</th>
 <th>Writes through an API or a connected tool</th>
 <th>Use it when</th>
 </tr>
@@ -3808,6 +3897,10 @@ may carry instructions of an attacker, is your choice:</p>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">judge</span>
 <span class="w">  </span><span class="nt">judge_model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my-judge-model</span><span class="w">    </span><span class="c1"># another model family than the models that work</span>
 </code></pre></div>
+<p>Outside missions, a task's write is not held when only a subtask, or a task it called in
+another project, read the outside text. Inside a mission the same gap remains for subtasks
+in the same project. <code>include_subtasks: true</code> beside <code>mode</code> holds these writes too; we
+recommend it for new installations with <code>enforce</code> or <code>judge</code>.</p>
 <p>Comments and reviews that your workflow declares, and connected servers that you
 declared <code>guarded_writes</code>, are held in no mode. <strong>A judge can be fooled</strong>: what it
 reads, what we measured and what it does not hold is in the

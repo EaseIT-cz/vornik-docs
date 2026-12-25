@@ -4151,7 +4151,8 @@ logs that too, at INFO. The server is believed either way, because it knows its 
 semantics; the log exists so a third party cannot quietly reclassify a destructive
 tool as safe without leaving a trace.</p>
 <p>When <code>taint_lineage</code> is set to <code>enforce</code>, a call that may change something is refused
-once the task has read text from outside. Set to <code>judge</code>, a second model that you name
+once the task has read text from outside, or once only a subtask has, when
+<code>include_subtasks</code> is on (default off). Set to <code>judge</code>, a second model that you name
 in <code>taint_lineage.judge_model</code> decides each such call; what it can and cannot do is in
 the <a href="../../security-model/">security model</a>. In both modes, if the server approves or limits each write
 itself, such as a broker with order limits, say so and its writes go ahead:</p>

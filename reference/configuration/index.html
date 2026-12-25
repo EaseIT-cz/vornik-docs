@@ -10727,6 +10727,13 @@
 <td>The model that decides held writes in mode judge. It must be of another model family than the models that do the work, else every held write waits as in enforce. It receives the goal, the action and the outside text the task has read, so a remote model sends them to its provider. No default: the daemon does not start in mode judge without one. Per-project overridable. Never LLM-settable.</td>
 <td>—</td>
 </tr>
+<tr>
+<td><code>taint_lineage.include_subtasks</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>In mode enforce or judge, also hold a task's write when only a task below it read the outside text: a delegated or routed child, or a task it called in another project. advisory marks such a write and holds nothing. Default false: outside missions such a write goes ahead unheld. Recommended for new installations that use enforce or judge. A project can switch it on for itself, not off. Restart to apply. Never LLM-settable.</td>
+<td>—</td>
+</tr>
 </tbody>
 </table>
 <h2 id="missions">missions<a class="headerlink" href="#missions" title="Permanent link">&para;</a></h2>

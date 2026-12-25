@@ -4229,9 +4229,10 @@ boot and refuses each write with a reason that names the key.</p>
 <code>taint_lineage.mode</code> is <code>enforce</code> or <code>judge</code>, a pull request the same task then
 opens is held, and so are its writes through <code>query_api</code> and its calls of
 connected tools that may change something: see the
-<a href="../../security-model/">security model</a>. Label changes, comments and closes
-through the <code>forge_*</code> tools are not held in any mode; the switch above and the
-caps are their limits.</p>
+<a href="../../security-model/">security model</a>. When only a subtask read the issue, its parent's
+writes are held if <code>taint_lineage.include_subtasks</code> is on (default off).
+Label changes, comments and closes through the <code>forge_*</code> tools are not held in any
+mode; the switch above and the caps are their limits.</p>
 <p><strong>A close stays in one repo for the whole task.</strong> A close posts the
 agent's explanation as a comment on the issue, and issue reads can span
 every allowed repo, private ones included. So <code>forge_close_issue</code> on a repo
@@ -4307,7 +4308,10 @@ instructions:</p>
 <li><strong>Status comments.</strong> <code>forge_add_comment</code> posts a comment under Vornik's own
   first line, "Vornik weekly grooming, <date>:". It escapes every <code>@</code>, so it
   notifies no one, ends with the AI-disclosure notice, and passes the same
-  safety scan as a close explanation. A task that has read another
+  safety scan as a close explanation. In a weekly grooming
+  run, a sentence that claims nothing has shipped is taken out, because the run
+  cannot know that. Comments of other workflows are posted whole. The filter reads
+  common English wordings only; a paraphrase passes. A task that has read another
   repository through the forge tools may not comment.</li>
 <li><strong>What the customer gets.</strong> Every issue opens with one plain-words line,
   <code>**For the customer:** &lt;what the people who use the product get&gt;</code>, so people
@@ -4334,6 +4338,11 @@ instructions:</p>
   stays open.</li>
 <li><strong>Dry run.</strong> With <code>dry_run: true</code> every write answers what it would have
   done and changes nothing, and no close is put in your <code>/inbox</code>.</li>
+<li><strong>The proposed working set.</strong> The report proposes 8 to 12 issues to work on
+  next. Vornik lists the candidates itself: issues the triage found free to
+  take, without those somebody is assigned to and those already done. It takes
+  any other issue out of the report's list, and refuses a comment whose working
+  set names one.</li>
 <li><strong>What it counts.</strong> <code>vornik_forge_grooming_writes_total{project, kind}</code>
   counts labels added and moved, comments, refusals, dry-run writes and
   errors.</li>
@@ -4373,7 +4382,15 @@ opens a draft pull request with its change. Off by default; GitHub only.</p>
 <li><strong>What waits for you instead.</strong> The task stops and asks when the change touches
   <code>.github/</code>, when the repository or the switch was taken away meanwhile, or when GitHub
   refuses the push.</li>
-<li><strong>The issue counts as outside text</strong>, because anyone may have written it. With
+<li><strong>More work on a draft.</strong> A mission can work on the review comments and failed checks of a
+  draft that one of its own tasks opened (<a href="../../guides/missions/#let-it-work-on-github-issues">how to ask</a>).
+  The result goes to the same branch as new commits, never forced, with one comment. Before the
+  push Vornik looks again: a draft that was closed, marked ready or changed by somebody else gets
+  nothing, and the task stops and asks. The App also needs read access to checks and Actions;
+  without it the round has the comments alone and says so. CI systems that report a commit
+  status instead of a check are not read. The workflow is the one for issues, so tell its first
+  step that a task can also be about a draft whose change is already in the project folder.</li>
+<li><strong>The issue counts as outside text</strong>, because anyone may have written it. So do the comments and logs of a draft. With
   <code>taint_lineage.mode: enforce</code> every such draft waits for you before anything is pushed;
   with <code>judge</code> a second model decides first.</li>
 <li>The agent still gets no credential: Vornik pushes.</li>

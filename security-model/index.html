@@ -4337,6 +4337,13 @@ outside counts for the caller. An MCP tool counts as a read only when
   A mission's task may open a draft pull request only where you set
   <code>forge.issues.open_change_requests</code> and list the repository, never with a change
   under <code>.github/</code>, and nothing in Vornik marks that draft ready or merges it.
+  With the same switch a mission may later add commits and one comment to a draft that one
+  of its own tasks opened. The proof is Vornik's own record of that task, not what the pull request
+  says. It never forces a push. When somebody else has pushed, or after three rounds
+  (<code>missions.max_draft_rounds</code>), a round waits for a person's approval. Its review comments
+  and CI logs are outside text like an issue, so the push and the comment are held in
+  <code>enforce</code> and decided in <code>judge</code>. In <code>off</code> and <code>advisory</code> anybody who can comment on
+  the pull request can influence what is pushed to that draft.
   A description that the task wrote is published with secrets masked and without
   working links, mentions, pictures, HTML or issue references.</li>
 <li><strong>Per-project scoping</strong> on every project resource. A project-scoped key
@@ -4626,6 +4633,12 @@ reading.
 <li>A sign-in finds its account by the provider and the provider's own id for
   the person, never by email or name. The email shown to an administrator is
   marked verified only when the provider said so at the last sign-in.</li>
+<li><strong>A task names the person who started it only to someone who may read the
+  accounts page</strong>: an administrator, or anyone when sign-in is off. Other members
+  of the project read "another person", or "You" for their own tasks, and the
+  name of the API key, which their keys page already lists. The name is looked up
+  when the page is read, never stored in the task, and a closed account reads "a
+  removed person". An issue's or webhook's author is not shown.</li>
 <li>Chat channels have sender allowlists that fail closed when empty (a Slack
   direct message is gated by the sender list, not the channel list).</li>
 <li><strong>Non-operators see scrubbed task text.</strong> Task errors, status text, input
@@ -4811,6 +4824,19 @@ reading.
   - The outside text is stored with its task, after secrets are removed, and
     deleted with it. <code>enforce</code> stores a hash of each text instead, also deleted
     with the task.</p>
+<p><strong>What a subtask read counts only with a setting.</strong> By default, outside missions, <code>enforce</code> and
+  <code>judge</code> look at what the task itself and the tasks above it have read. When a child
+  task, or a task it called in another project, reads a hostile page and hands back text that repeats
+  it, the parent's own pull request and its other writes go ahead. This stays open so that an update does
+  not hold work that passes today. We recommend closing it on a new installation
+  that uses either mode: <code>taint_lineage.include_subtasks: true</code>, for the daemon or
+  for one project. A project can switch it on, not off. A task then takes over the
+  sources of every task below it, however deep, also of one that failed or was cancelled,
+  and <code>judge</code> is shown their texts. If they cannot be taken over, the task does not go
+  on; in <code>advisory</code>, which only marks such a write, it does. Still open with it: of
+  children that work one after the other, a later one is not marked with what an earlier
+  one read. Their parent is. And <code>judge</code> does not notice a missing text when the called
+  project runs in <code>advisory</code> or <code>off</code> and the caller read the same address itself.</p>
 <p>Neither mode holds comments and reviews (steps your workflow declares), the
   label changes, comments and closes an agent makes on issues with the <code>forge_*</code>
   tools (off until you switch them on, and limited by their own caps), the writes of a server you declare <code>guarded_writes</code> (Vornik cannot check that
@@ -5198,6 +5224,10 @@ reading.
   and a breach ledger with the 72-hour clock.</li>
 <li><strong>Erasure.</strong> Exclusive records are deleted. Records that also concern
     other people are redacted, not destroyed, and re-embedded.</li>
+<li><strong>The person's account.</strong> Its name is replaced with "Erased account" once
+    no sign-in is left. The account row stays, because tasks and audit records
+    refer to it. While a sign-in is left the name stays, and the plan and the
+    report say so.</li>
 <li><strong>Shared transcripts.</strong> In a multi-person conversation, the messages the
     person wrote are replaced by a dated removal note under a pseudonym.
     Their known identifiers are masked in everyone else's messages and in
