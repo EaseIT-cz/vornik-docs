@@ -1028,10 +1028,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#let-it-work-on-github-issues" class="md-nav__link">
+  <a href="#let-it-work-on-github-or-gitlab-issues" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Let it work on GitHub issues
+        Let it work on GitHub or GitLab issues
       
     </span>
   </a>
@@ -3550,10 +3550,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#let-it-work-on-github-issues" class="md-nav__link">
+  <a href="#let-it-work-on-github-or-gitlab-issues" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Let it work on GitHub issues
+        Let it work on GitHub or GitLab issues
       
     </span>
   </a>
@@ -3850,13 +3850,16 @@ and <strong>End mission</strong>.</p>
 </ul>
 <p>Without <code>--model</code> the mission uses the model that chat uses. A mission never moves to
 another model by itself: when its model fails three turns in a row, it asks you.</p>
-<h2 id="let-it-work-on-github-issues">Let it work on GitHub issues<a class="headerlink" href="#let-it-work-on-github-issues" title="Permanent link">&para;</a></h2>
+<h2 id="let-it-work-on-github-or-gitlab-issues">Let it work on GitHub or GitLab issues<a class="headerlink" href="#let-it-work-on-github-or-gitlab-issues" title="Permanent link">&para;</a></h2>
 <p>With <code>forge.issues.open_change_requests</code> on, a mission can give a task an open,
 unassigned issue, and the task opens a <strong>draft</strong> pull request with its change. You review
-and merge it. Setup and limits: <a href="../../features/forge/#issues-a-mission-works-on">Forge</a>.</p>
+and merge it. Setup and limits: <a href="../../features/forge/#issues-a-mission-works-on">GitHub</a>,
+<a href="../../features/gitlab/#issues-a-mission-works-on">GitLab</a>. On GitLab a pull request is a merge
+request, and a check is a pipeline job.</p>
 <p>The mission finds the next issue itself: it can list the open issues that nobody is
 assigned to and that no earlier task of the project worked on, the oldest first. Tell it in
-the charter to work through them, and which labels to take or leave. Assign an issue to
+the charter to work through them, and which labels to take or leave ("issues with the label bug,
+not those with parked"); it then lists only those. Assign an issue to
 somebody to keep it from the mission. When nothing is left, it says so once and looks again
 later. The titles are text from outside, so from its first look on, the writes of all its
 tasks follow the rule under <a href="#who-approves-what-it-does">Who approves what it does</a>.</p>
@@ -3864,7 +3867,7 @@ tasks follow the rule under <a href="#who-approves-what-it-does">Who approves wh
 pull request 41", when a draft of its own has review comments or failed checks. It starts a job on that
 draft's branch, and the draft gets new commits and one comment that says what changed. The
 job reads the unresolved review threads, the comments since its last round and the failed
-checks, with the end of the log for the first five that are GitHub Actions jobs. Cancelled checks do not count as failed. It starts such a round
+checks, with the end of the log for the first five that are GitHub Actions or GitLab jobs. Cancelled checks do not count as failed. It starts such a round
 without your word only when the charter says so.</p>
 <p>You are asked first, on the mission's page and in <strong>Needs you</strong>, in two cases: somebody else
 pushed to the draft's branch, or the mission has already worked on this draft three times

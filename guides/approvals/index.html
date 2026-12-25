@@ -3549,9 +3549,9 @@ project creates for itself be approved before it runs. Set it on the project:</p
 daemon-level watchdog cancels approvals left unanswered too long
 (<code>autonomy.approval_timeout_hours</code>, default 96), so a forgotten task doesn't sit
 forever.</p>
-<p>A mission's further round of work on a draft pull request waits in the same way when
+<p>A mission's further round of work on a draft pull or merge request waits in the same way when
 somebody else pushed to that draft, or after three rounds (<code>missions.max_draft_rounds</code>):
-see <a href="../missions/#let-it-work-on-github-issues">Missions</a>.</p>
+see <a href="../missions/#let-it-work-on-github-or-gitlab-issues">Missions</a>.</p>
 <h2 id="pull-requests-that-follow-text-from-outside">Pull requests that follow text from outside<a class="headerlink" href="#pull-requests-that-follow-text-from-outside" title="Permanent link">&para;</a></h2>
 <p>A web page or an issue that a task has read may carry an attacker's instructions.
 With <code>taint_lineage</code> set to <code>enforce</code>, such a task stops before it opens a pull or merge

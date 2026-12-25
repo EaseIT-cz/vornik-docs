@@ -3516,7 +3516,8 @@ and for each role says how many agents to run and what runtime they need.</p>
 <li><strong>Runtime policy.</strong> Each role is either <strong>warm</strong> (kept running, ready to
   pick up work immediately) or <strong>ephemeral</strong> (started on demand and torn
   down when idle). Ephemeral is the default; make a role warm only when
-  startup cost or latency justifies it.</li>
+  startup cost or latency justifies it. A warm role cannot work on the
+  project's files, and <code>/tmp</code> in its container keeps files between tasks.</li>
 </ul>
 <p>Every agent runs in its own isolated Podman container, with a per-role
 network policy that controls whether it can reach the network at all. New

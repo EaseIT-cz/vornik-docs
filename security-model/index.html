@@ -4339,7 +4339,10 @@ outside counts for the caller. An MCP tool counts as a read only when
   every task the mission starts, until you clear its sources.
   A mission's task may open a draft pull request only where you set
   <code>forge.issues.open_change_requests</code> and list the repository, never with a change
-  under <code>.github/</code>, and nothing in Vornik marks that draft ready or merges it.
+  under <code>.github/</code> (on GitLab: <code>.gitlab-ci.yml</code>, <code>.gitlab/</code> and the project's own CI file), and nothing in
+  Vornik marks that draft ready or merges it. GitLab obeys a line such as <code>/merge</code> in a posted
+  text, so Vornik makes such a line plain text in everything it posts there. A confidential
+  GitLab issue is never given to a mission.
   With the same switch a mission may later add commits and one comment to a draft that one
   of its own tasks opened. The proof is Vornik's own record of that task, not what the pull request
   says. It never forces a push. When somebody else has pushed, or after three rounds
@@ -4663,8 +4666,8 @@ reading.
 <ul>
 <li>Sensitive actions (an assistant's new connection or credential, a
   widening of its reach, such as a project joining its namespace's shared
-  memory or a workflow handing its output to another, a proposed write, a
-  close the weekly issue grooming proposes) are
+  memory or a workflow handing its output to another, a schedule it proposes,
+  a proposed write, a close the weekly issue grooming proposes) are
   approved on a <strong>paired phone</strong>, not in the requesting channel. Pairing is started by the operator
   from <code>vornikctl</code>.</li>
 <li>A device's session cookie rotates on every decision; a copied cookie dies
@@ -4677,7 +4680,8 @@ reading.
   project, for example) is retried at most 60 times, about an hour. It is then
   recorded as failed, and the requester is told, so a request never waits
   unseen for ever.</li>
-<li>Approval notices pushed to a channel carry no content, only a link.</li>
+<li>An approval notice pushed to a channel says in one sentence what is asked
+  and links to the page. The exact change is shown only on the page.</li>
 <li>A paired device can also receive browser notifications (Web Push). A
   notification names the event, never what is asked. It is encrypted to that
   device and signed with a key derived from the secret store.</li>
@@ -4728,8 +4732,11 @@ reading.
 <li><strong>Workspaces are git worktrees.</strong> Daemon git commands pin the git directory
   and work tree, read a global git config composed by the daemon (hooks,
   filter drivers and <code>core.hooksPath</code> dropped), and never read state an agent
-  can write. Warm containers mount no project. A task the daemon cannot give
-  a worktree fails before any container starts.</li>
+  can write. A task the daemon cannot give a worktree fails before any
+  container starts.</li>
+<li><strong>Warm containers</strong> (<code>runtimePolicy: warm</code>) mount no project and hold one key
+  bound to the project for as long as they live. Their steps pass the same checks
+  as any other. The workspace is emptied before each task; <code>/tmp</code> is not.</li>
 <li>Inputs are staged only from the task's own project (the <code>files</code> of a
 <code>call_project</code> step are copied into the called project first); outputs are harvested
   through one pinned directory handle, so a running agent cannot swap files
@@ -4950,8 +4957,9 @@ reading.
 <li><strong>The GitLab client reaches public addresses only,</strong> unless the
   project's <code>forge.gitlab.allowed_cidrs</code> names private ranges; then only
   the instance's own host may resolve into them, never loopback,
-  link-local or a metadata address. It follows no redirect, so its token
-  is never sent to another host.</li>
+  link-local or a metadata address. Its token is never sent to another host: only the
+  download of a job's log or artifact follows a redirect, once, over https, in a
+  new request without the token.</li>
 </ul>
 <h3 id="the-registered-github-apps">The registered GitHub Apps<a class="headerlink" href="#the-registered-github-apps" title="Permanent link">&para;</a></h3>
 <ul>
@@ -5190,6 +5198,18 @@ reading.
   phone with the schedule. <code>reply</code> answers only a question asked by a task
   the key started; it cannot answer an approval, a budget or an
   untrusted-content decision, and it does not reach broker tasks.
+- <strong>A schedule a broker key proposes runs only after a person approves it on
+  the phone.</strong> The stored schedule is the approved document, checked against
+  its hash at every run. A schedule cannot be edited: any change is a new
+  approval. Every run also checks that the key still works, that its owner is
+  enabled, and that it may still run the workflow, and it counts against the
+  key's budget cap. No person watches a run; what it may do is what the
+  workflow may do when the key delegates it, and a write is still a
+  proposal that a person or a standing grant approves.
+  The key or the person can stop a schedule without approval, and
+  <code>agent_admin.enabled: false</code> stops them all. Its push address carries no bearer.
+  <strong>Does not cover:</strong> the operator's own later change to the workflow, which
+  needs no new approval, as for a delegated task.
 - <strong>Event subscriptions are for agent admin keys only.</strong> Such a key may
   register one webhook for its namespace's approvals, broker actions, runs,
   inbox items, credentials and connections. A new URL or credential is
@@ -5339,6 +5359,12 @@ reading.
    or metadata. Whoever controls that name's DNS chooses which private
    host it reaches. List only names whose DNS you control, list the IP
    address instead, or pin the entry's <code>addresses</code>.</li>
+<li><strong>A power loss on SQLite can drop about the last second of writes</strong>, or
+    everything since the disk stopped answering. Writes that take access away
+    or erase on a person's request, the start of an approved action and
+    configuration changes are on disk before they are confirmed. Other
+    records of that time can be missing, audit records included. PostgreSQL
+    with its default settings does not have this gap.</li>
 </ol>
 <hr />
 <h2 id="reporting">Reporting<a class="headerlink" href="#reporting" title="Permanent link">&para;</a></h2>

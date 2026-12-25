@@ -3828,6 +3828,18 @@ scoped key, so it never needs your admin credentials.</p>
 <td>agent admin keys only: delete the key's event subscription and withdraw any approval it waits on</td>
 </tr>
 <tr>
+<td><code>propose_schedule</code></td>
+<td>broker-project keys only: ask the user to let one of the key's workflows run on a schedule; the user approves it on the paired phone. See "Schedules a key proposes" below</td>
+</tr>
+<tr>
+<td><code>list_schedules</code></td>
+<td>broker-project keys only: this key's schedules, each with its state, next run and last run</td>
+</tr>
+<tr>
+<td><code>remove_schedule</code></td>
+<td>broker-project keys only: stop one of this key's schedules, or withdraw its proposal; no approval needed</td>
+</tr>
+<tr>
 <td><code>list</code></td>
 <td>list recent companion-created tasks for the project; an agent admin key may name another project of its own namespace with <code>project</code> (its slug or full id), or every project it can see with <code>project: "*"</code> (advertised as <code>companion-list-all-projects</code>). Each row carries its <code>task_type</code>. With <code>task_type</code>, <code>list</code> returns only this key's tasks with exactly that <code>task_type</code>, in any project and of any age (at most the newest 1000, with <code>truncated: true</code> when there are more), so an empty answer means no such task: give each run its own <code>task_type</code> to find it again after a lost answer (advertised as <code>companion-list-task-type</code>; not combined with <code>project</code>)</td>
 </tr>
@@ -4378,8 +4390,45 @@ To answer, call <code>reply {task_id, text, checkpoint_id}</code> (when the daem
 advertises <code>companion-reply</code>): <code>status</code> shows the question as
 <code>open_question</code>, and passing its <code>checkpoint_id</code> makes sure you answer the
 question you saw. <code>reply</code> works only on a task your key started, and not on
-a broker task; approvals are given on the paired phone.
-<strong>Scheduled runs push too.</strong> An agent's <code>define_workflow</code> schedule may name
+a broker task; approvals are given on the paired phone.</p>
+<p><strong>Schedules a key proposes.</strong> A key of a broker project can ask for one of its
+workflows to run on a schedule (when the daemon advertises
+<code>companion-schedules</code>):</p>
+<div class="highlight"><pre><span></span><code>propose_schedule {workflow: "morning-brief", cron: "0 7 * * *",
+                  timezone: "Europe/Prague", inputs: {"topic": "calendar"},
+                  until: "2027-06-30T00:00:00Z",
+                  notify: {url: "https://hooks.example/vornik"}}
+</code></pre></div>
+<ul>
+<li><strong>Approval.</strong> The answer carries an <code>approval_url</code>. The user sees the
+  workflow, the schedule in words, the next three runs, the inputs, the end
+  and the push address on the paired phone. Nothing runs before the user
+  approves, and what runs is exactly what was approved. Without a paired phone
+  the proposal is refused. One that nobody decides expires after 7 days.</li>
+<li><strong>Changes.</strong> A schedule never changes. Propose the new one with
+  <code>replaces: "&lt;id&gt;"</code>: the old one runs until the new one is approved.</li>
+<li><strong>Stopping.</strong> The key calls <code>remove_schedule</code>. The user opens <em>Scheduled
+  runs</em> from the phone's Approvals page and taps Stop. Both take effect from
+  the next run.</li>
+<li><strong>The key's grant.</strong> Every run checks the key again. When the operator
+  takes the workflow from the key, revokes the key or disables its owner, the
+  schedule stops running and shows as <code>blocked</code>. It runs again only if the
+  grant returns; a revoked key's schedules never do. Rotating the key keeps its
+  schedules.</li>
+<li><strong>Limits.</strong> At most hourly; 10 active schedules and 3 waiting proposals for
+  one key; 10 proposals an hour; inputs up to 2048 bytes. Inputs that look
+  like a credential are refused. Runs count against the key's budget cap
+  and the project's budget and task limits, as delegated runs do.</li>
+<li><strong>Runs.</strong> <code>list_schedules</code> names each schedule's last run, and <code>list</code> with
+  the schedule's id as <code>task_type</code> lists its runs; read one with <code>status</code> and
+  <code>result</code>. <code>list</code> without <code>task_type</code> does not show them. A run missed by
+  more than 15 minutes, because the daemon was down, is skipped.</li>
+<li><strong>Push.</strong> <code>notify</code> takes a URL only and sends no bearer. The body is a
+  delegated task's, plus <code>schedule</code>, the workflow id.</li>
+<li><strong>Agent admin keys</strong> give a workflow its <code>schedule</code> with <code>define_workflow</code>
+  instead. <code>agent_admin.enabled: false</code> turns both off.</li>
+</ul>
+<p><strong>Scheduled runs push too.</strong> An agent's <code>define_workflow</code> schedule may name
 a push target, <code>notify: {url, credential}</code>, approved on the phone with the
 schedule. Each run it starts then pushes like a delegated task, and the
 body adds <code>schedule</code> (the workflow id). <code>credential</code> names a credential of

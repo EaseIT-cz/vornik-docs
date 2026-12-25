@@ -4025,7 +4025,7 @@ means restoring from a backup. Run a preview first.</p>
 <h3 id="on-sqlite">On SQLite<a class="headerlink" href="#on-sqlite" title="Permanent link">&para;</a></h3>
 <p>Retention and <code>vornikctl retention</code> work on both database drivers. On
 SQLite every table the SQLite schema has is pruned on the same windows as on
-PostgreSQL. Three differences:</p>
+PostgreSQL. The differences:</p>
 <ul>
 <li>Pruning project memory (<code>memory_chunks_days</code>, per-class TTLs) and the
   phone-approved idle-memory flow need PostgreSQL. Project memory itself is
@@ -4041,6 +4041,18 @@ PostgreSQL. Three differences:</p>
   delete-now) works on SQLite too, and a wipe that fails says so instead of
   reporting success.</li>
 </ul>
+<p><strong>After a power loss.</strong> Since 2027.1.0 a power loss or a crash of the
+operating system can lose about the last second of work on SQLite. If the
+disk had stopped answering, everything since it stopped can be lost. A task
+from that time runs again. The database is not damaged.</p>
+<p>These are on disk before vornik confirms them, so a power loss does not undo
+them: taking access away (a key, device, session, user, group member or
+connection), a used one-time code, a deletion or erasure you asked for, the
+start of an approved action, configuration changes and stored connection
+tokens. Something you had just added or allowed can be missing: check it and
+add it again. A cleanup vornik does by itself runs again.</p>
+<p>A restart or a crash of vornik itself loses nothing. PostgreSQL loses nothing
+that was confirmed, with its default settings.</p>
 <hr />
 <h2 id="backup-and-restore">Backup and restore<a class="headerlink" href="#backup-and-restore" title="Permanent link">&para;</a></h2>
 <h3 id="scheduled-backups">Scheduled backups<a class="headerlink" href="#scheduled-backups" title="Permanent link">&para;</a></h3>

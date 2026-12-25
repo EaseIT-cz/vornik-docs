@@ -4165,6 +4165,8 @@ not <em>start</em> a review on its own.</p>
   falling back to the review body when GitHub refuses them.</li>
 </ul>
 <h2 id="issue-triage-through-the-app">Issue triage through the App<a class="headerlink" href="#issue-triage-through-the-app" title="Permanent link">&para;</a></h2>
+<p>This section describes GitHub. The same tools and switches work on GitLab, without weekly
+grooming: see <a href="../gitlab/#issue-tools-for-agents">Forge on GitLab</a>.</p>
 <p>Task agents can inspect issues through <code>forge_list_issues</code>, <code>forge_get_issue</code>,
 and <code>forge_list_labels</code>. The daemon calls GitHub with the App's installation
 token; the agent receives bounded, marked untrusted text. An issue names its
@@ -4259,8 +4261,9 @@ text is clipped to 16 KiB on a UTF-8 boundary; comments are capped at 100.
 Results report truncation, next-page information and whether more issues
 follow past the page limit. Raw upstream pages over
 1 MiB are rejected instead of returning broken or silently partial JSON.</p>
-<p>Each write requires a durable pending tool-audit record before contacting
-GitHub, followed by a success or error record. Missing audit storage blocks the
+<p>Each write requires a stored pending tool-audit record before contacting
+GitHub, followed by a success or error record. On SQLite a power loss can drop the
+records of about the last second. Missing audit storage blocks the
 write. Once GitHub has accepted a write, the reply says it was applied, even if
 the daemon then cannot encode the result or write the result record; in the
 latter case the pending record is kept and the daemon logs the issue at error
@@ -4357,7 +4360,8 @@ within its cap, visible on the issue and reversible. It cannot close
 anything.</p>
 <h3 id="issues-a-mission-works-on">Issues a mission works on<a class="headerlink" href="#issues-a-mission-works-on" title="Permanent link">&para;</a></h3>
 <p>A <a href="../../guides/missions/">mission</a> can start a task for an open issue, and that task
-opens a draft pull request with its change. Off by default; GitHub only.</p>
+opens a draft pull request with its change. Off by default. What differs on GitLab is on
+<a href="../gitlab/#issues-a-mission-works-on">Forge on GitLab</a>.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">forge</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">issues</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">repos</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">acme/service</span><span class="p p-Indicator">]</span>
@@ -4368,7 +4372,7 @@ opens a draft pull request with its change. Off by default; GitHub only.</p>
   App needs write access to contents and pull requests there, and the task's workflow
   needs a step with the handler <code>forge.open_change_request</code>.</li>
 <li><strong>Which issues.</strong> Open ones that nobody is assigned to. The mission can list them, the
-  oldest first, with title, labels and age. The list leaves out issues that an earlier task
+  oldest first, with title, labels and age, and ask for one label or leave labels out. The list leaves out issues that an earlier task
   of the project worked on; you can still name such an issue to the mission for a second try.
   It reads at most the 450 oldest open entries, pull requests counted.</li>
 <li><strong>One draft per task</strong>, on a branch <code>mission/issue-&lt;n&gt;-…</code> that starts at the newest
@@ -4383,7 +4387,7 @@ opens a draft pull request with its change. Off by default; GitHub only.</p>
   <code>.github/</code>, when the repository or the switch was taken away meanwhile, or when GitHub
   refuses the push.</li>
 <li><strong>More work on a draft.</strong> A mission can work on the review comments and failed checks of a
-  draft that one of its own tasks opened (<a href="../../guides/missions/#let-it-work-on-github-issues">how to ask</a>).
+  draft that one of its own tasks opened (<a href="../../guides/missions/#let-it-work-on-github-or-gitlab-issues">how to ask</a>).
   The result goes to the same branch as new commits, never forced, with one comment. Before the
   push Vornik looks again: a draft that was closed, marked ready or changed by somebody else gets
   nothing, and the task stops and asks. The App also needs read access to checks and Actions;

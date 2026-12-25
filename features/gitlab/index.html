@@ -2262,10 +2262,43 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-labelled-issue-starts-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A labelled issue starts work
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#answers-to-mentions" class="md-nav__link">
     <span class="md-ellipsis">
       
         Answers to mentions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#issues-a-mission-works-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Issues a mission works on
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#issue-tools-for-agents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Issue tools for agents
       
     </span>
   </a>
@@ -3484,10 +3517,43 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-labelled-issue-starts-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A labelled issue starts work
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#answers-to-mentions" class="md-nav__link">
     <span class="md-ellipsis">
       
         Answers to mentions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#issues-a-mission-works-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Issues a mission works on
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#issue-tools-for-agents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Issue tools for agents
       
     </span>
   </a>
@@ -3606,11 +3672,15 @@ same endpoint as any other webhook source. Measured against GitLab CE 19.7.0.</p
 <td>yes, as a commit status (no line annotations: findings are discussions)</td>
 </tr>
 <tr>
-<td>Issue grooming</td>
-<td>not yet</td>
+<td>A <a href="../../guides/missions/">mission</a> lists open issues, opens a draft merge request for one, and works on its comments and failed jobs</td>
+<td>yes, when switched on</td>
 </tr>
 <tr>
-<td>A <a href="../../guides/missions/">mission</a> opens a draft merge request for an issue, or works on its comments</td>
+<td>Agents read issues, and comment on them, label them and close duplicates</td>
+<td>yes, each write when switched on</td>
+</tr>
+<tr>
+<td>Weekly issue grooming</td>
 <td>not yet</td>
 </tr>
 </tbody>
@@ -3676,6 +3746,21 @@ none is lost.</p>
 <p>Comment commands and answers come only from members with the Developer
 role or higher; Vornik asks GitLab for the author's role on each one.
 Comments by bots, and by the token's own user, are ignored.</p>
+<h2 id="a-labelled-issue-starts-work">A labelled issue starts work<a class="headerlink" href="#a-labelled-issue-starts-work" title="Permanent link">&para;</a></h2>
+<p>Adding a label to an issue starts the source's <code>workflow_id</code>, and the merge request it opens
+says <code>Closes #&lt;number&gt;</code>, so merging it closes the issue. GitLab does not report a label that is
+already there when an issue is opened. To start work for those too:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">forge</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">provider</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gitlab</span>
+<span class="w">  </span><span class="nt">gitlab</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">labels_on_open</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</code></pre></div>
+<p>Any label counts, as on GitHub. The issue's author must have the Developer role or higher:
+GitLab lets a guest set labels while creating an issue, so the label alone does not show that a
+maintainer wants the work done.</p>
+<p>Vornik does not check who adds a label to an existing issue: GitLab's own roles decide who may.
+A label that an agent adds with the issue tools starts the workflow too: leave
+label writes off in a project where that is not wanted.</p>
 <h2 id="answers-to-mentions">Answers to mentions<a class="headerlink" href="#answers-to-mentions" title="Permanent link">&para;</a></h2>
 <p>A comment that mentions the bot (<code>@&lt;handle&gt; what does this change do?</code>)
 but names no command gets an answer in its thread, on a merge request or
@@ -3695,6 +3780,52 @@ mention is ignored.</p>
 <p>Use a project or group access token: its user is a bot, which is one of
 the two guards against Vornik answering itself. With a person's token,
 only the handle removal remains.</p>
+<h2 id="issues-a-mission-works-on">Issues a mission works on<a class="headerlink" href="#issues-a-mission-works-on" title="Permanent link">&para;</a></h2>
+<p>A <a href="../../guides/missions/">mission</a> can start a task for an open issue, and that task opens a
+draft merge request with its change. Off by default:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">forge</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">provider</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gitlab</span>
+<span class="w">  </span><span class="nt">issues</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">repos</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">acme/team/app</span><span class="p p-Indicator">]</span><span class="w">        </span><span class="c1"># the full path, all groups included</span>
+<span class="w">    </span><span class="nt">open_change_requests</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</code></pre></div>
+<p>The rules are those of <a href="../forge/#issues-a-mission-works-on">Forge on GitHub</a>. On GitLab:</p>
+<ul>
+<li><strong>What you need.</strong> An access token with the Developer role and the scopes <code>api</code> and
+  <code>write_repository</code>. The project's clone has this GitLab project as its <code>origin</code>, by <code>https</code> or SSH;
+  an <code>http</code> address is refused. When GitLab runs under a path of its host
+  (<code>https://example.org/gitlab</code>), use <code>https</code>. The clone is fetched with its own credentials, so
+  a private project needs them there. The workflow has a step with the handler
+  <code>forge.open_change_request</code>.</li>
+<li><strong>Confidential issues</strong> are never taken. The list says how many it left out, without their titles.</li>
+<li><strong>Files Vornik does not push:</strong> <code>.gitlab-ci.yml</code>, anything under <code>.gitlab/</code>, and the CI file your
+  project settings name. The task stops and shows you the change. A file that your pipeline
+  includes or runs from another place in the repository is not on this list, so review the draft
+  before you start its manual jobs.</li>
+<li><strong>More work on a draft.</strong> The mission reads the open discussions and the failed jobs of the last
+  commit's pipelines, with the end of the log for the first five. Jobs with <code>allow_failure</code> do not count
+  as failed. Internal notes are not read, and the mission is told that comments are missing. What the token
+  may not read is reported as unread.</li>
+<li><strong>A mission never merges, approves or marks its draft ready.</strong> GitLab runs a line such as <code>/merge</code>
+  in a comment as a command, so Vornik puts a backslash before it in everything it posts.</li>
+</ul>
+<p>A pipeline of a mission's branch runs a model's code with the variables that branch may see. Keep
+secrets in protected variables: a mission's branch is not protected.</p>
+<h2 id="issue-tools-for-agents">Issue tools for agents<a class="headerlink" href="#issue-tools-for-agents" title="Permanent link">&para;</a></h2>
+<p>The issue tools of <a href="../forge/#issue-triage-through-the-app">Forge on GitHub</a> work on GitLab with the same keys
+under <code>forge.issues</code> and the same rules: a role gets a tool only when you list it, every write is
+off until you switch it on, and <code>writes_without_approval: true</code> is your word that text from an issue may
+steer them. Name the full project path in <code>repos</code>. On GitLab:</p>
+<ul>
+<li>Reading needs the token scope <code>api</code> or <code>read_api</code>, writing needs <code>api</code>.</li>
+<li>A comment opens with "Vornik weekly grooming, <date>:", as on GitHub, also outside a grooming run.</li>
+<li>GitLab stores no reason for closing. Vornik's comment "Duplicate of #n" is the record.</li>
+<li><code>sort: comments</code> is refused: GitLab has no such order.</li>
+<li>The title, text and comments of a confidential issue, and internal comments, are left out,
+  and the answer says so.</li>
+<li>Moving a label, labels that need a commit as evidence, close batches and customer lines belong to weekly
+  grooming and are not available.</li>
+</ul>
 <h2 id="pipeline-outcomes">Pipeline outcomes<a class="headerlink" href="#pipeline-outcomes" title="Permanent link">&para;</a></h2>
 <p>Turn on <code>forge.ci</code> (the keys are on <a href="../forge/">Forge on GitHub</a>, "Reading
 CI outcomes"; they behave the same). A finished pipeline is recorded, a
@@ -3762,8 +3893,8 @@ the instance's range:</p>
 <p>Only the <code>base_url</code> host may then resolve into those ranges. Loopback,
 link-local and cloud metadata addresses stay refused, and only private
 ranges (10/8, 172.16/12, 192.168/16, fc00::/7, 100.64/10) can be listed.
-The client never follows a redirect, so the token cannot be carried to
-another host.</p>
+When GitLab sends a download (a job's log or artifact) to another host, Vornik asks
+that host once, over <code>https</code>, without the token. No other redirect is followed.</p>
 <h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
 <ul>
 <li>One token per project block; there is no app-style routing across many
