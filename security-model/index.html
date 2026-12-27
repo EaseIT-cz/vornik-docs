@@ -4906,7 +4906,10 @@ reading.
 <li><strong>Network policy per role.</strong> The default is <code>daemon-only</code>: no network
   device at all, with the daemon reachable over a unix socket for tools and
   model calls. Roles that need the internet opt in to an isolated <code>egress</code>
-  namespace; <code>host</code> networking is available but discouraged.</li>
+  namespace; <code>host</code> networking is available but discouraged. <code>egress</code> uses
+  Podman's own default network: if <code>netns = "host"</code> is set in Podman's
+  <code>containers.conf</code>, an <code>egress</code> role shares the host's network. <code>daemon-only</code>
+  and <code>none</code> are not affected by that setting.</li>
 <li><strong>Two tool lists, and both must allow a tool.</strong> A role's list in the swarm
   file says which tools its steps may use. A project's
   <code>permissions.allowedTools</code>, when it has one, narrows every role of that
