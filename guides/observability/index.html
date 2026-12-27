@@ -3705,6 +3705,10 @@ session), so one teammate routinely holds several and each shows as its own row;
 plenty of keys have no person behind them at all. Vornik's user accounts (admin
 UI logins, sessions, approvals) are a separate concept and are not what this
 table groups by.</p>
+<p>An administrator sees every row. A project member sees the page's totals and the
+rows of their own keys: the key they sign in with, or the keys bound to their
+account. The <a href="../../security-model/#identity-chat-channels-and-who-sees-what">Adoption page</a>
+works the same way.</p>
 <p>Rows land in <strong>Unattributed</strong> when the spend has no reliable key behind it:
 dispatcher chat, memory background workers, the project wizard, UI authoring
 assist, and the fix-it doctor. Also, since 2026-12-24, the write judge of taint
@@ -3716,6 +3720,10 @@ narrower number than its row here: the cap counts spend on tasks the key
 created, while the table also includes task-less calls the OpenAI-compatible
 chat proxy attributes to it. Both resolve the key the same way; they differ only
 in which rows they count.</p>
+<p>A key at its cap is refused new work: a <code>delegate</code>, an agent-to-agent request
+and, since 2027.1.0, a task made with <code>POST /projects/{project}/tasks</code> (402
+<code>BUDGET_EXCEEDED</code>). Several requests at the same moment near the cap can all be
+accepted.</p>
 <div class="admonition warning">
 <p class="admonition-title">Upgrade note: caps may start binding where they didn't</p>
 <p>Before per-key attribution existed, the cap could only recognise a key
@@ -3774,7 +3782,8 @@ gets <code>403</code>.</p>
 <li><strong>Scheduled updates (task-kind reminders)</strong> — task-kind fires per project,
   outcome deliveries by success/failure, fires skipped because the prior run
   was still going, delivery-time channel-send failures, outcomes that had
-  nowhere to go (no channel resolver, or the channel not configured), stuck-<code>firing</code>
+  nowhere to go (no channel resolver, the channel not configured, or a person who has
+  no access to the project any more), stuck-<code>firing</code>
   rows the crash-recovery sweep reclaims, and updates released because their task
   ended without a notice. See the
   <a href="../../reference/vornikctl/">vornikctl reference</a> (<code>reminders</code> group) for the

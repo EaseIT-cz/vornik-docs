@@ -3596,8 +3596,13 @@ mode:</p>
 <li><code>--security-opt no-new-privileges</code> — no privilege escalation,</li>
 <li>a user-namespace mapping, and an optional non-root <code>--user</code>,</li>
 <li>a small set of scoped bind mounts (the step's input, output, and workspace);
-  the project's <code>.git</code> is mounted read-only.</li>
+  the project's <code>.git</code> is mounted read-only,</li>
+<li>a memory limit without swap, derived from the host's memory unless you set
+  <code>runtime.agent_memory_limit</code>.</li>
 </ul>
+<p>Two more are off by default: a read-only root filesystem
+(<code>runtime.agent_read_only_root</code>) and a limit on processes
+(<code>runtime.agent_pids_limit</code>).</p>
 <h2 id="network-modes">Network modes<a class="headerlink" href="#network-modes" title="Permanent link">&para;</a></h2>
 <p>A role's network access is one of five modes:</p>
 <table>
@@ -3788,11 +3793,16 @@ each project whether its declared dependencies are installed.</p>
 <p>Two guardrails to know:</p>
 <ul>
 <li><strong><code>daemon-only</code> requires <code>server.unix_socket</code></strong> to be set (that's the socket
-  the container connects to). A role whose LLM endpoint is a direct external URL
-  must use <code>egress</code>, not <code>daemon-only</code>.</li>
-<li><strong><code>host</code> is denied by default.</strong> Because host networking defeats the sandbox,
-  it only works when the operator sets <code>VORNIK_ALLOW_NETWORK_HOST=1</code> on the
-  daemon — a deliberate host-level trust decision.</li>
+  the container connects to). A <code>daemon-only</code> role always calls its model through
+  the daemon. A role that must call a model server directly needs <code>egress</code>.</li>
+<li><strong>A role's own <code>host</code> is denied by default.</strong> Host networking defeats the
+  sandbox, so a role that asks for it starts only when the operator sets
+  <code>VORNIK_ALLOW_NETWORK_HOST=1</code> on the daemon.</li>
+<li><strong>Do not set <code>runtime.default_network: host</code>.</strong> It gives the host's network to
+  every role that sets no network of its own, and the check above does not cover
+  it. The daemon starts all the same: it warns at the start, and
+  <code>vornikctl doctor</code> shows a warning (<code>agent_daemon_reach</code>). Use <code>egress</code> or
+  <code>daemon-only</code> instead.</li>
 </ul>
 <blockquote>
 <p>The daemon does not force zero-egress on you: with <code>runtime.default_network</code>
@@ -3801,21 +3811,19 @@ zero-egress posture is enabled by setting <code>runtime.default_network:
 daemon-only</code> (which the shipped configuration template does).</p>
 </blockquote>
 <h2 id="local-first-open-weight-models">Local-first / open-weight models<a class="headerlink" href="#local-first-open-weight-models" title="Permanent link">&para;</a></h2>
-<p>Because the agent's LLM endpoint is plain OpenAI-compatible HTTP, pointing vornik
-at a self-hosted model — Ollama on a LAN host, vLLM, or any compatible endpoint —
-is configuration only:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">runtime</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">agent_llm</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">endpoint</span><span class="p">:</span><span class="w"> </span><span class="s">"http://192.168.1.20:11434/v1"</span><span class="w">   </span><span class="c1"># e.g. Ollama on the LAN</span>
-<span class="w">    </span><span class="nt">model</span><span class="p">:</span><span class="w"> </span><span class="s">"qwen3.6:35b"</span>
-<span class="w">    </span><span class="nt">context_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">262144</span>
+<p>In a <code>daemon-only</code> deployment the daemon makes the model calls, so you point the
+daemon at the self-hosted model. Ollama on a LAN host, vLLM or any other
+OpenAI-compatible server works, and only the daemon's host has to reach it:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">chat</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">provider</span><span class="p">:</span><span class="w"> </span><span class="s">"http"</span>
+<span class="w">  </span><span class="nt">endpoint</span><span class="p">:</span><span class="w"> </span><span class="s">"http://192.168.1.20:11434/v1"</span><span class="w">   </span><span class="c1"># e.g. Ollama on the LAN</span>
+<span class="w">  </span><span class="nt">model</span><span class="p">:</span><span class="w"> </span><span class="s">"qwen3.6:35b"</span>
+<span class="w">  </span><span class="nt">context_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">262144</span>
 </code></pre></div>
-<p>Any field left empty under <code>runtime.agent_llm</code> falls back to the daemon's
-<code>chat.*</code> settings, so a single <code>chat:</code> section is enough when agents share the
-daemon's model. Individual roles can override the model with a <code>model:</code> key. In a
-<code>daemon-only</code> deployment these calls are made by the daemon, so the model
-endpoint only has to be reachable from the daemon host — never from the agent
-containers.</p>
+<p>Agents use the same model unless <code>runtime.agent_llm.model</code> or a role's <code>model:</code>
+names another. <code>runtime.agent_llm.endpoint</code> is the address that agents <strong>with</strong> a
+network call; for a <code>daemon-only</code> role the daemon's socket replaces it.</p>
 <h2 id="what-crosses-which-boundary">What crosses which boundary<a class="headerlink" href="#what-crosses-which-boundary" title="Permanent link">&para;</a></h2>
 <p>In the zero-egress posture:</p>
 <ul>

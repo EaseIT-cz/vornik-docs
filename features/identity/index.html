@@ -2371,10 +2371,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#turning-it-on" class="md-nav__link">
+  <a href="#it-is-always-on" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Turning it on
+        It is always on
       
     </span>
   </a>
@@ -3470,10 +3470,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#turning-it-on" class="md-nav__link">
+  <a href="#it-is-always-on" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Turning it on
+        It is always on
       
     </span>
   </a>
@@ -3575,25 +3575,31 @@ CLI and REST API, Telegram, Slack, email, other agents over A2A. Each of those
 used to authorise on its own terms — a Telegram sender on the bot's allowlist,
 an API key on its project, a browser session on its login. Granting someone web
 access did nothing for Slack, and revoking it left their Telegram binding live.</p>
-<p>The identity core replaces that with <strong>one account resolver for every door</strong>.
+<p>The identity core replaces that with <strong>one account resolver</strong> for the browser,
+the CLI and API, Telegram and Slack. E-mail and GitHub still use only their own
+sender lists.
 A user account has zero or more <strong>channel bindings</strong> (a Telegram sender id, a
 Slack user in a workspace, a GitHub login for Enterprise SSO) and may <strong>own</strong>
-API keys. Every door resolves the caller to the same account and the same
+API keys. Each of these doors resolves the caller to the same account and the same
 effective permissions, so:</p>
 <ul>
-<li>revoking an account revokes it everywhere, immediately;</li>
+<li>revoking an account closes all of them, immediately. One exception by default: a
+  person whom a Telegram or Slack allowlist still names keeps chat (see
+  <a href="#migrating-from-allowlists">below</a>). To stop the person's e-mail or GitHub
+  comments too, take them off those <code>sender_allowlist</code>s;</li>
 <li>a rating, a chat message and an API call made by the same person are
   attributed to the same person — which is what makes vornik's adaptation
   data (ratings, instincts, memory) say <em>who</em> thought something, not just
   <em>that</em> someone did.</li>
 </ul>
-<h2 id="turning-it-on">Turning it on<a class="headerlink" href="#turning-it-on" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>doctor<span class="w"> </span>feature<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>identity
-</code></pre></div>
-<p>This sets <code>identity.enabled</code> and hot-reloads. Nothing changes for existing
-callers until you link them: an unlinked chat sender is refused (or, during a
-migration, admitted only with its old ordinary-chat permissions — see below),
-and an unowned API key behaves exactly as it always has.</p>
+<h2 id="it-is-always-on">It is always on<a class="headerlink" href="#it-is-always-on" title="Permanent link">&para;</a></h2>
+<p>There is nothing to enable. <code>vornikctl doctor feature enable identity</code> writes no
+setting; it checks that the account tables are there. The key <code>identity.enabled</code>
+is accepted and has no effect.</p>
+<p>Nothing changes for existing callers until you link them: an API key without an
+owner behaves as it always has, and a chat sender without an account is admitted
+only when the channel's allowlist names them (see
+<a href="#migrating-from-allowlists">below</a>).</p>
 <h2 id="linking-a-chat-identity-to-an-account">Linking a chat identity to an account<a class="headerlink" href="#linking-a-chat-identity-to-an-account" title="Permanent link">&para;</a></h2>
 <p>Linking is a two-sided act so that nobody can bind a channel to an account
 they do not hold:</p>
@@ -3601,7 +3607,7 @@ they do not hold:</p>
 <li>A signed-in account holder asks for a <strong>link code</strong> — from the console
    (<em>Account → Link a channel</em>) or <code>vornikctl account link-code</code>. Codes are
    high-entropy, single-use, stored only as a hash, and expire after
-   <code>identity.link_code_ttl</code> (default ten minutes).</li>
+   <code>identity.link_code_ttl</code> (default ten minutes, from one minute to one hour).</li>
 <li>In the chat channel, the sender redeems it: <code>/link &lt;code&gt;</code> on Telegram,
    <code>/vornik link &lt;code&gt;</code> on Slack (or your deployment's own Slack command).</li>
 </ol>
@@ -3672,18 +3678,58 @@ webhook or a mission.</p>
 <li><strong>Older tasks</strong> show what was recorded, and "Not recorded" when nothing was.</li>
 </ul>
 <h2 id="migrating-from-allowlists">Migrating from allowlists<a class="headerlink" href="#migrating-from-allowlists" title="Permanent link">&para;</a></h2>
-<p><code>identity.channel_compat: legacy</code> keeps a sender that is explicitly listed in
-the channel's old allowlist admitted with its <strong>old ordinary-chat permissions
-only</strong>, so a deployment can link people one at a time. In that mode:</p>
-<ul>
-<li>an empty allowlist still admits nobody;</li>
-<li>a linked-but-denied, disabled or unresolvable sender is never re-admitted
-  through the allowlist;</li>
-<li>the compat path never opens the configuration assistant;</li>
-<li>every admission is counted (<code>vornik_auth_legacy_allowlist_grants_total</code>).</li>
-</ul>
-<p>New installs default to <code>strict</code>. Switch an existing one once
-<code>vornik_auth_legacy_allowlist_grants_total</code> has been zero for a while.</p>
+<p><code>identity.channel_compat</code> says what the old allowlists of Telegram
+(<code>telegram.allowed_users</code>) and Slack (<code>slack.sender_allowlist</code>) are still worth.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>legacy</code>, the default when the key is not set</th>
+<th><code>strict</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>on the allowlist, no linked account</td>
+<td>admitted</td>
+<td>refused</td>
+</tr>
+<tr>
+<td>on the allowlist, the linked account is disabled or has no access</td>
+<td><strong>admitted</strong></td>
+<td>refused</td>
+</tr>
+<tr>
+<td>on the allowlist, and the accounts cannot be read</td>
+<td>admitted</td>
+<td>refused</td>
+</tr>
+<tr>
+<td>a linked account with access</td>
+<td>admitted</td>
+<td>admitted</td>
+</tr>
+<tr>
+<td><code>allow_unlisted_users</code> or <code>allow_unlisted_senders</code> is on</td>
+<td>everybody is admitted</td>
+<td>does not count</td>
+</tr>
+</tbody>
+</table>
+<p>With <code>legacy</code>, taking the access of an account away does not end that person's chat
+while the allowlist still names them. <code>vornikctl doctor</code> counts such people
+(<code>chat_senders_without_access</code>). The allowlist gives ordinary chat only: it never
+opens the configuration assistant.</p>
+<p>With <code>strict</code>, a refused person can still redeem a link code. Telegram notices that
+go to the people of <code>telegram.allowed_users</code> follow the same rule. In Slack, an app's
+channel allowlist still applies. E-mail and GitHub have their own sender lists, which
+this key does not change.</p>
+<p><strong>To change to <code>strict</code>:</strong> link everybody, wait until the metric
+<code>vornik_auth_legacy_allowlist_grants_total</code> no longer grows, check that your own
+account is linked, set the key, and run <code>vornikctl config reload</code>.</p>
+<p>Until 2027.1.0 this page named <code>strict</code> as the default, and the key had no effect.
+The default is <code>legacy</code> because a <code>strict</code> default would, with the update alone, have
+locked out every chat user who had not linked an account.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3697,25 +3743,27 @@ only</strong>, so a deployment can link people one at a time. In that mode:</p>
 <tr>
 <td><code>identity.enabled</code></td>
 <td><code>false</code></td>
-<td>turn the identity core on</td>
+<td>no effect: accounts always work</td>
 </tr>
 <tr>
 <td><code>identity.channel_compat</code></td>
-<td><code>strict</code></td>
+<td>not set, which means <code>legacy</code></td>
 <td><code>strict</code> or <code>legacy</code> (see above)</td>
 </tr>
 <tr>
 <td><code>identity.link_code_ttl</code></td>
 <td><code>10m</code></td>
-<td>link-code lifetime</td>
+<td>link-code lifetime, <code>1m</code> to <code>1h</code>. A value outside is not refused: the nearest of the two is used, and the log and <code>vornikctl doctor</code> say so. A value that is not a duration stops the start or the reload</td>
 </tr>
 <tr>
 <td><code>identity.link_code_rate_per_hour</code></td>
 <td><code>10</code></td>
-<td>issuance / redemption cap per hour</td>
+<td>no effect. Redeeming is limited to 10 attempts in 10 minutes for each sender</td>
 </tr>
 </tbody>
 </table>
+<p>A reload applies <code>channel_compat</code> to the next message and <code>link_code_ttl</code> to the
+next code.</p>
 
 
 

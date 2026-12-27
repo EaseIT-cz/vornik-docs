@@ -3410,7 +3410,7 @@
 <tr>
 <td><code>roles[].count</code></td>
 <td>int</td>
-<td>Number of agents for this role. Default 1.</td>
+<td>Has no effect today: each step that names the role starts one agent.</td>
 </tr>
 <tr>
 <td><code>roles[].suppressedGuidanceBlocks</code></td>
@@ -3615,12 +3615,12 @@
 <tr>
 <td><code>roles[].runtime.cpu</code></td>
 <td>string</td>
-<td>CPU limit for the role's container, for example "2".</td>
+<td>CPU limit meant for the role's container, for example "2". Recorded, but not applied today: agent containers have no CPU limit.</td>
 </tr>
 <tr>
 <td><code>roles[].runtime.memory</code></td>
 <td>string</td>
-<td>Memory limit for the role's container, for example "4Gi".</td>
+<td>Memory limit meant for the role's container, for example "4Gi". Recorded, but not applied today: runtime.agent_memory_limit in the daemon's configuration sets the limit, the same for every role.</td>
 </tr>
 <tr>
 <td><code>roles[].runtime.envVars</code></td>
@@ -3630,7 +3630,7 @@
 <tr>
 <td><code>roles[].runtime.network</code></td>
 <td>string</td>
-<td>The container's network: empty (outbound access through rootless Podman, the default), none, daemon-only (only the daemon) or host. host is refused unless the daemon runs with VORNIK_ALLOW_NETWORK_HOST set.</td>
+<td>The container's network: empty (the daemon's runtime.default_network), daemon-only (only the daemon), egress (internet access from the container's own network; the choice for a role that needs the internet), none, or host. host shares the host's network and is refused unless the daemon runs with VORNIK_ALLOW_NETWORK_HOST set.</td>
 </tr>
 <tr>
 <td><code>roles[].permissions.allowedTools</code></td>
@@ -3640,17 +3640,17 @@
 <tr>
 <td><code>roles[].permissions.delegationAllowed</code></td>
 <td>bool</td>
-<td>Allows this role to delegate work to other roles when true.</td>
+<td>Whether this role's model may create tasks through delegatedTasks in its result. Only an explicit false denies it: the answer is refused, the model is told why and answers once more, and no task is created. Left out means allowed. A step that names delegated_workflow may start that workflow whatever this says; parallel steps, call_project and the adaptive route step are not affected.</td>
 </tr>
 <tr>
 <td><code>roles[].permissions.autonomousTaskCreation</code></td>
 <td>bool</td>
-<td>Allows this role to create tasks autonomously when true.</td>
+<td>Has no effect; accepted so that existing files load. What lets a role create tasks is its allowedTools list.</td>
 </tr>
 <tr>
 <td><code>roles[].permissions.maxDelegations</code></td>
 <td>int</td>
-<td>Limits how many tasks this role can delegate.</td>
+<td>Has no effect; accepted so that existing files load. The daemon's runtime.delegation_fanout_limit (default 20) limits how many tasks one task may create.</td>
 </tr>
 <tr>
 <td><code>leadRole</code></td>

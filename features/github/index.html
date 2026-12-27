@@ -3580,8 +3580,8 @@ must <strong>accept it again</strong>. The daemon warns at start when Issues acc
 <div class="highlight"><pre><span></span><code><span class="nt">forge</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">provider</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">github</span>
 <span class="w">  </span><span class="nt">github</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">app_id</span><span class="p">:</span><span class="w"> </span><span class="s">"123456"</span>
-<span class="w">    </span><span class="nt">installation_id</span><span class="p">:</span><span class="w"> </span><span class="s">"78901234"</span>
+<span class="w">    </span><span class="nt">app_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">123456</span>
+<span class="w">    </span><span class="nt">installation_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">78901234</span>
 <span class="w">    </span><span class="nt">private_key_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/etc/vornik/secrets/forge-app.pem</span>
 <span class="w">    </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">acme/service</span>
 <span class="w">    </span><span class="c1"># api_base_url: https://github.example.com/api/v3   # GitHub Enterprise only</span>
@@ -3605,7 +3605,7 @@ must <strong>accept it again</strong>. The daemon warns at start when Issues acc
 <ul>
 <li>A review is posted through GitHub's review API. Line comments go on the diff lines; when GitHub refuses them, they are in the text of the review.</li>
 <li>Calls are paced for each installation. An answer that says "rate limited" holds back every call for as long as GitHub asked, and
-  writes are at least a second apart.</li>
+  writes are at least a second apart. A task that failed because of it is tried again when that time is over.</li>
 </ul>
 <h2 id="ci-outcomes">CI outcomes<a class="headerlink" href="#ci-outcomes" title="Permanent link">&para;</a></h2>
 <p><a href="../forge/#reading-ci-outcomes">Reading CI outcomes</a> needs the permission <strong>Actions (read)</strong> and the event <code>workflow_run</code>. It is off until you

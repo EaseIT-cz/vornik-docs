@@ -3836,8 +3836,11 @@ your own work before you raise it, and
   configured as <code>http</code> or as a named endpoint get it (llama.cpp reads it), and it lowers the thinking budget of
   the Claude subscription models that have one. Elsewhere only the level
   applies.</li>
-<li><strong>A level the model refuses is sent one lower</strong>, and a cap the server
+<li><strong>A level the model refuses is sent one lower</strong>, or left out when the model
+  takes none lower. The levels it takes are still sent. A cap the server
   refuses is left out. The call goes on, and the daemon log says so once.</li>
+<li><strong>Some models refuse <code>off</code></strong> (gpt-oss on Bedrock does). Without a level they
+  think as much as they like; set <code>low</code> instead.</li>
 <li><strong>A model may ignore <code>off</code></strong> and think anyway. Check its token use.</li>
 </ul>
 <p>A level that is not in the list refuses a swarm file. On a model it is ignored

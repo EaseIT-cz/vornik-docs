@@ -5553,7 +5553,7 @@
 <td><code>runtime.default_network</code></td>
 <td>string</td>
 <td>—</td>
-<td>Default network policy for agent roles: host, none, or daemon-only (zero egress; requires server.unix_socket).</td>
+<td>Network for agent roles that set none of their own: daemon-only (no internet; requires server.unix_socket), egress (internet access from the container's own network), none, or host (shares the host's network with the agents; avoid it). Empty means the same as egress.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -5791,7 +5791,7 @@
 <td><code>runtime.agent_llm.health.min_samples</code></td>
 <td>int</td>
 <td>—</td>
-<td>Minimum in-window failures before the breaker can trip (default 5).</td>
+<td>Minimum in-window failures before the breaker can trip (default 5 for chat.health, 3 for runtime.agent_llm.health).</td>
 <td>—</td>
 </tr>
 <tr>
@@ -5924,14 +5924,14 @@
 <td><code>scheduler.speed_aware_timeouts.min_samples</code></td>
 <td>int</td>
 <td><code>30</code></td>
-<td>Steps required before a fitted profile is trusted at all.</td>
+<td>Has no effect today: observed_tokens_per_sec is declared, not fitted.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>scheduler.speed_aware_timeouts.window</code></td>
 <td>string</td>
 <td><code>24h</code></td>
-<td>Rolling window the profile is fitted over.</td>
+<td>Has no effect today: observed_tokens_per_sec is declared, not fitted.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -6085,7 +6085,7 @@
 <td><code>secrets.patterns.custom[].name</code></td>
 <td>string</td>
 <td>per entry</td>
-<td>The pattern's name, unique across the built-in and custom patterns; a clash stops the daemon at start.</td>
+<td>The pattern's name, used in the redaction marker. It is added to the built-in patterns; with the name of a built-in one, both run.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -6603,7 +6603,7 @@
 <td><code>logging.format</code></td>
 <td>string</td>
 <td><code>json</code></td>
-<td>Log format (e.g. json, text).</td>
+<td>Has no effect today: the daemon always writes JSON lines.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -7009,7 +7009,7 @@
 <td><code>chat.router.claude_subscription.thinking_budget</code></td>
 <td>int</td>
 <td>—</td>
-<td>Anthropic extended-thinking budget_tokens; 0 disables (router subprovider).</td>
+<td>Anthropic extended-thinking budget_tokens, sent on calls that carry no reasoning level; 0 sends none. A budget that is not below max_tokens is lowered to half of max_tokens, or not sent when that is under 1024. Claude 4.7 and later take no budget and are sent none: set a reasoning level on the role or in runtime.agent_llm.model_limits instead.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -7422,7 +7422,7 @@
 <td><code>chat.router.health.min_samples</code></td>
 <td>int</td>
 <td>—</td>
-<td>Minimum in-window failures before the breaker can trip (default 5).</td>
+<td>Minimum in-window failures before the breaker can trip (default 5 for chat.health, 3 for runtime.agent_llm.health).</td>
 <td>—</td>
 </tr>
 <tr>
@@ -8458,7 +8458,7 @@
 <td><code>instinct.consumers.architect_priors</code></td>
 <td>bool</td>
 <td><code>false</code></td>
-<td>Feed workflow instincts to the architect as priors.</td>
+<td>Has no effect today: nothing feeds workflow instincts to the architect.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -9025,7 +9025,7 @@
 <td><code>voice.stt.language_hint</code></td>
 <td>string</td>
 <td>—</td>
-<td>Language hint for speech recognition, as a BCP-47 tag such as "en". Empty: the language is detected.</td>
+<td>Language hint for speech recognition, as a BCP-47 tag such as "en". Empty: English. The language is not detected.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -9487,7 +9487,7 @@
 <td><code>blackbox.replay_safe_tools</code></td>
 <td>list</td>
 <td>—</td>
-<td>Tools allowed to run for real during a counterfactual replay: read-only or idempotent ones. Every other tool returns a "skipped" result, so a replay cannot change anything. Unset uses the built-in list; an empty list stubs every tool. Names may be bare or fully qualified.</td>
+<td>MCP tools allowed to run for real during a counterfactual replay (Enterprise): read-only or idempotent ones. Every other MCP tool returns a "skipped" result. A list written here replaces the built-in one; unset uses the built-in list; an empty list stubs every tool. Names may be bare or fully qualified. A configuration reload applies it.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -9571,7 +9571,7 @@
 <td><code>bench.learning.trigger.every</code></td>
 <td>int</td>
 <td>—</td>
-<td>Evaluate after every N completed tasks (0 = 5).</td>
+<td>Has no effect today.</td>
 <td>—</td>
 </tr>
 <tr>
@@ -10012,28 +10012,28 @@
 <td><code>identity.enabled</code></td>
 <td>bool</td>
 <td><code>false</code></td>
-<td>Turn the CE identity core on: channel senders resolve to accounts, link-code redemption is served in chat, key ownership is honoured.</td>
+<td>Has no effect today: accounts, link codes in chat and key ownership always work, whatever is set here.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>identity.channel_compat</code></td>
 <td>string</td>
 <td>—</td>
-<td>Unlinked chat senders: strict (refuse; default) or legacy (explicit allowlist entries keep ordinary-chat permissions during migration).</td>
+<td>Chat senders on Telegram and Slack without a linked account, or whose account lacks access. legacy (the default when unset): the channel's own allowlist still admits them, for ordinary chat. strict: refused, also while the account store does not answer. Applied by a reload.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>identity.link_code_ttl</code></td>
 <td>string</td>
 <td><code>10m</code></td>
-<td>Lifetime of an account-link code (duration string; default 10m).</td>
+<td>Lifetime of an account-link code: a duration from 1m to 1h (default 10m); a value outside is not refused, the nearest of the two is used and the daemon says so. Applied by a reload, to codes issued after it.</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>identity.link_code_rate_per_hour</code></td>
 <td>int</td>
 <td><code>10</code></td>
-<td>Per-account issuance and per-sender redemption cap for link codes, per hour (default 10).</td>
+<td>Has no effect today. Redeeming a code is limited to 10 attempts in 10 minutes for each sender; issuing has no limit of its own.</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -10194,7 +10194,7 @@
 <td><code>config_assistant.chat_entrypoint</code></td>
 <td>bool</td>
 <td><code>false</code></td>
-<td>Open the chat-channel entrypoint (classes A and B2 only). Requires identity.enabled.</td>
+<td>Open the chat-channel entrypoint (classes A and B2 only). The sender needs a linked account.</td>
 <td>—</td>
 </tr>
 <tr>

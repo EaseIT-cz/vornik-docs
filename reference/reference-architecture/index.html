@@ -4191,7 +4191,8 @@ gate that closed. One such gate is <code>chat.optional_work</code>: a reranker w
 </code></pre></div>
 <p><strong>Reference:</strong> if <code>reranker.enabled</code> is true, the log says ACTIVE <strong>and</strong> the ledger
 accumulates reranker rows once context-assembly recall runs. Enabled-plus-zero-rows
-is a <strong>defect</strong>.</p>
+is a <strong>defect</strong>, unless no context-assembly recall has run yet: an install that only
+serves interactive recalls has no such rows.</p>
 <p>Scored-sufficiency widening is <strong>reranker-gated</strong> — it cannot activate without a live
 reranker, so an enabled sufficiency block on an inert reranker is doing nothing. It is gated on what each round DID, not on configuration: a round whose rerank degraded (timed out, failed, refused by <code>chat.optional_work</code>) carries RRF scores, so it ends the widening rather than feeding the relevance floor (correction 2026-09-26).</p>
 <h3 id="scope-isolation">Scope isolation<a class="headerlink" href="#scope-isolation" title="Permanent link">&para;</a></h3>

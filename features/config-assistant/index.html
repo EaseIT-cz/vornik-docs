@@ -3673,9 +3673,10 @@ credential per day. A key it cannot classify is class E.</p>
 </tr>
 </tbody>
 </table>
-<p>The chat door opens only when the <a href="../identity/">identity core</a> is on, and it
-refuses to serve while account resolution is unavailable rather than falling
-back to a sender allowlist.</p>
+<p>The chat door opens only with <code>config_assistant.chat_entrypoint: true</code> and for a
+sender who is linked to an account (<a href="../identity/">identity core</a>). It refuses to
+serve while account resolution is unavailable rather than falling back to a
+sender allowlist.</p>
 <h2 id="the-judge">The judge<a class="headerlink" href="#the-judge" title="Permanent link">&para;</a></h2>
 <p>A second, cheaper model of a <strong>different family</strong> reads your intent and the
 diff (never the assistant's own reasoning) and answers two questions: did the
@@ -3690,6 +3691,9 @@ outright.</p>
 <li><code>config_assistant.disabled_classes: [C, D]</code> refuses those classes entirely.</li>
 <li>a project, swarm or workflow can carry <code>config_assistant_enabled: false</code>.</li>
 </ul>
+<p>The first two are in <code>config.yaml</code>. A reload of the configuration applies them,
+without a restart. A request that is already running when you pause still
+finishes and files its proposal; it is not applied by itself.</p>
 <h2 id="turning-it-on">Turning it on<a class="headerlink" href="#turning-it-on" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>doctor<span class="w"> </span>feature<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>config-assistant
 </code></pre></div>
@@ -3697,7 +3701,11 @@ outright.</p>
 is configured; the store honours the durable-commit contract the multi-file
 apply journal relies on; and <code>config_assistant.model</code> and
 <code>config_assistant.judge_model</code> resolve to different provider families.</p>
+<p>The doctor writes the change, reloads the configuration and reads the setting
+back. The assistant is open at once.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
+<p>A reload applies all of these keys. When <code>config_assistant.model</code> is empty the
+assistant uses <code>chat.model</code>, and a change of that key needs a restart.</p>
 <table>
 <thead>
 <tr>

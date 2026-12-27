@@ -3663,10 +3663,15 @@ stubbed.</p>
 <p>Inspect the live allow-list:</p>
 <div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>blackbox<span class="w"> </span>sideeffects
 </code></pre></div>
-<p>Operators tune it with the <code>blackbox.replay_safe_tools</code> config key followed by a
-daemon reload. Because the policy is deny-by-default, you opt a tool <em>into</em> live
-replay (a safe, explicit edit) rather than having to remember to deny a
-dangerous one — a newly added tool is stubbed until you decide otherwise.</p>
+<p>To change it, set <code>blackbox.replay_safe_tools</code> in <code>config.yaml</code> and run
+<code>vornikctl config reload</code>. Your list replaces the built-in one, so write down
+every tool you want. Without the key the built-in list is in force. An empty list
+(<code>[]</code>) lets no tool run. A name may be short (<code>broker_get_orders</code>) or full
+(<code>mcp__broker__get_orders</code>).</p>
+<p>The list decides about the MCP tools, which a replay calls through the daemon. The
+tools inside the agent container work in the replay's own workspace.</p>
+<p>Because the policy is deny-by-default, a newly added MCP tool is stubbed until you
+put it on the list.</p>
 <h2 id="scorecard">Scorecard<a class="headerlink" href="#scorecard" title="Permanent link">&para;</a></h2>
 <p>The scorecard assembles two traces and prints the differences — status change,
 cost delta, latency delta, step/LLM/tool-call count deltas, and per-step

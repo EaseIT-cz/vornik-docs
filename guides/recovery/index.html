@@ -3548,8 +3548,12 @@ that failed — and <strong>Rerun from step</strong>: vornik rewinds the executi
 point — keeping the upstream steps' results and artifacts — and runs forward
 again. The chosen step's earlier outcome is marked <em>superseded</em>, so workflow
 statistics count the rerun, not both attempts.</p>
-<p>Two things to know:</p>
+<p>Three things to know:</p>
 <ul>
+<li><strong>Changes to the project's files may be missing.</strong> The project's own files are
+  merged only when a task succeeds. A rerun of a failed task starts from those
+  files as they are now, without what the failed run changed in them. When the
+  later step needs those changes, rerun from the step that made them.</li>
 <li>It <strong>rewinds the same execution</strong> rather than cloning a new one, so the
   execution's URL and audit history are preserved in place.</li>
 <li>vornik warns you when an upstream step had <strong>external side effects</strong> (for

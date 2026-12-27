@@ -3898,6 +3898,16 @@ gives you the means to measure it:</p>
 <td>Autonomy runs only in projects where it is enabled, under per-hour caps and budgets</td>
 <td>An autonomous project acts without a person in each run</td>
 </tr>
+<tr>
+<td>A mission goes on by itself over many turns</td>
+<td>Missions are off by default; only an administrator starts one; each has a daily limit</td>
+<td>Its tasks write within what the project allows, without a person in each write unless you add an approval step</td>
+</tr>
+<tr>
+<td>A write follows text from outside</td>
+<td><code>taint_lineage</code>: <code>advisory</code> (the default) marks the task and holds nothing; <code>enforce</code> holds or refuses such a write until a person decides; <code>judge</code> lets a second AI model decide</td>
+<td>In <code>judge</code> no person oversees a write the model lets through, and the model can be fooled (<a href="../security-model/#prompt-injection-and-untrusted-content">security model</a>). Do not count <code>advisory</code> or <code>judge</code> as human oversight</td>
+</tr>
 </tbody>
 </table>
 <h3 id="biv-explaining-output">(b)(iv) Explaining output<a class="headerlink" href="#biv-explaining-output" title="Permanent link">&para;</a></h3>
@@ -3956,13 +3966,13 @@ do:</p>
 </tr>
 <tr>
 <td>(d) decide not to use, disregard, override or reverse the output</td>
-<td>reject an approval; a result is a file that changes nothing until a person or an approved write tool uses it; a change to the control plane can be rolled back on the admin console's Proposals tab</td>
-<td>an action an approved write tool already sent (an email, an order) is not undone by Vornik</td>
+<td>reject an approval; a result is a file that changes nothing until a person or a tool you allowed uses it; for a person before each write, add an approval step or set <code>taint_lineage</code> to <code>enforce</code>; a change to the control plane can be rolled back on the admin console's Proposals tab</td>
+<td>in <code>off</code> and <code>advisory</code> writes go ahead without an approval, and some writes are held in no mode (<a href="../security-model/#prompt-injection-and-untrusted-content">security model</a>); an action already sent (an email, an order) is not undone by Vornik</td>
 </tr>
 <tr>
 <td>(e) intervene or stop, to a safe state</td>
-<td>cancel a task on its execution page or with <code>vornikctl task cancel &lt;taskId&gt;</code>: its agent container is stopped and the task marked cancelled. <code>vornikctl task pause</code> pauses one; <code>autonomy.enabled: false</code> stops a project's self-created work (<a href="../guides/autonomy/">Autonomy</a>)</td>
-<td>a tool call already in flight may complete; the stop is per task or per project</td>
+<td>cancel a task on its execution page or with <code>vornikctl task cancel &lt;taskId&gt;</code>: its agent container is stopped and the task marked cancelled. <code>vornikctl task pause</code> pauses one; <code>autonomy.enabled: false</code> stops a project's self-created work (<a href="../guides/autonomy/">Autonomy</a>); <code>vornikctl mission stop &lt;mission-id&gt;</code> ends a mission and cancels its open tasks (<a href="../guides/missions/">Missions</a>)</td>
+<td>a tool call already in flight may complete; the stop is per task, per mission or per project</td>
 </tr>
 </tbody>
 </table>

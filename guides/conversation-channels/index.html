@@ -3878,12 +3878,12 @@
 <h1 id="conversation-channels">Conversation Channels<a class="headerlink" href="#conversation-channels" title="Permanent link">&para;</a></h1>
 <p>Conversation channels let people reach vornik from the tools they already use.
 Connect a channel and inbound messages turn into tasks or chat turns, while
-vornik's replies flow back out the same way they came in. vornik ships four
-per-project channels: <strong>GitHub</strong>, <strong>Slack</strong>, <strong>email</strong>, and <strong>voice messages</strong>
-(experimental). There is also a daemon-scope <strong>Telegram</strong> bot you connect once
-for the whole installation from the Integrations Hub — see
-<a href="../../integrations/telegram/">Telegram</a>; it is not configured per project.</p>
-<p>You configure each channel per project, in that project's YAML file. Which
+vornik's replies flow back out the same way they came in. vornik ships three
+per-project channels: <strong>GitHub</strong>, <strong>Slack</strong> and <strong>email</strong>. Two things are set once
+for the whole installation: the <strong>Telegram</strong> bot, which you connect from the
+Integrations Hub (see <a href="../../integrations/telegram/">Telegram</a>), and <strong>voice
+messages</strong> (experimental), which work on Telegram and Slack.</p>
+<p>You configure GitHub, Slack and email per project, in that project's YAML file. Which
 changes a <code>config reload</code> picks up depends on the setting:</p>
 <ul>
 <li><strong>Slack inbound allowlists apply live.</strong> Editing <code>channel_allowlist</code>,
@@ -3927,7 +3927,8 @@ places you expect. Loosen it once you have confirmed the flow works.</p>
 repositories you choose. It can:</p>
 <ul>
 <li>Open a task when an issue gets a label you have nominated.</li>
-<li>Open a review task when a pull request is opened.</li>
+<li>Open a review task when a pull request is opened, reopened, marked ready for
+  review, or pushed to.</li>
 <li>Reply when someone mentions <code>@vornik</code> on an issue or pull request.</li>
 </ul>
 <h3 id="setup">Setup<a class="headerlink" href="#setup" title="Permanent link">&para;</a></h3>
@@ -3968,7 +3969,7 @@ repositories you choose. It can:</p>
 <ul>
 <li>Label matching is <strong>case-sensitive</strong> — GitHub keeps your label's exact
   casing, so <code>Vornik</code> and <code>vornik</code> are different.</li>
-<li>An empty <code>pr_review_labels</code> means <em>every</em> opened pull request creates a review
+<li>An empty <code>pr_review_labels</code> means <em>every</em> pull request creates a review
   task. List specific labels to require at least one of them.</li>
 <li>An empty <code>sender_allowlist</code> lets <strong>every</strong> GitHub login that can comment on the
   repository talk to vornik. Fill it in for a public repository.</li>
@@ -3988,8 +3989,10 @@ been allowed into.</p>
 <li>Enable the <strong>Events API</strong> and set the request URL to your vornik host's Slack
    webhook endpoint (<code>/api/v1/slack/webhook</code>). vornik answers Slack's
    verification challenge automatically the first time.</li>
-<li>Subscribe the bot to the <code>app_mention</code>, <code>message.im</code>, and <code>message.channels</code>
-   events.</li>
+<li>Subscribe the bot to the <code>app_mention</code>, <code>message.im</code>, <code>message.channels</code> and
+   <code>file_shared</code> events. Without <code>file_shared</code>, photos and voice messages never
+   reach vornik. For private channels add <code>message.groups</code>, with the
+   <code>groups:history</code> scope.</li>
 <li>Under <strong>OAuth &amp; Permissions</strong>, add the <code>app_mentions:read</code>, <code>chat:write</code>,
    <code>im:history</code>, <code>im:read</code>, <code>channels:history</code>, <code>files:read</code>, <code>files:write</code>,
    and <code>commands</code> scopes. <code>files:read</code> lets vornik consume inbound attachments;
@@ -4035,6 +4038,11 @@ is what lets vornik reply.</p>
   in the config saying so. List the channels and senders you intend, or set
   <code>allow_unlisted_senders: true</code> to opt into the open behaviour deliberately
   (dev only).</li>
+<li><strong>A person with a linked Vornik account needs no entry in <code>sender_allowlist</code></strong>
+  when the account has access to the app's project. An account with access to other projects
+  only is refused, with a sentence that says so in a direct message and for a
+  slash command. An entry in the list admits them as well, unless
+  <code>identity.channel_compat</code> is <code>strict</code> (see <a href="../../features/identity/#migrating-from-allowlists">accounts</a>).</li>
 <li>Slack rejects requests whose timestamps are more than five minutes off, a
   standard replay defense. If valid messages get rejected, check that your
   server's clock is in sync.</li>
@@ -4072,7 +4080,9 @@ is what lets vornik reply.</p>
   buttons or type exactly one of the options; other words are part of the talk.</li>
 <li>Images posted to Slack are read: they go to the model directly when it can see
   images, and to the vision role when it cannot. Voice memos are transcribed when
-  voice is configured.</li>
+  voice is configured. In a channel, a voice memo is fetched and transcribed only
+  when its message mentions vornik, or when it is in a thread vornik is part of
+  (since 2027.1.0).</li>
 <li>Reports and other operator-facing task outputs can be uploaded back into the
   originating Slack thread. This requires the <code>files:write</code> OAuth scope; after
   adding it to an existing app, reinstall the app to the workspace.</li>
@@ -4149,8 +4159,8 @@ valid if you only want it to act on incoming mail.</p>
   <em>unlimited</em>, so a single huge attachment could land in your artifact store.
   Matching your mail provider's per-message cap (Gmail's is 25 MiB) is a good
   default.</li>
-<li>Set <code>attachment_store_dir</code> the first time you enable the channel. If it is
-  empty, attachment contents are silently dropped.</li>
+<li>Attachments are stored under <code>attachment_store_dir</code>. When it is empty, they go
+  to a folder for the project under vornik's own artifact storage.</li>
 <li>The channel polls on <code>poll_interval</code> (60 seconds by default). Very short
   intervals are accepted but discouraged.</li>
 <li>Optional inbound authentication checking (<code>verify_inbound_auth</code>) relies on
@@ -4187,6 +4197,8 @@ time limit (<code>sandbox_tools.limits.voice_stt</code> / <code>voice_tts</code>
 or run on, the daemon host. You download only the <strong>model files</strong>; vornik
 mounts each model's directory read-only into the container.</p>
 <h3 id="configuration_3">Configuration<a class="headerlink" href="#configuration_3" title="Permanent link">&para;</a></h3>
+<p>Put this block in the daemon's <code>config.yaml</code>. In a project file it has no effect
+today.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">voice</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">stt</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">provider</span><span class="p">:</span><span class="w"> </span><span class="s">"whisper-local"</span>
@@ -4198,9 +4210,9 @@ mounts each model's directory read-only into the container.</p>
 <span class="w">    </span><span class="nt">speed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0</span>
 <span class="w">    </span><span class="nt">max_text_runes</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1500</span>
 </code></pre></div>
-<p>You can configure <code>stt</code> alone (vornik transcribes incoming audio and replies
-with text) or <code>tts</code> alone (vornik reads its replies aloud) — you do not need
-both.</p>
+<p>You can configure <code>stt</code> alone: vornik transcribes incoming audio and replies with
+text. <code>tts</code> alone does nothing: vornik speaks only in answer to a voice message
+that it could transcribe.</p>
 <h3 id="voice-replies-are-off-by-default-ai-act-art-502">Voice replies are off by default (AI Act Art 50(2))<a class="headerlink" href="#voice-replies-are-off-by-default-ai-act-art-502" title="Permanent link">&para;</a></h3>
 <p>Since 2026.11.1 vornik answers a voice message <strong>in text</strong> unless you opt in,
 even when <code>tts</code> is configured. The EU AI Act asks that synthetic audio be
@@ -4219,9 +4231,11 @@ on, the acceptance is recorded in the admin audit at startup, and
 Transcription of incoming voice messages is not affected.</p>
 <h3 id="good-to-know_3">Good to know<a class="headerlink" href="#good-to-know_3" title="Permanent link">&para;</a></h3>
 <ul>
-<li><code>max_text_runes</code> caps how much text gets spoken (1500 is about 90 seconds).
-  Telegram limits voice messages to 60 seconds, so set this to suit your
-  channel; vornik trims overly long replies rather than failing silently.</li>
+<li><code>max_text_runes</code> caps how much text gets spoken (1500 is about 90 seconds). A
+  longer reply, or one whose audio passes the channel's limit (60 seconds on
+  Telegram, 5 minutes on Slack), is sent as text instead.</li>
+<li>Speech is recognised in one language, the one in <code>language_hint</code>; empty means
+  English. There is no automatic detection for voice messages.</li>
 <li><code>binary_path</code> and <code>ffmpeg_path</code> are <strong>ignored since 2026.9.7</strong>: the programs
   come from the agent image. The daemon logs a warning while they are still set;
   remove them. An agent image older than the release lacks the tools, and voice

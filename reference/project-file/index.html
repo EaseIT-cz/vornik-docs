@@ -3875,7 +3875,7 @@
 <tr>
 <td><code>retention.tool_audit_days</code></td>
 <td>int</td>
-<td>Days to retain tool audit debug data; default 30 days.</td>
+<td>Days to retain tool-call audit rows; default 180 days, and a shorter time is raised to the daemon's floor (180 days).</td>
 </tr>
 <tr>
 <td><code>retention.chat_audit_days</code></td>
@@ -4440,7 +4440,7 @@
 <tr>
 <td><code>email.attachment_store_dir</code></td>
 <td>string</td>
-<td>Local directory under which inbound attachment bytes are stored, with one subdirectory per Message-ID. Empty disables attachment persistence and drops the attachment bytes after logging, even when an artifact repository is configured.</td>
+<td>Local directory under which inbound attachment bytes are stored, with one subdirectory per Message-ID. Empty: a folder for the project under email-inbound in storage.artifacts_path.</td>
 </tr>
 <tr>
 <td><code>email.verify_inbound_auth</code></td>
@@ -4495,7 +4495,7 @@
 <tr>
 <td><code>slack.verify_inbound_signature</code></td>
 <td>bool</td>
-<td>Checks each inbound request's Slack signature and replay window. Default true; false turns the check off, for local development only, never in production.</td>
+<td>Has no effect today: the Slack signature and the replay window of each inbound request are always checked, also with false.</td>
 </tr>
 <tr>
 <td><code>slack.post_message_rps</code></td>
@@ -4525,57 +4525,57 @@
 <tr>
 <td><code>voice.stt.provider</code></td>
 <td>string</td>
-<td>Speech-to-text implementation; whisper-local is the only supported value, while deepgram and openai-whisper are accepted but ignored. Empty disables inbound transcription for the project.</td>
+<td>Has no effect today (set voice in config.yaml). Speech-to-text implementation; whisper-local is the only supported value, while deepgram and openai-whisper are accepted but ignored. Empty disables inbound transcription for the project.</td>
 </tr>
 <tr>
 <td><code>voice.stt.model</code></td>
 <td>string</td>
-<td>Provider-specific speech-recognition model: for whisper-local, a model file path or a known whisper.cpp model name such as base, small, medium, or large-v3.</td>
+<td>Has no effect today (set voice in config.yaml). Provider-specific speech-recognition model: for whisper-local, a model file path or a known whisper.cpp model name such as base, small, medium, or large-v3.</td>
 </tr>
 <tr>
 <td><code>voice.stt.binary_path</code></td>
 <td>string</td>
-<td>Absolute path to the whisper.cpp main CLI binary. Empty looks up whisper-cpp, then main, on PATH.</td>
+<td>Has no effect today (set voice in config.yaml). Absolute path to the whisper.cpp main CLI binary. Empty looks up whisper-cpp, then main, on PATH.</td>
 </tr>
 <tr>
 <td><code>voice.stt.ffmpeg_path</code></td>
 <td>string</td>
-<td>Absolute path to ffmpeg, used to normalise inbound audio to the 16 kHz mono PCM that whisper.cpp expects. Empty looks up ffmpeg on PATH.</td>
+<td>Has no effect today (set voice in config.yaml). Absolute path to ffmpeg, used to normalise inbound audio to the 16 kHz mono PCM that whisper.cpp expects. Empty looks up ffmpeg on PATH.</td>
 </tr>
 <tr>
 <td><code>voice.stt.language_hint</code></td>
 <td>string</td>
-<td>Optional BCP-47 language hint for the recogniser. Empty lets whisper.cpp auto-detect the language.</td>
+<td>Has no effect today (set voice in config.yaml). Optional BCP-47 language hint for the recogniser.</td>
 </tr>
 <tr>
 <td><code>voice.tts.provider</code></td>
 <td>string</td>
-<td>Text-to-speech implementation; piper is the only supported value. Empty disables outbound synthesis for the project.</td>
+<td>Has no effect today (set voice in config.yaml). Text-to-speech implementation; piper is the only supported value. Empty disables outbound synthesis for the project.</td>
 </tr>
 <tr>
 <td><code>voice.tts.voice</code></td>
 <td>string</td>
-<td>Voice-model identifier; for Piper it is the .onnx file path or a name the operator's wrapper resolves.</td>
+<td>Has no effect today (set voice in config.yaml). Voice-model identifier; for Piper it is the .onnx file path or a name the operator's wrapper resolves.</td>
 </tr>
 <tr>
 <td><code>voice.tts.binary_path</code></td>
 <td>string</td>
-<td>Absolute path to the piper binary. Empty looks up piper on PATH.</td>
+<td>Has no effect today (set voice in config.yaml). Absolute path to the piper binary. Empty looks up piper on PATH.</td>
 </tr>
 <tr>
 <td><code>voice.tts.ffmpeg_path</code></td>
 <td>string</td>
-<td>Absolute path to ffmpeg, used to transcode Piper's WAV output into the channel-native audio format. Empty looks up ffmpeg on PATH.</td>
+<td>Has no effect today (set voice in config.yaml). Absolute path to ffmpeg, used to transcode Piper's WAV output into the channel-native audio format. Empty looks up ffmpeg on PATH.</td>
 </tr>
 <tr>
 <td><code>voice.tts.speed</code></td>
 <td>float</td>
-<td>Playback-speed multiplier; 1.0 is natural speed. Values outside 0.5-2.0 are clipped at synthesis time, and zero falls back to 1.0.</td>
+<td>Has no effect today (set voice in config.yaml). Playback-speed multiplier; 1.0 is natural speed. Values outside 0.5-2.0 are clipped at synthesis time, and zero falls back to 1.0.</td>
 </tr>
 <tr>
 <td><code>voice.tts.max_text_runes</code></td>
 <td>int</td>
-<td>Maximum text length per synthesis call, in runes. Zero uses the provider default of 1500 runes.</td>
+<td>Has no effect today (set voice in config.yaml). Maximum text length per synthesis call, in runes. Zero uses the provider default of 1500 runes.</td>
 </tr>
 <tr>
 <td><code>memory.write_channels</code></td>
@@ -4711,6 +4711,11 @@
 <td><code>lifecycle.archivedBy</code></td>
 <td>string</td>
 <td>Identifies the principal that triggered the archive, such as an API key label or operator email, when the admin surface captures it. Empty when the archive path does not capture identity, such as the CLI without an admin gate.</td>
+</tr>
+<tr>
+<td><code>lifecycle.restrictedDeletionConfirmedBy</code></td>
+<td>string</td>
+<td>Who confirmed, with delete-now, that the deletion may remove records under a restriction (GDPR Art 18). Written by delete-now, not by hand. Without it the deletion of a project with such records waits.</td>
 </tr>
 <tr>
 <td><code>backlogDeposits.maxPerTask</code></td>

@@ -3715,7 +3715,7 @@ per-role tool budgets, an effective-cost-per-success signal, prompt caching, an
 embedding cache, memory consolidation tiers, per-project API keys, and rate
 limits.</p>
 <p>Most of the settings here live in your daemon config
-(<code>~/.config/vornik/vornik.yaml</code>); spend caps are set per project. See
+(<code>~/.config/vornik/config.yaml</code>); spend caps are set per project. See
 <a href="../../reference/configuration/">Configuration reference</a> for the full list of
 keys and defaults.</p>
 <hr />
@@ -4055,6 +4055,12 @@ separate soft and hard limits on daily and monthly spend:</p>
   would exceed it, new tasks are <strong>refused with <code>429 BUDGET_EXCEEDED</code></strong>. The cap
   is enforced identically across every way a task can be created — the API, the
   dispatcher, and autonomy — so a project can't slip past it through a side door.</li>
+<li>A task that exists already does not start another step over a hard cap, also
+  after a retry or an approval. It <strong>waits for you</strong> in the Inbox: raise the cap,
+  or wait for the next day or month, and choose Resume; it then runs again from its first
+  step. "Abandon" cancels it.</li>
+<li>An agent that sees the cap coming in the middle of a step stops there. The step
+  counts as failed, not as done.</li>
 </ul>
 <p>A zero on any dimension means "no cap" for that dimension. Set the <code>timezone</code> to
 your billing locale so daily and monthly windows reset when you expect. Caps are

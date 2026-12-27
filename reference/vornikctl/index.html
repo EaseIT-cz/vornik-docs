@@ -8952,9 +8952,12 @@ protocol only; diagnostics go to stderr and never include the key.</p>
   - the artifacts directory
   - the project workspaces directory (per-project git repos)
   - a snapshot of the main config file + configs/ directory</p>
+<p>It does not contain the secrets/ directory. For a restore on another host
+add --restorable: without the key in secrets/ the stored credentials do not
+open there.</p>
 <p>Output path defaults to ./vornik-backup-YYYYMMDD-HHMMSS.tgz. The archive
-is portable across hosts when restored via 'vornikctl restore'.</p>
-<p>Requires: pg_dump on PATH with credentials resolved from config.
+appears there only when it is complete.</p>
+<p>Requires: PostgreSQL (not SQLite), and pg_dump on PATH with credentials resolved from config.
 The pg_dump major version must be at least the PostgreSQL server major version.</p>
 <p>Examples:
   vornikctl backup
@@ -11148,9 +11151,10 @@ names a variable that was set and did not parse.</p>
 <p>Control-plane proposal ledger (troubleshooting / config proposals)</p>
 <p>Review and decide control-plane change proposals.</p>
 <p>A proposal is a human-gated suggested change (a config diff, a model swap)
-raised by the operator or a Tune detector. Phase 1 lets you propose, list,
-show, approve, and reject; applying an approved change is done by hand (gated
-auto-apply is a later phase).</p>
+raised by the operator or a Tune detector. You propose, list, show, approve,
+reject, apply and roll back. Two settings, both off by default, apply some
+proposals without you: control_plane.cost_tuning_auto_apply and
+config_assistant.auto_apply.</p>
 <h2 id="vornikctl-control-plane-apply">vornikctl control-plane apply<a class="headerlink" href="#vornikctl-control-plane-apply" title="Permanent link">&para;</a></h2>
 <p>Apply an APPROVED proposal (hot-reload; auto-rolls-back on failure)</p>
 <div class="highlight"><pre><span></span><code>vornikctl control-plane apply &lt;proposal-id&gt; [flags]
@@ -11172,7 +11176,7 @@ auto-apply is a later phase).</p>
 <tr>
 <td><code>--author</code></td>
 <td></td>
-<td>Operator identity applying the change (defaults to $USER)</td>
+<td>Accepted for older scripts; the ledger records who signed in</td>
 </tr>
 </tbody>
 </table>
@@ -11192,7 +11196,7 @@ auto-apply is a later phase).</p>
 <tr>
 <td><code>--author</code></td>
 <td></td>
-<td>Approver identity, must differ from the proposer (defaults to $USER)</td>
+<td>A name for you; the ledger records who signed in instead. A name equal to the proposer's is refused (defaults to $USER)</td>
 </tr>
 </tbody>
 </table>
@@ -11263,7 +11267,7 @@ resolved row the same way changes nothing.</p>
 <tr>
 <td><code>--author</code></td>
 <td></td>
-<td>Who resolves it, recorded on the row and in the audit (defaults to $USER)</td>
+<td>A name kept in the audit beside who signed in, who is the one recorded on the row (defaults to $USER)</td>
 </tr>
 <tr>
 <td><code>--keep</code></td>
@@ -11368,7 +11372,7 @@ resolved row the same way changes nothing.</p>
 <tr>
 <td><code>--author</code></td>
 <td></td>
-<td>Rejecter identity (defaults to $USER)</td>
+<td>Accepted for older scripts; the ledger records who signed in</td>
 </tr>
 </tbody>
 </table>
@@ -11604,7 +11608,7 @@ daemon. The timer units run it after each install, with the default grace time.<
   task_state_audit      Terminal tasks with leaked lease fields</p>
 <p>Schema &amp; storage:
   config_validation     Validate all project/swarm/workflow YAML configs
-  workflow_swarm_compat Flag (project, workflow) pairs whose swarm can't satisfy the workflow's roles
+  workflow_swarm_compat Flag (project, workflow) pairs whose swarm can't satisfy the workflow's roles, and roles asked for subtasks they may not create
   role_prompt_sanity    Lint swarm role prompts: tool refs vs allowedTools, output shape, untrusted_content awareness
   project_tool_list
                         Projects whose permissions.allowedTools takes tools from their
@@ -11614,7 +11618,7 @@ daemon. The timer units run it after each install, with the default grace time.<
   eval_suite_lint       Parse configs/evals/*.json; flag suites with missing/incompatible project/workflow/swarm
   database_schema       Verify expected tables and indexes exist (incl. 2026.4.11+ additions)
   orphan_fk_rows        Detect orphan audit / watcher rows referencing missing tasks (cost-ledger rows are kept, reported)
-  orphan_worktrees      .worktrees/ subdirs with no matching live task
+  orphan_worktrees      .worktrees/ subdirs of finished tasks (--fix removes them) and of unknown tasks (reported, never removed)
   preserved_work        Work a failed merge-back pinned to refs/vornik/preserved/ (recover or let expire)
   config_crlf           Config files with CRLF line endings (UI YAML-writer drift); --fix normalizes to LF
   config_template_drift Deployed configs that lack what this version's templates ship (preserve-existing
@@ -11628,7 +11632,8 @@ skopeo or systemctl, and no daemon request may run a program):
   agent_image_release   What the daemon's own check of the agent image found and did (packaged installs)</p>
 <p>Runtime:
   agent_daemon_reach    Agent containers can reach the daemon: a loopback server.address
-                        refuses every role that is not daemon-only
+                        refuses every role that is not daemon-only. Warns when
+                        runtime.default_network shares this host's network with the agents
   env_file_freshness    Flag EnvironmentFile= entries modified after daemon
                         start (systemd reads them only at ExecStart, so
                         post-edit secrets are invisible until restart)</p>
@@ -11641,9 +11646,10 @@ skopeo or systemctl, and no daemon request may run a program):
   credential_reuse      One secret serving two purposes (database, operator API, LLM provider, ...); states how many it examined, never prints a value
   secrets_permissions   Secrets files/dirs with world-readable permissions
   config_secret_hygiene Config.yaml plaintext secrets or loose permissions (recommends ${ENV_VAR})
+  chat_senders_without_access Telegram and Slack allowlist entries whose linked account is disabled or has no access, while the allowlist still admits them (identity.channel_compat: legacy); states how many it examined, names nobody
   redaction_seams       Secret scanning of chat_audit_log, chat_system_prompts, step_prompts, task_messages, execution_step_outcomes signals and memory_retrieval_audit queries before persist; warns when off, with rows written and unscanned since boot
   synthetic_voice_replies Voice replies with synthesised speech (AI Act Art 50(2)): off by default; warns when on (accepted single-layer marking, with its basis) or when asked for without the acknowledgement
-  secret_store_key      Agent credential store: a missing or wrong key while credentials exist is an error
+  secret_store_key      The key of the stored credentials and MCP sign-ins: missing or wrong while any exist is an error
   credentials_in_env_files Secrets the config uses still in a plaintext env file (move them with vornikctl credential import-env), in both a file and the store, or shadowed; states how many it examined, never a value
   approver_devices      Agent approvals: a warning when an agent namespace exists with no paired device or no push
   agent_namespace_budget Agent namespaces whose project budgets sum above the approved ceiling, naming the waiting cover request
@@ -13158,6 +13164,9 @@ recorded on the audit row; pass a short prose justification
 (e.g. "GDPR DSAR 2026-05-20-12" or "operator: confirmed wrong
 ticker"). Empty --reason still records the row but flags the
 operator: get-it-right-on-the-first-call gap.</p>
+<p>If a chunk is under a restriction (GDPR Art 18), nothing is deleted
+and the command says how many are. --confirm-restricted deletes them
+too; the audit row says so.</p>
 <p>Two selectors (exactly one required):
   --chunks  explicit comma-separated chunk IDs
   --scope   every chunk under a repo_scope; --scope="" targets the
@@ -13194,6 +13203,11 @@ wrong IDs notices the discrepancy.</p>
 <td><code>--chunks</code></td>
 <td></td>
 <td>Comma-separated chunk IDs to evict (one of --chunks / --scope)</td>
+</tr>
+<tr>
+<td><code>--confirm-restricted</code></td>
+<td><code>false</code></td>
+<td>Also delete records under a restriction (GDPR Art 18)</td>
 </tr>
 <tr>
 <td><code>--confirm</code></td>
@@ -13436,8 +13450,9 @@ detected person by construction regardless. This answers whether shared-scope
     "insufficient_sample" bucket and are NOT screened or folded into the
     aggregate (review I4)</p>
 <p>Cost: each screened turn is 1 extractor LLM call + (for person-bearing turns) a
-resolver call that short-circuits ~70% without an LLM call. The measurement's own
-spend is BILLED to task_llm_usage under source=chat_remember_ned (design D6.4).</p>
+resolver call, unless its match needs no model. The plan assumes that 70% need
+none; that is an estimate, never measured. The measurement's own spend is BILLED
+to task_llm_usage under source=chat_remember_ned (design D6.4).</p>
 <p>Use --dry-run FIRST: it prints the sampling plan, per-stratum counts, and a
 rough LLM-call estimate WITHOUT making a single LLM call, so cost is visible
 before any spend.</p>
@@ -13563,6 +13578,8 @@ have been created by the entity resolver without mentions — so sweeping them
 under a subject's request would put a false claim in the audit trail.</p>
 <p>Dry-run by DEFAULT. It deletes personal data, and the operator sees the count
 and its composition before anything happens.</p>
+<p>An entity of a person whose data is restricted (GDPR Art 18) is not counted and
+stays, and so does every entity it has a relation to.</p>
 <p>Deletes in batches. The row lock this needs is the same one an ingest takes to
 record a mention, so locking a project's whole stranded population at once would
 stall ingestion for the length of the run. Candidates another transaction holds
@@ -13617,7 +13634,8 @@ candidates were ingested and now surface on recall as if they were findings.</p>
 executions.status IN ('FAILED','CANCELLED'), so:
   - a task's failed-execution chunks ARE selected;
   - a task's successfully-retried (COMPLETED) execution's chunks are NOT;
-  - companion notes / uploaded docs (empty task_id) are never selected.</p>
+  - companion notes / uploaded docs (empty task_id) are never selected;
+  - a chunk that a person's restriction covers (GDPR Art 18) is NOT selected.</p>
 <p>Deletion reuses the audited hard-evict path (per-chunk memory_eviction_audit
 tombstone). It is DESTRUCTIVE and IRREVERSIBLE — restore needs a DB restore.</p>
 <p>Safety flow (stricter than a single --confirm, because this is a bulk op):
@@ -13664,7 +13682,11 @@ tombstone). It is DESTRUCTIVE and IRREVERSIBLE — restore needs a DB restore.</
 <p>Move memory chunks from one project to another</p>
 <p>Move all project_memory_chunks rows from --from to --to in a single
 transaction, handling the (project_id, content_hash) unique constraint by
-dropping source rows whose hashes already exist at the destination.</p>
+dropping source rows whose hashes already exist at the destination. A
+duplicate that a person's restriction covers (GDPR Art 18) is not dropped: it
+stays in --from.</p>
+<p>--to must be a project of this installation; --allow-unknown takes one whose
+file is not there yet. The move writes one row to the admin audit log.</p>
 <p>Example:
   vornikctl memory reassign --from old-project --to new-project
   vornikctl memory reassign --from old-project --to new-project --dry-run</p>
@@ -13680,6 +13702,11 @@ dropping source rows whose hashes already exist at the destination.</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>--allow-unknown</code></td>
+<td><code>false</code></td>
+<td>Move to a project that has no file on this installation yet</td>
+</tr>
 <tr>
 <td><code>--dry-run</code></td>
 <td><code>false</code></td>
@@ -14112,7 +14139,8 @@ selectors. Typical use is bulk-promoting a backlog of untagged chunks:</p>
 <p>Defaults: --from is empty (NULL / uncategorized chunks). Pass --from=X
 to migrate a specific scope; pass --source-name-like to narrow.</p>
 <p>Always runs against the live daemon's chunk store.
-Use --dry-run to preview row counts before commit.</p>
+Use --dry-run to preview row counts before commit. The change writes one row
+to the admin audit log.</p>
 <div class="highlight"><pre><span></span><code>vornikctl memory scope retag [flags]
 </code></pre></div>
 <table>
@@ -14355,6 +14383,10 @@ restore it.</p>
 <li>corpus_epochs / corpus_epochs_active (snapshot history)</li>
 <li>memory_retrieval_audit           (search history; --keep-audit to preserve)</li>
 </ul>
+<p>If records are under a restriction (GDPR Art 18), nothing is deleted and
+the command says how many there are; --confirm-restricted deletes them too.</p>
+<p>The wipe writes one row to the admin audit log: who ran it, how many rows
+went, and whether restricted records were confirmed.</p>
 <p>This is irreversible. Use --dry-run first to see counts, then run
 without it (you'll get a confirmation prompt unless --yes is set).</p>
 <p>Examples:
@@ -14376,6 +14408,11 @@ without it (you'll get a confirmation prompt unless --yes is set).</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>--confirm-restricted</code></td>
+<td><code>false</code></td>
+<td>Also delete records under a restriction (GDPR Art 18)</td>
+</tr>
 <tr>
 <td><code>--dry-run</code></td>
 <td><code>false</code></td>
@@ -14853,9 +14890,11 @@ device exists, a new one must also be approved on an existing device.</p>
 dispatching new work for the project immediately. After the
 grace window elapses the archive-sweeper hard-deletes the
 project YAML, every project-scoped DB row, and every artifact
-blob on disk.</p>
+blob on disk. While a person's restriction (GDPR Art 18) covers
+records in the project, it deletes nothing and waits.</p>
 <p>Unarchive any time during the grace window to restore the
 project. Default grace is 7 days.</p>
+<p>Needs an administrator's key; a project's own key is refused.</p>
 <div class="highlight"><pre><span></span><code>vornikctl project archive &lt;projectId&gt; [flags]
 </code></pre></div>
 <table>
@@ -14896,8 +14935,13 @@ retried on the next tick), and says the wipe is still running
 when no outcome arrived in time. When the project was removed
 but some artifact files could not be deleted, it says so and
 exits 3 (the residue is audited as project.delete.partial).</p>
+<p>When a person's restriction (GDPR Art 18) covers records in the
+project, nothing is deleted: the command says how many people
+and records, and exits 1. --confirm-restricted deletes them too;
+the audit log records who confirmed.</p>
 <p>Requires the project to be archived first (use 'project
 archive' if it isn't). Cannot be undone.</p>
+<p>Needs an administrator's key; a project's own key is refused.</p>
 <div class="highlight"><pre><span></span><code>vornikctl project delete-now &lt;projectId&gt; [flags]
 </code></pre></div>
 <table>
@@ -14909,6 +14953,11 @@ archive' if it isn't). Cannot be undone.</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>--confirm-restricted</code></td>
+<td><code>false</code></td>
+<td>Also delete records under a restriction (GDPR Art 18)</td>
+</tr>
 <tr>
 <td><code>--json</code></td>
 <td><code>false</code></td>
@@ -14961,6 +15010,7 @@ archive' if it isn't). Cannot be undone.</p>
 <p>Clear the lifecycle block on a previously-archived project.
 The grace window resets, new tasks can dispatch again, and the
 sweeper stops tracking the project for deletion.</p>
+<p>Needs an administrator's key; a project's own key is refused.</p>
 <div class="highlight"><pre><span></span><code>vornikctl project unarchive &lt;projectId&gt; [flags]
 </code></pre></div>
 <table>
@@ -15181,6 +15231,9 @@ and the heartbeat re-arms them after every fire.</p>
 then commits. Pass --yes to skip the prompt (scripted use).</p>
 <p>The limits are the same as in chat: 50 pending reminders per operator, at
 most 365 days ahead for a one-shot reminder, at most 2000 characters.</p>
+<p>With an API key that is limited to projects, --project is required, and the
+operator and the chat must be known together in that project: the operator
+has chatted with Vornik there. An administrator's key has no such limit.</p>
 <p>This command always creates a text-kind reminder (static content,
 delivered verbatim). For a task-kind "scheduled update" — one that
 runs a task on a cadence and delivers its outcome — ask the bot in
@@ -15219,7 +15272,7 @@ chat instead (set_reminder with kind="task").</p>
 <tr>
 <td><code>--project</code></td>
 <td></td>
-<td>Project id (optional)</td>
+<td>Project id (required for a key limited to projects)</td>
 </tr>
 <tr>
 <td><code>--timezone</code></td>
@@ -15255,11 +15308,15 @@ chat instead (set_reminder with kind="task").</p>
 </table>
 <h2 id="vornikctl-restore">vornikctl restore<a class="headerlink" href="#vornikctl-restore" title="Permanent link">&para;</a></h2>
 <p>Restore a vornik deployment from a backup archive</p>
-<p>Restore the database, artifacts directory, project workspaces, and
-configs from an archive produced by 'vornikctl backup'. The daemon
-MUST NOT be running. Requires psql on PATH. Refuses to run unless
---force is set.</p>
-<p>Two safety gates run before the restore proceeds:
+<p>Restore the database, artifacts directory, project workspaces and,
+from a --restorable archive, the secrets/ directory. The archived config
+file and configs/ are not applied. The daemon MUST NOT be running. Refuses to
+run unless --force is set.</p>
+<p>Requires psql on PATH, version 13.22, 14.19, 15.14, 16.10, 17.6 or later. An
+older psql would run shell commands that somebody put into the archive, so it
+is refused and nothing changes.</p>
+<p>An archive that is damaged or comes from a newer version is refused, and
+nothing changes. Two safety gates run before the restore proceeds:
   1. Schema-presence gate (B-8): if the target already carries a
      vornik-owned schema (migrations rows OR canonical PG types like
      artifact_class), the restore is refused. Override with --clean
@@ -15317,12 +15374,15 @@ windows. Defaults to preview mode — counts what would be pruned without
 deleting anything. Add --apply to actually delete.</p>
 <p>Windows default to:
   task_llm_usage  = 90 days
-  tool_audit_log  = 30 days
+  tool_audit_log  = 180 days
   terminal tasks  = 60 days
   terminal execs  = 60 days
   artifacts       = 60 days  (DB + file on disk)</p>
-<p>Minimum floor is 1 day regardless of config. project_memory_chunks is
-NEVER pruned.</p>
+<p>Minimum floor is 1 day regardless of config, and 180 days for
+tool_audit_log (retention.tool_audit_floor_days).</p>
+<p>Memory (project_memory_chunks) has no window by default. A memory class with a
+period of its own expires by that period; memory_chunks_days, when set, also
+deletes what is older.</p>
 <p>Examples:
   vornikctl retention                          # preview all projects
   vornikctl retention --project family          # preview one project
@@ -15697,6 +15757,10 @@ either:</p>
 </table>
 <h2 id="vornikctl-skill-remove">vornikctl skill remove<a class="headerlink" href="#vornikctl-skill-remove" title="Permanent link">&para;</a></h2>
 <p>Remove an installed skill (deletes materialised files + ledger row)</p>
+<p>Delete the workflow and swarm files that an install wrote, and the ledger row.</p>
+<p>Nothing is deleted while a project or another workflow uses one of the files.
+A file that was edited since the install, or was installed by a version that did
+not record its content, is deleted only with --force.</p>
 <div class="highlight"><pre><span></span><code>vornikctl skill remove &lt;handle&gt;/&lt;skill&gt; [flags]
 </code></pre></div>
 <table>
@@ -15708,6 +15772,11 @@ either:</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>--force</code></td>
+<td><code>false</code></td>
+<td>Also delete files that were edited since the install, or whose installed content is not recorded</td>
+</tr>
 <tr>
 <td><code>--keep-mirror</code></td>
 <td><code>false</code></td>
@@ -15930,6 +15999,11 @@ vornik payload consistency rules:
 <td><code>--author</code></td>
 <td></td>
 <td>Display label, stored as client-supplied; the author of record is the authenticated key or session</td>
+</tr>
+<tr>
+<td><code>--budget-usd</code></td>
+<td><code>0</code></td>
+<td>The task's new budget in dollars, with --choice increase on a budget question (administrators)</td>
 </tr>
 <tr>
 <td><code>--checkpoint</code></td>
@@ -16242,6 +16316,13 @@ their children. The PARENT column names the task a child was delegated from.</p>
 </table>
 <h2 id="vornikctl-task-resume">vornikctl task resume<a class="headerlink" href="#vornikctl-task-resume" title="Permanent link">&para;</a></h2>
 <p>Resume a paused task</p>
+<p>End a task's pause.</p>
+<p>A run that was paused goes on at the step it stopped in; finished steps do not
+run again. A task that waited for an approval, an answer or its subtasks goes
+back to waiting: resuming it approves nothing. A task without a paused run (it
+never started, or its last run failed) starts at its first step.</p>
+<p>The answer names what the task became. It is refused while the pause is still
+stopping the run; try again in a moment.</p>
 <div class="highlight"><pre><span></span><code>vornikctl task resume &lt;taskId&gt; [flags]
 </code></pre></div>
 <table>

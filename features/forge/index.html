@@ -3862,8 +3862,11 @@ project file, not at the tools you list for a role. There is no provider for Git
 </ul>
 <p><strong>A draft is not reviewed by itself.</strong> Marking it ready starts the review. An explicit request
 (below) reviews a draft too.</p>
-<p>A second run for the same issue does no harm: Vornik finds the pull request by its branch name. Only
-an open one counts; after a closed or merged one it opens a new one.</p>
+<p>A second run for the same issue never opens a second pull request and never overwrites the first:
+Vornik finds the pull request by its branch name. When you label the issue again while that branch is
+still there, the new work starts from the default branch and does not fit on it. The task then stops and
+asks you, with its change as a patch. After a closed or merged pull request, delete its branch: the
+next run then opens a new one.</p>
 <h3 id="new-commits-and-asking-for-a-review">New commits, and asking for a review<a class="headerlink" href="#new-commits-and-asking-for-a-review" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Many pushes make one review.</strong> While a review runs, further pushes change what it

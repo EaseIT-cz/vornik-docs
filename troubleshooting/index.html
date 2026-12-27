@@ -3607,6 +3607,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#the-first-start-after-an-upgrade-takes-long" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The first start after an upgrade takes long
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4034,6 +4045,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#the-first-start-after-an-upgrade-takes-long" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The first start after an upgrade takes long
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4174,6 +4196,9 @@ daemon's log, never in the response. The checks:</p>
 <li><strong><code>retention_sweeper</code></strong> and <strong><code>relay_upstream</code></strong>: present only when those
   features run.</li>
 </ul>
+<p>A load balancer or a Kubernetes probe should ask <code>/readyz?for=traffic</code>. It leaves
+<code>chat_provider</code> out, because the console, approvals and the API work without the
+model. The Helm chart asks this.</p>
 <p>A daemon that has not turned chat on has no <code>chat_provider</code> check, so a fresh
 install reads <code>ready</code> before you set up chat.</p>
 <h3 id="what-vornikctl-doctor-checks">What <code>vornikctl doctor</code> checks<a class="headerlink" href="#what-vornikctl-doctor-checks" title="Permanent link">&para;</a></h3>
@@ -4413,6 +4438,23 @@ database than the one now running (a downgrade). Run a matching or newer
 build, or restore from a backup. Take a backup before every upgrade; the
 <a href="../reference/vornikctl/">vornikctl reference</a> has the backup and restore
 commands.</p>
+<h3 id="the-first-start-after-an-upgrade-takes-long">The first start after an upgrade takes long<a class="headerlink" href="#the-first-start-after-an-upgrade-takes-long" title="Permanent link">&para;</a></h3>
+<p>The first start of a new version upgrades the database. That usually takes a
+second. A large database can take minutes: 100,000 tasks and 500,000 live events
+took 24 seconds on PostgreSQL. From 2027.1.0 the log shows <code>database upgrade
+started</code>, <code>still running</code> every 15 seconds with the step, and <code>finished</code>. The
+daemon asks systemd for more time while it upgrades, so <code>TimeoutStartSec</code> does
+not cut it off. A unit without <code>Type=notify</code> has no such limit.</p>
+<p><strong>Wait for it. If it was cut off anyway, start the same version again.</strong> On
+PostgreSQL a migration that was cut off leaves nothing behind, and the next
+start goes on with it. On SQLite each step is either undone or repeated. Go back
+to the old version only with the backup from before the upgrade: PostgreSQL
+refuses an older version once the first migration is in.</p>
+<p>On SQLite a <code>vornikctl</code> command that opens the database upgrades it when it runs
+before the new daemon. It then says so. When the upgrade took longer than the
+command may run, the command asks you to run it again. Start the daemon first to
+avoid that. Two programs cannot upgrade one SQLite file at once: the second waits
+5 seconds for each step and then reports <code>database is locked</code>; run it again.</p>
 <h2 id="configuration-drift-after-editing-in-the-ui">Configuration drift after editing in the UI<a class="headerlink" href="#configuration-drift-after-editing-in-the-ui" title="Permanent link">&para;</a></h2>
 <div class="admonition note">
 <p class="admonition-title">Symptom</p>

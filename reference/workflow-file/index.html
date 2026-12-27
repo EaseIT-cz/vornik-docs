@@ -3563,6 +3563,41 @@
 <td>Those of the columns that may not be empty in any line.</td>
 </tr>
 <tr>
+<td><code>steps[].require_csv[].keep_lines_by</code></td>
+<td>string</td>
+<td>The column that names a line. A line that the file held before the task must be, by that name, in this file or in another file of the list that has this key; else the step fails and names what is missing. Only for a file under project/.</td>
+</tr>
+<tr>
+<td><code>steps[].require_csv[].own_columns</code></td>
+<td>map</td>
+<td>Columns that belong to a person, each with the value that a task writes into a new line. A line with another value there keeps it and stays in the file. Needs keep_lines_by.</td>
+</tr>
+<tr>
+<td><code>steps[].require_csv[].opened_page</code></td>
+<td>string</td>
+<td>The column with the address of a page. When a line's name was in none of the files with keep_lines_by before the task, the agent must have opened that page with web_fetch in this step. Needs keep_lines_by.</td>
+</tr>
+<tr>
+<td><code>steps[].require_csv[].quote</code></td>
+<td>struct</td>
+<td>Checks a copied sentence: in each line that is new, or whose sentence, page or date of the check changed, the agent must have opened the page with web_fetch in this step, and the sentence must stand on it. Needs keep_lines_by.</td>
+</tr>
+<tr>
+<td><code>steps[].require_csv[].quote.text</code></td>
+<td>string</td>
+<td>The column with the sentence.</td>
+</tr>
+<tr>
+<td><code>steps[].require_csv[].quote.page</code></td>
+<td>string</td>
+<td>The column with the address of the page.</td>
+</tr>
+<tr>
+<td><code>steps[].require_csv[].quote.checked</code></td>
+<td>string</td>
+<td>The column with the date of the last check.</td>
+</tr>
+<tr>
 <td><code>steps[].require_tools</code></td>
 <td>list</td>
 <td>Requires each named tool to have at least one successful call recorded in the step's tool audit log after an otherwise-successful agent run, or the step fails with a schema violation and receives one corrective retry. Names may be fully qualified as mcp__server__tool or use the bare tool segment.</td>

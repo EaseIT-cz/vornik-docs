@@ -1595,6 +1595,28 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#records-under-a-restriction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Records under a restriction
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#chats" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chats
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#copies-of-conversations-diagnostic-caches-and-upgrade-dumps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1647,6 +1669,45 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Previewing and applying">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#when-a-file-cannot-be-deleted" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When a file cannot be deleted
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s3-files-that-earlier-versions-left-behind" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S3 files that earlier versions left behind
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#text-extracted-from-documents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Text extracted from documents
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -1693,6 +1754,28 @@
     <span class="md-ellipsis">
       
         Backing up by hand
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#restoring-on-a-new-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restoring on a new machine
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-restore-refuses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What restore refuses
       
     </span>
   </a>
@@ -3682,6 +3765,28 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#records-under-a-restriction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Records under a restriction
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#chats" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chats
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#copies-of-conversations-diagnostic-caches-and-upgrade-dumps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3734,6 +3839,45 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Previewing and applying">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#when-a-file-cannot-be-deleted" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When a file cannot be deleted
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s3-files-that-earlier-versions-left-behind" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        S3 files that earlier versions left behind
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#text-extracted-from-documents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Text extracted from documents
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -3780,6 +3924,28 @@
     <span class="md-ellipsis">
       
         Backing up by hand
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#restoring-on-a-new-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restoring on a new machine
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-restore-refuses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What restore refuses
       
     </span>
   </a>
@@ -3847,7 +4013,8 @@ agents read and write) and <strong>operational history</strong> (task records, e
 logs, cost rows). This guide covers where artifacts live, how to keep history
 from growing without bound, and how to back up and restore a deployment.</p>
 <p>All settings here live in your daemon config
-(<code>~/.config/vornik/vornik.yaml</code>). See
+(<code>~/.config/vornik/config.yaml</code>; the Enterprise package:
+<code>/etc/vornik/vornik.yaml</code>). See
 <a href="../../reference/configuration/">Configuration reference</a> for the full key
 list.</p>
 <hr />
@@ -3897,8 +4064,10 @@ environment variables instead — the recommended pattern for production:</p>
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Create the bucket first, and mind TLS</p>
-<p>vornik does not create buckets for you. The bucket must exist before the
-daemon starts, or boot fails with a clear <code>bucket not found</code> error.
+<p>vornik does not create buckets for you. When it starts it tries to list
+the bucket, and logs an error if it cannot. It starts all the same, and the
+first file that a task stores then fails. It does not check whether it may
+write: a missing write permission shows at the first stored file.
 Versioning, object lock, and lifecycle policies are yours to configure and
 are recommended for production.</p>
 <p><code>force_ssl</code> defaults to <code>true</code> and refuses plain-HTTP endpoints. Only set
@@ -3917,8 +4086,8 @@ has its own age threshold in days.</p>
 <span class="w">  </span><span class="nt">tasks_days</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60</span><span class="w">           </span><span class="c1"># finished tasks: completed, failed, cancelled or closed</span>
 <span class="w">  </span><span class="nt">executions_days</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60</span><span class="w">      </span><span class="c1"># finished executions</span>
 <span class="w">  </span><span class="nt">artifacts_days</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">60</span><span class="w">       </span><span class="c1"># artifact records and their files</span>
-<span class="w">  </span><span class="nt">task_messages_days</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30</span><span class="w">   </span><span class="c1"># chat history (0 = keep with the parent task)</span>
-<span class="w">  </span><span class="nt">memory_chunks_days</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span><span class="w">    </span><span class="c1"># long-term memory (0 = keep forever)</span>
+<span class="w">  </span><span class="nt">task_messages_days</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30</span><span class="w">   </span><span class="c1"># messages of tasks (0 = keep with the parent task)</span>
+<span class="w">  </span><span class="nt">memory_chunks_days</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span><span class="w">    </span><span class="c1"># long-term memory (0 = no limit beyond each kind's own)</span>
 </code></pre></div>
 <p>What the defaults mean:</p>
 <ul>
@@ -3936,19 +4105,51 @@ has its own age threshold in days.</p>
   returned. Before 2026.11.3 the recall audit was never pruned.</p>
 </li>
 <li>
-<p><code>memory_chunks_days: 0</code> keeps long-term memory forever, which is the right
-  posture for most deployments. Long-term memory is product data, not
-  throwaway logs — set a finite value only if storage pressure forces it.</p>
+<p><code>memory_chunks_days: 0</code> sets no age limit across all long-term memory, which is
+  right for most deployments. Each kind of memory still has its own period: by default, specs and
+  decisions that agents store stay, and the others go after 7 days (diagnostics) to 90 days
+  (research, notes from chats). Set a value only if you want an upper limit for every kind.</p>
 </li>
 <li>Text a task read from outside is kept with the task while <code>taint_lineage.mode</code> is <code>judge</code>,
   after secrets are removed, and is deleted with it (<code>tasks_days</code>). <code>enforce</code> keeps a hash.</li>
-<li><code>task_messages_days: 0</code> means chat history is pruned only when its parent
-  task is pruned. Set it explicitly to trim chat faster than tasks.</li>
+<li><code>task_messages_days: 0</code> means the messages of a task are pruned only with
+  the task. Set it to remove them sooner. It does not cover chats: see
+  <a href="#chats">Chats</a>.</li>
+</ul>
+<h3 id="records-under-a-restriction">Records under a restriction<a class="headerlink" href="#records-under-a-restriction" title="Permanent link">&para;</a></h3>
+<p>Since 2027.1.0 no automatic clean-up deletes records of a person whose data is restricted
+(<code>vornikctl subject restrict</code>, GDPR Art 18), for example because they need them for a legal claim.
+This covers their tasks' messages, chat turns, memory records and files that are linked to them.
+Records that cannot be linked to a person, such as the tool-call audit, model usage and stored step
+texts, still go at their own age. A
+task with such a message stays, with all its messages. After the restriction is
+lifted, the next sweep deletes what is past its age. The daemon's log, <code>vornikctl retention</code> and the
+preview on the project page say how many records were kept.</p>
+<p>Deleting a project that has such records stops and says how many records of how many people
+are restricted. To delete them too, tick the box next to <strong>Delete now</strong> on the project page, or use
+<code>vornikctl project delete-now &lt;project&gt; --confirm-restricted</code>, or send
+<code>{"confirm_restricted": true}</code> to the API. An administrator can do this,
+or a managed instance's owner. The audit log records who confirmed. When the grace
+period of an archived project ends, Vornik does not confirm by itself: the project waits, and
+the project page and the log say why.</p>
+<h3 id="chats">Chats<a class="headerlink" href="#chats" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Web chat.</strong> Vornik deletes a web chat 30 days after its last message or task
+  update; nobody can open it then. This runs with the sweeper off too and has no
+  setting. A chat stays longer while the processing of its person's data is
+  restricted (<code>vornikctl subject restrict</code>).</li>
+<li><strong>Telegram, Slack, e-mail and GitHub.</strong> The conversation Vornik keeps for these
+  channels has no period. Only the erasure of a person removes it, and in
+  Telegram <code>/new</code>.</li>
+<li><strong>Deleting a project</strong> deletes its web chats. It leaves the conversations of the
+  other channels, and web chats from before 2027.1.0: those can hold text of
+  several projects, and go after the 30 days.</li>
+<li><strong>On SQLite</strong> no chat is stored. A restart ends every chat.</li>
 </ul>
 <h3 id="copies-of-conversations-diagnostic-caches-and-upgrade-dumps">Copies of conversations: diagnostic caches and upgrade dumps<a class="headerlink" href="#copies-of-conversations-diagnostic-caches-and-upgrade-dumps" title="Permanent link">&para;</a></h3>
 <p>Some stores hold <em>copies</em> of conversation text rather than the original.
-An erasure request does not reach them directly, so each one has a limit on
-how long it can keep a copy. These limits are always on while the sweeper is
+An erasure empties the task traces, but does not reach project summaries and
+upgrade dumps directly, so each store has a limit on how long it can keep a copy. These limits are always on while the sweeper is
 enabled; setting a key to <code>0</code> means "use the default", not "keep forever".</p>
 <div class="highlight"><pre><span></span><code><span class="nt">retention</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">blackbox_trace_cache_days</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span><span class="w">   </span><span class="c1"># assembled task traces (default 1 day)</span>
@@ -3986,9 +4187,10 @@ pruned, but only when an upgrade runs.</p>
 <p>The fixed-grace cleanups run either way: expired sign-in sessions,
 expired or revoked API keys, used pairing codes, the companion sign-in
 codes and tokens, push targets of finished tasks (with their bearer
-tokens) and companion events. Each goes 7 days after it falls due, except
-companion sign-in codes (1 day) and companion clients unused for 30 days. They have
-no setting: they bound stored credentials and dead rows, not your data.</p>
+tokens), companion events and web chats. Each goes 7 days after it falls due, except
+companion sign-in codes (1 day), companion clients unused for 30 days and
+<a href="#chats">web chats</a> (30 days after their last message or task update). They have
+no setting: they remove stored credentials, dead rows and chats nobody can open.</p>
 </div>
 <h3 id="per-project-overrides">Per-project overrides<a class="headerlink" href="#per-project-overrides" title="Permanent link">&para;</a></h3>
 <p>Any of these thresholds can be set on an individual project's config to
@@ -4022,9 +4224,10 @@ files at the container boundary: the <code>task.json</code> the daemon wrote for
 container and the <code>result.json</code> the container wrote back. Both are stored
 after secret redaction (a <code>[REDACTED:type]</code> marker stands where a credential
 was, so do not read the stored input as exactly what the container saw where
-one appears), content-addressed, and pruned with the step outcome that
-references them — there is no separate retention setting. A file over 4 MiB is
-not stored; <code>vornik_executor_step_io_skipped_total</code> counts it.</p>
+one appears), content-addressed, and removed with their run
+(<code>executions_days</code>); there is no separate setting. Deleting a project removes them
+at once, unless a step of another project has the same text. The step's figures (model,
+outcome, times) stay for quality trends. A file over 4 MiB is not stored; <code>vornik_executor_step_io_skipped_total</code> counts it.</p>
 <div class="highlight"><pre><span></span><code>vornikctl execution input  &lt;executionId&gt; &lt;stepId&gt; [--export task.json]
 vornikctl execution result &lt;executionId&gt; &lt;stepId&gt; [--export result.json]
 </code></pre></div>
@@ -4048,10 +4251,133 @@ vornikctl<span class="w"> </span>retention<span class="w"> </span>--json
 </code></pre></div>
 <div class="admonition danger">
 <p class="admonition-title">Artifact pruning is permanent</p>
-<p>Pruning artifacts removes both the database record and the underlying file
-(or object, on S3). It cannot be undone from within vornik — recovery
-means restoring from a backup. Run a preview first.</p>
+<p>Pruning removes the file, on disk or in your S3 bucket, and then its
+record. Vornik cannot undo it: recovery means restoring from a backup. Run a
+preview first.</p>
 </div>
+<ul>
+<li><strong>When a file cannot be deleted</strong>, its record stays, with its execution and
+  task. <code>files_failed</code> in the table (<code>artifact_files_failed</code> in the JSON) counts
+  these, and the next run tries again. See <a href="#when-a-file-cannot-be-deleted">the causes</a>.</li>
+<li><strong>A file that two records name stays until both are due.</strong> This happens when a
+  step wrote the same output name twice.</li>
+<li><strong>A pruned execution takes its files with it</strong>, also when <code>artifacts_days</code> is
+  longer than <code>executions_days</code>. Before 2027.1.0 such files stayed on the disk
+  without a record.</li>
+<li><strong>The preview counts files on S3 too.</strong> When the server does not answer, it
+  says that the files were not counted.</li>
+<li><strong>A bucket with versioning keeps old versions</strong> of a deleted file. Add a
+  lifecycle rule that expires noncurrent versions.</li>
+</ul>
+<h4 id="when-a-file-cannot-be-deleted">When a file cannot be deleted<a class="headerlink" href="#when-a-file-cannot-be-deleted" title="Permanent link">&para;</a></h4>
+<p>The log has one warning for each project, with the first error.</p>
+<table>
+<thead>
+<tr>
+<th>cause</th>
+<th>what to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The S3 server does not answer, or its key may not delete</td>
+<td>Correct the server or the key's rights. The next run deletes the files.</td>
+</tr>
+<tr>
+<td>The daemon's user may not delete in the folder</td>
+<td>Correct the owner or the rights of the folder.</td>
+</tr>
+<tr>
+<td>The file is outside <code>storage.artifacts_path</code>, for example because that setting was changed. The log names one such file as <code>outside_path</code>.</td>
+<td>See below.</td>
+</tr>
+</tbody>
+</table>
+<p>Vornik deletes only in <code>storage.artifacts_path</code> and in a project's own
+<code>email.attachment_store_dir</code>. It leaves a file in another folder alone, in every
+run, until you do one of these:</p>
+<ul>
+<li><strong>Set the folder back:</strong> put the old folder in <code>storage.artifacts_path</code> and
+  restart Vornik.</li>
+<li>
+<p><strong>Move the files:</strong> stop Vornik, make a backup, and move the files to the
+  folder that is set now, with the same folders below it. Then correct the
+  records, here for PostgreSQL:</p>
+<div class="highlight"><pre><span></span><code><span class="k">UPDATE</span><span class="w"> </span><span class="n">artifacts</span>
+<span class="w">   </span><span class="k">SET</span><span class="w"> </span><span class="n">storage_path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'/new/folder'</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">substr</span><span class="p">(</span><span class="n">storage_path</span><span class="p">,</span><span class="w"> </span><span class="k">length</span><span class="p">(</span><span class="s1">'/old/folder'</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+<span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">starts_with</span><span class="p">(</span><span class="n">storage_path</span><span class="p">,</span><span class="w"> </span><span class="s1">'/old/folder/'</span><span class="p">);</span>
+<span class="k">UPDATE</span><span class="w"> </span><span class="n">extracted_documents</span>
+<span class="w">   </span><span class="k">SET</span><span class="w"> </span><span class="n">storage_path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'/new/folder'</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">substr</span><span class="p">(</span><span class="n">storage_path</span><span class="p">,</span><span class="w"> </span><span class="k">length</span><span class="p">(</span><span class="s1">'/old/folder'</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+<span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">starts_with</span><span class="p">(</span><span class="n">storage_path</span><span class="p">,</span><span class="w"> </span><span class="s1">'/old/folder/'</span><span class="p">);</span>
+</code></pre></div>
+</li>
+</ul>
+<h4 id="s3-files-that-earlier-versions-left-behind">S3 files that earlier versions left behind<a class="headerlink" href="#s3-files-that-earlier-versions-left-behind" title="Permanent link">&para;</a></h4>
+<p>Before 2027.1.0, retention and the erasure of a person's data deleted the
+record and left the file in the bucket. No record names these files, so Vornik
+cannot list them. To find them, compare the bucket with the records while no
+task runs:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># every file in the bucket, without your storage.s3.prefix</span>
+aws<span class="w"> </span>s3api<span class="w"> </span>list-objects-v2<span class="w"> </span>--bucket<span class="w"> </span>BUCKET<span class="w"> </span>--prefix<span class="w"> </span>PREFIX/<span class="w"> </span>--output<span class="w"> </span>json<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.Contents[].Key'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span><span class="s1">'s|^PREFIX/||'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>&gt;<span class="w"> </span>in-bucket.txt
+
+<span class="c1"># every file a record names, without your storage.artifacts_path</span>
+psql<span class="w"> </span><span class="s2">"</span><span class="nv">$DATABASE_URL</span><span class="s2">"</span><span class="w"> </span>-At<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT storage_path FROM artifacts"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span><span class="s1">'s|^/var/lib/vornik/artifacts/||'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>&gt;<span class="w"> </span>in-records.txt
+
+comm<span class="w"> </span>-23<span class="w"> </span>in-bucket.txt<span class="w"> </span>in-records.txt<span class="w"> </span>&gt;<span class="w"> </span>without-record.txt
+</code></pre></div>
+<p>Without a prefix, leave out <code>--prefix PREFIX/</code> and the first <code>sed</code>. Read
+<code>without-record.txt</code> before you delete anything from it. Files left by an
+erasure are personal data that somebody asked you to delete, so do this soon
+after the update.</p>
+<h4 id="text-extracted-from-documents">Text extracted from documents<a class="headerlink" href="#text-extracted-from-documents" title="Permanent link">&para;</a></h4>
+<p>Vornik keeps the text it takes from documents, pictures and recordings, and the
+frames it takes from videos, under <code>&lt;artifacts_path&gt;/&lt;project&gt;/extracted/</code>, on the
+local disk also with S3. No setting removes them after a period. They go when you
+erase a person they are linked to and that they concern alone, erase one source
+file with <code>vornikctl erase artifact</code> (PostgreSQL; the id of a file that is
+already gone works too), or delete the project.</p>
+<p>Before 2027.1.0 two cases left a folder that no record names: the erasure of a
+person linked to the text, and a second extraction of the same file. Since then a
+warning in the log names a folder that a second extraction could not remove.</p>
+<p>No command removes these folders. To find and remove them (PostgreSQL), stop
+Vornik, make a backup, and compare the folders with the records by name:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># the name of every folder a record names</span>
+psql<span class="w"> </span><span class="s2">"</span><span class="nv">$DATABASE_URL</span><span class="s2">"</span><span class="w"> </span>-At<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT storage_path FROM extracted_documents"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span><span class="s1">'s|.*/||'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-u<span class="w"> </span>&gt;<span class="w"> </span>in-records.txt
+
+<span class="c1"># every folder that no record names; put in your storage.artifacts_path</span>
+find<span class="w"> </span>/var/lib/vornik/artifacts/*/extracted<span class="w"> </span>-mindepth<span class="w"> </span><span class="m">1</span><span class="w"> </span>-maxdepth<span class="w"> </span><span class="m">1</span><span class="w"> </span>-type<span class="w"> </span>d<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>dir<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">      </span>grep<span class="w"> </span>-qxF<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>basename<span class="w"> </span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span>in-records.txt<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span>
+<span class="w">    </span><span class="k">done</span><span class="w"> </span>&gt;<span class="w"> </span>without-record.txt
+
+wc<span class="w"> </span>-l<span class="w"> </span>in-records.txt<span class="w"> </span>without-record.txt
+</code></pre></div>
+<p>Stop here when <code>in-records.txt</code> is empty although you use documents: the query
+did not reach the right database. Read <code>without-record.txt</code>. Then move the folders
+out of the way:</p>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>/var/lib/vornik/leftover-text
+<span class="k">while</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>dir<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span>mv<span class="w"> </span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span><span class="w"> </span>/var/lib/vornik/leftover-text/
+<span class="k">done</span><span class="w"> </span>&lt;<span class="w"> </span>without-record.txt
+</code></pre></div>
+<p>Start Vornik, open some documents in the web interface, and delete
+<code>leftover-text</code>. Vornik finds extracted text only through its record, so it does
+not read these folders. A folder left by an erasure is personal data that somebody
+asked you to delete: do not keep <code>leftover-text</code>, and remember that your backup
+has a copy.</p>
+<p>Such an erasure also left what memory took from the text. This lists it:</p>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">project_id</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">source_name</span>
+<span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="n">project_memory_chunks</span><span class="w"> </span><span class="k">c</span>
+<span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">derived_from_extracted_document_id</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="s1">''</span>
+<span class="w">   </span><span class="k">AND</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="p">(</span><span class="k">SELECT</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">extracted_documents</span><span class="w"> </span><span class="n">d</span>
+<span class="w">                    </span><span class="k">WHERE</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">derived_from_extracted_document_id</span><span class="p">);</span>
+</code></pre></div>
+<p>Delete the entries with <code>vornikctl memory evict --project PROJECT --chunks ID,ID
+--reason "..." --confirm</code>. It also removes the graph data built from them. It
+cannot be undone.</p>
 <h3 id="on-sqlite">On SQLite<a class="headerlink" href="#on-sqlite" title="Permanent link">&para;</a></h3>
 <p>Retention and <code>vornikctl retention</code> work on both database drivers. On
 SQLite every table the SQLite schema has is pruned on the same windows as on
@@ -4113,41 +4439,124 @@ problem). On a machine without systemd user units, such as macOS, schedule the
 same command yourself, for example with cron:</p>
 <div class="highlight"><pre><span></span><code>30 3 * * * . ~/.config/vornik/shell-env.sh &amp;&amp; ~/.local/bin/vornikctl backup --scheduled
 </code></pre></div>
+<p>The Enterprise package sets up no timer. Run <code>sudo vornikctl backup --scheduled</code>
+once a day from root's cron; the archives go to <code>/root/vornik-backups</code>, unless
+<code>retention.backup_dir</code> names another folder.</p>
 <p>To test a restore without touching the live system, restore an archive into a
 scratch database and compare row counts with the live one.</p>
 <h3 id="backing-up-by-hand">Backing up by hand<a class="headerlink" href="#backing-up-by-hand" title="Permanent link">&para;</a></h3>
-<p><code>vornikctl backup</code> captures a complete snapshot you can restore later.</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># Auto-named archive in the current directory</span>
-vornikctl<span class="w"> </span>backup
+<p><code>vornikctl backup</code> writes one archive that you can restore later. The daemon
+may run meanwhile. It works with PostgreSQL; on SQLite it refuses and tells
+you what to copy instead.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># A backup for another machine: with the secrets</span>
+vornikctl<span class="w"> </span>backup<span class="w"> </span>--restorable<span class="w"> </span>--out<span class="w"> </span>/backups/vornik.tgz
 
-<span class="c1"># Explicit output path</span>
-vornikctl<span class="w"> </span>backup<span class="w"> </span>--out<span class="w"> </span>/backups/vornik-2026-05-19.tar.gz
+<span class="c1"># Without the secrets, auto-named in the current directory</span>
+vornikctl<span class="w"> </span>backup
 </code></pre></div>
-<p>The archive contains a full database dump, every artifact file (for the
-filesystem backend), and all project workspaces.</p>
+<p>On the Enterprise package write <code>sudo vornikctl</code>: only root and the service user
+can read its configuration. When the command warns that a folder is NOT in the
+archive, set the key that it names and make the backup again. A package
+installed before 2026.12.7 has no <code>runtime.project_workspace_path</code> in its
+configuration; its value is <code>/var/lib/vornik/workspaces</code>.</p>
+<p>The archive appears under its name only when it is complete. When the disk
+fills up or the folder cannot be written, the command fails, and an older
+archive of the same name stays as it was. It is put together in <code>TMPDIR</code>
+first, so that disk needs room too.</p>
+<table>
+<thead>
+<tr>
+<th>in the archive</th>
+<th>not in the archive</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the whole database: projects' tasks, results, memory, missions, reminders, accounts, API keys, sealed credentials</td>
+<td>the <code>secrets/</code> folder, unless you give <code>--restorable</code>. It holds <code>store.key</code>; without it no sealed credential opens on another machine</td>
+</tr>
+<tr>
+<td>every result file (filesystem backend) and all project workspaces</td>
+<td>symbolic links, sockets and pipes in those folders</td>
+</tr>
+<tr>
+<td><code>config.yaml</code> and the <code>configs/</code> folder</td>
+<td>environment variables and files elsewhere, such as <code>shell-env.sh</code> and the service's unit file</td>
+</tr>
+<tr>
+<td></td>
+<td>the program, the agent images and models</td>
+</tr>
+</tbody>
+</table>
+<p>The database is one moment in time. The files are copied after it, so a task
+that runs during the backup may have newer files than its record.</p>
 <div class="admonition note">
 <p class="admonition-title">S3 backends are backed up separately</p>
 <p>If you use the S3 artifact backend, <code>vornikctl backup</code> does <strong>not</strong> copy
 your S3 objects — back the bucket up with native S3 tooling (for example,
 <code>aws s3 sync</code>). The database dump and workspaces are still captured.</p>
 </div>
-<p>To restore, stop the daemon first, then:</p>
-<div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>restore<span class="w"> </span>--from<span class="w"> </span>/backups/vornik-2026-05-19.tar.gz<span class="w"> </span>--force
+<h3 id="restoring-on-a-new-machine">Restoring on a new machine<a class="headerlink" href="#restoring-on-a-new-machine" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Install the same version of Vornik or a later one. From
+   2027.1.0 an older version refuses the archive and changes nothing. Restore
+   also needs the PostgreSQL client <code>psql</code> 13.22, 14.19, 15.14, 16.10, 17.6 or later.
+   Older ones would run commands that somebody put into the archive, so they are refused.</li>
+<li>Start the daemon once, so that it makes its tables and its <code>secrets/</code>
+   folder, then stop it.</li>
+<li>Take the configuration out of the archive. Restore does not apply it,
+   because paths and the database address may differ:
+   <code>mkdir old &amp;&amp; tar -xzf vornik.tgz -C old config.yaml configs</code>.
+   Copy <code>configs/</code> into place and merge what you need from <code>config.yaml</code>.
+   On the Enterprise package do this as root, then give the copy to the service
+   user: <code>sudo chown -R vornik:vornik /etc/vornik/configs</code>. Keep the new
+   machine's <code>database</code> section. For the old administrator key to work, copy
+   it into <code>api.api_keys</code> and <code>admin.allowed_keys</code>; keys made in Vornik come with the database.</li>
+<li>
+<p>Restore. The new daemon has already created its tables, so add <code>--clean</code>:</p>
+<div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>restore<span class="w"> </span>--from<span class="w"> </span>vornik.tgz<span class="w"> </span>--force<span class="w"> </span>--clean
 </code></pre></div>
-<p>The restore runs as a single transaction: it either imports completely or
-rolls back cleanly, never leaving a half-applied database.</p>
-<p>As a safety check, restore refuses to overwrite a database that already
-contains projects or tasks, so you don't accidentally clobber a live system:</p>
-<div class="highlight"><pre><span></span><code>error: target database is not empty (1 project, 47 tasks)
-       (pass --allow-non-empty to override)
-</code></pre></div>
-<p>If you genuinely intend to re-apply into a populated database, add
-<code>--allow-non-empty</code>.</p>
-<p>A restore onto a fresh install, whose daemon has already created its schema,
-is refused too. Add <code>--clean</code>: it drops Vornik's objects in the same
-transaction as the restore, so a failed restore still changes nothing. The
-archived <code>config.yaml</code> and <code>configs/</code> are not applied; compare them with your
-current configuration and merge what you need.</p>
+</li>
+<li>
+<p>Start the daemon and run <code>vornikctl doctor</code>.</p>
+</li>
+</ol>
+<p>The folders may have other paths than on the old machine: restore moves the
+files' recorded paths to the new artifacts folder. An archive from before
+2027.1.0 does not always name its old folder; when its <code>config.yaml</code> sets the
+path through an environment variable, the paths stay as they were.</p>
+<p>People sign in as before, API keys keep working, waiting questions can be
+answered, and missions and reminders go on. Do not run the old machine at the
+same time: both would send the same reminders and do the same work.</p>
+<p>A phone that approved something after the backup is signed out, because each
+approval renews its sign-in. When no other paired device is left, take the
+phone's id from <code>vornikctl devices list</code>, run <code>vornikctl devices revoke &lt;id&gt;</code>
+and pair it again with <code>vornikctl pair-device</code>. What waited for approval still
+waits.</p>
+<h3 id="what-restore-refuses">What restore refuses<a class="headerlink" href="#what-restore-refuses" title="Permanent link">&para;</a></h3>
+<p>It changes nothing when it refuses:</p>
+<ul>
+<li>a database that already has Vornik's tables, projects or tasks, without
+  <code>--clean</code>. <code>--clean</code> <strong>deletes</strong> Vornik's data in that database and puts the
+  archive's in its place, in one transaction: if it fails, the old data is
+  still there. <code>--allow-non-empty</code> skips the check without deleting, and
+  usually fails on the tables that exist;</li>
+<li>an archive that is damaged or cut short;</li>
+<li>an archive from a newer version of Vornik;</li>
+<li>an archive with secrets when there is no <code>secrets/</code> folder beside
+  <code>config.yaml</code>;</li>
+<li>a <code>psql</code> that is too old, and a dump that holds a command for <code>psql</code>: Vornik
+  writes none, so somebody changed that archive;</li>
+<li>run as root: an artifacts or workspaces folder that another user could point
+  elsewhere. That is a link out of a folder of theirs or, when they own
+  <code>config.yaml</code>, a folder that is not theirs;</li>
+<li>a missing <code>--force</code>.</li>
+</ul>
+<p>The files are copied after the database. If that step fails, for example on a
+full disk, the database is already restored: solve the cause and run the
+command again with <code>--clean</code>. Files that are already in the folders and not
+in the archive stay.</p>
 <div class="admonition warning">
 <p class="admonition-title">Stop the daemon before restoring</p>
 <p>Restoring into a database the daemon is actively using has undefined
@@ -4188,10 +4597,8 @@ its <strong>project YAML</strong> in the configuration tree your daemon reads:</
 <span class="w">  </span><span class="nt">memory_require_approval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">  </span><span class="nt">memory_idle_days</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">365</span><span class="w">  </span><span class="c1"># optional; 365 is the default in approval mode</span>
 </code></pre></div>
-<p>Deploy the binary supporting these keys before adding them, then reload the
-configuration with <code>vornikctl config reload</code>. This repository change does not
-modify a running project's settings. Request production uses the existing
-daemon retention sweeper, which must be enabled (<code>retention.enabled: true</code> in
+<p>Then reload the configuration with <code>vornikctl config reload</code>. The requests come
+from the daemon's retention sweeper, which must be enabled (<code>retention.enabled: true</code> in
 the daemon config; default interval six hours). Pair an approver phone using
 the existing <a href="../assistant-setup/">approval-device setup</a>; pending requests
 appear in the inbox and on the paired phone's approval page. The operator alert

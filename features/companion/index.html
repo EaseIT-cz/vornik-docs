@@ -4085,7 +4085,7 @@ carries a <strong>repo scope</strong> — a token derived from the repo you're w
 recall returns matches for the current scope plus anything marked
 cross-cutting, so two repos served by the same project don't pollute each
 other's results. Claude Code resolves the scope from your checkout's git remote
-in its SessionStart hook. Codex ships no SessionStart hook, so its <code>delegate</code>
+in its SessionStart hook. Codex's SessionStart hook does not do this, so its <code>delegate</code>
 skill and plugin prompt give the model a command that prints the same token, to
 pass explicitly as <code>repo_scope</code> on every memory call.</p>
 <p>A user name, password or token in the clone address
@@ -4423,7 +4423,9 @@ you have already seen end.
 To answer, call <code>reply {task_id, text, checkpoint_id}</code> (when the daemon
 advertises <code>companion-reply</code>): <code>status</code> shows the question as
 <code>open_question</code>, and passing its <code>checkpoint_id</code> makes sure you answer the
-question you saw. <code>reply</code> works only on a task your key started, and not on
+question you saw. When the question offers to abort, the text <code>abort</code> or
+<code>abort: &lt;reason&gt;</code> ends the task, and <code>reply</code> returns the status <code>CANCELLED</code>.
+<code>reply</code> works only on a task your key started, and not on
 a broker task; approvals are given on the paired phone.</p>
 <p><strong>Schedules a key proposes.</strong> A key of a broker project can ask for one of its
 workflows to run on a schedule (when the daemon advertises
@@ -4708,7 +4710,7 @@ change its own.</p>
 <p>A cap below what the key has already spent stops it at once. Each change is
 recorded in the admin audit.</p>
 <p>On the <strong>client</strong> side, set the companion bearer token and install the plugin:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">VORNIK_COMPANION_TOKEN</span><span class="o">=</span><span class="s2">"sk-vornik-companion-…"</span><span class="w">   </span><span class="c1"># the key from `companion grant`</span>
+<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">VORNIK_COMPANION_TOKEN</span><span class="o">=</span><span class="s2">"sk-vornik-…"</span><span class="w">   </span><span class="c1"># the key from `companion grant`</span>
 </code></pre></div>
 <p>For Claude Code, add the plugin from your vornik checkout's companion plugin
 directory (<code>claude --plugin-dir &lt;path&gt;/contrib/claude-code-companion</code>), or
@@ -4797,7 +4799,7 @@ project's hint catalogue.</p>
 <code>&lt;path&gt;/.claude-plugin/marketplace.json</code> into Codex; that package carries the
 Claude manifest and will not register the companion MCP server in Codex. The
 Codex plugin exposes the same MCP server, a Codex-native <code>delegate</code> skill and
-the recall nudge hook, but no Claude-only slash commands or SessionStart hook. The bundled Codex MCP
+the nudge and hint hooks, but no Claude-only slash commands and no start-up digest. The bundled Codex MCP
 entry targets <code>http://localhost:8080</code>; for a remote daemon, override the MCP
 entry locally:</p>
 <div class="highlight"><pre><span></span><code>codex<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>vornik<span class="w"> </span><span class="se">\</span>

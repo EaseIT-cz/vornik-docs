@@ -3909,19 +3909,26 @@ source a line, the best first), and when an entry is no longer of use.</p>
 <ul>
 <li><strong>It needs its own workflow,</strong> <code>build-list</code>, which ships with Vornik and uses the role <code>researcher</code>. Without it the mission cannot start,
   and Vornik says how to add it.</li>
-<li><strong>A program checks the form of both files</strong> after each job: the columns, their order, the number of fields in each line, and that name, page, quote
-  and conclusion are filled in. A file that is wrong goes back to the agent once; then the job fails. It does not check
-  whether a quote is true. That is the agent's second look at each page, so open the page before you rely on an entry.</li>
-<li><strong><code>status</code> is yours.</strong> Jobs write <code>new</code> and are told not to change it. Do not add, remove or rename columns: the check would refuse the file. Save it with commas, not
-  semicolons.</li>
-<li><strong>No personal data by default:</strong> a contact is the address of a public contact page. Names, personal addresses and phone numbers of people are left out. This is an instruction, not a
-  lock.</li>
-<li><strong>It costs more than the others.</strong> In one run of a similar list with local models, a job used 1 to 2 million tokens. So the mission is told to add at most 5 entries in a job and to run at most
-  2 jobs a day; the daily token limit is what Vornik enforces.</li>
-<li><strong>Treat the list as a first draft.</strong> In one trial with a local model (9 jobs, about 9 million tokens), 4 of 5 entries fitted, about 4 of 11 rejected ones were rejected wrongly, most
-  of the fitting entries in the directory were not found, and one job emptied <code>rejected.csv</code> without saying so. Keep the project's folder under git or keep a copy.</li>
-<li><strong>One list for a project.</strong> Use a second project for a second list.</li>
+<li><strong>A program checks both files</strong> after each job. A job that fails the check gets one more try; then it fails, and your files stay as they were. The program checks:<ul>
+<li>the form: the columns, their order, the number of fields, and that name, page, quote and conclusion are filled in;</li>
+<li>that no line is lost: each entry that was in one of the files is still in one of them, by its name;</li>
+<li>that the quote of a new or newly checked entry stands on the page, as the job read it;</li>
+<li>that nothing new is rejected unless the job opened its page. A candidate whose page did not open is in neither file, so a later job can try it again.</li>
 </ul>
+</li>
+</ul>
+<p>The page is read from the copy that the job kept. That finds a model's mistakes. It does not stop a job that writes a false copy, for example because a hostile page told it to.</p>
+<p>It does not check that an entry fits, that a date is right or that the reason in <code>rejected.csv</code> is true. Open the page before you rely on an entry.
+- <strong><code>status</code> is yours.</strong> A job writes <code>new</code>. Once you write another word there, the check refuses a job that changes it or takes the entry off; the mission tells you
+  when the entry is no longer of use. Do not add, remove or rename columns, and give each line a name: the check would refuse the file. Save it with commas, not semicolons.
+- <strong>No personal data by default:</strong> a contact is the address of a public contact page. Names, personal addresses and phone numbers of people are left out. This is an instruction, not a
+  lock.
+- <strong>It costs more than the others.</strong> In one run of a similar list with local models, a job used 1 to 2 million tokens. So the mission is told to add at most 5 entries in a job and to run at most
+  2 jobs a day; the daily token limit is what Vornik enforces.
+- <strong>It is a first draft, not a complete list.</strong> In a trial with one local model, 3 searches took 29 minutes and found 6 entries that all fitted, of well over 100 that one directory lists. Both lines
+  that the jobs put into <code>rejected.csv</code> were wrong: one page did not say that its call was open, and one deadline had not passed yet. Nothing in <code>rejected.csv</code> is searched for again: read it, and delete a line to give it another chance.
+- <strong>The report can miss an entry that was taken off,</strong> when the job needed its second try. The two files are right.
+- <strong>One list for a project.</strong> Use a second project for a second list.</p>
 <h3 id="spot-what-matters-to-your-goals">Spot what matters to your goals<a class="headerlink" href="#spot-what-matters-to-your-goals" title="Permanent link">&para;</a></h3>
 <p>You name your goals, the places to look, and how many questions a day you allow.</p>
 <div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>mission<span class="w"> </span>start<span class="w"> </span>-p<span class="w"> </span>my-project<span class="w"> </span>--from<span class="w"> </span>match-goals<span class="w"> </span><span class="se">\</span>
@@ -3989,7 +3996,7 @@ switch it on. Each mission has four switches:</p>
 <tbody>
 <tr>
 <td><strong>Needs you</strong></td>
-<td>its questions, a job that waits for you, and when it cannot go on</td>
+<td>its questions, a job that waits for you, a job that lacks the project's dependencies, and when it cannot go on</td>
 <td>on</td>
 <td><code>--needs-you on</code> or <code>off</code></td>
 </tr>
@@ -4026,7 +4033,12 @@ channel that the messages go to. The start form has the same switches, and on th
 <li><strong>A question on a channel is short:</strong> at most 400 characters, the answers it offers, the address of the mission's page and
   how to answer: on Telegram by a reply to the message, elsewhere with the command it names. When something was left out it says "There is more on its page."</li>
 <li><strong>The channel</strong> is your project's operator channel (<code>steering_operator_alert</code> in the daemon's configuration): Telegram, Slack or e-mail,
-  one for all missions. The switches do not change Telegram forum topics: where you turned those on, every job of the installation
+  one for all missions.</li>
+<li><strong>Who gets them on Telegram:</strong> the administrators among the people whom <code>telegram.allowed_users</code> lets into the project. An
+  administrator counts when their Telegram account is <a href="#talk-to-it-from-telegram-or-slack">linked</a> to their Vornik account.
+  When none of these people is a linked administrator, everybody on that list for the project gets them, though the mission's page is open to
+  administrators only. So link your account first. The page names who gets them. On Slack and by e-mail they go to the one place you set.</li>
+<li><strong>Forum topics are apart.</strong> The switches do not change Telegram forum topics: where you turned those on, every job of the installation
   posts into its own topic.</li>
 </ul>
 <h2 id="reports-and-questions">Reports and questions<a class="headerlink" href="#reports-and-questions" title="Permanent link">&para;</a></h2>
@@ -4131,7 +4143,7 @@ model, and <strong>End mission</strong>.</p>
   nothing to change. "Work not published" means that it made commits and opened no draft; open
   the line to read how many and where they are. Whether the pull request was merged since is on its own page.</li>
 <li><strong>A question</strong> says first what the mission needs, then the answers you can give and why it
-  asks. A click on an answer writes it into the box; nothing is sent before you press <strong>Send</strong>.
+  asks. A click on an answer writes it into the box; it goes out only when you send it.
   You can always answer in your own words.</li>
 <li>The page updates itself every 10 seconds.</li>
 </ul>
@@ -4150,7 +4162,8 @@ model, and <strong>End mission</strong>.</p>
   <strong>Settings, End mission</strong> on the page.</li>
 </ul>
 <p>Without <code>--model</code> the mission uses the model that chat uses. A mission never moves to
-another model by itself: when its model fails three turns in a row, it asks you.</p>
+another model by itself. When its model does not answer, it tries again after 5 minutes and then after 30,
+and after the third failure in a row it asks you. A message from you makes it try at once.</p>
 <h2 id="talk-to-it-from-telegram-or-slack">Talk to it from Telegram or Slack<a class="headerlink" href="#talk-to-it-from-telegram-or-slack" title="Permanent link">&para;</a></h2>
 <p>Switch to the project with <code>/project my-project</code>. When it has a live mission, Vornik asks whom you
 want to talk to: the project's assistant or the mission. Choose the mission, and from then on
@@ -4193,8 +4206,8 @@ what you type goes to it word for word. No other model reads it first.</p>
 </table>
 <ul>
 <li><strong>Each text is confirmed</strong> with the mission's name. The answer comes back into the same
-  chat after the mission's turn, often within a few minutes. When it takes longer, because the mission is paused or has
-  reached a limit, the confirmation says so. A long answer is cut and ends with the address of the mission's page.</li>
+  chat after the mission's turn, often within a few minutes. When it takes longer, because the mission is paused, has
+  reached a limit or its model does not answer, Vornik says so. A long answer is cut and ends with the address of the mission's page.</li>
 <li><strong>Answer a question</strong> with a tap on one of its answers, or reply to the message in your own words (in Slack: in
   its thread). This works also while the chat talks to somebody else. A question that may repeat text from
   outside has no buttons; reply to it.</li>
@@ -4257,7 +4270,7 @@ are. Nothing publishes them by itself, because the workflow's review may not hav
 <tr>
 <td>the project's cost caps</td>
 <td>as configured</td>
-<td>the same</td>
+<td>the same. It goes on earlier when you raise the cap or the budget's day begins. A task that was at work waits for your answer and does not resume by itself</td>
 </tr>
 <tr>
 <td>open tasks it started itself</td>
@@ -4274,9 +4287,15 @@ are. Nothing publishes them by itself, because the workflow's review may not hav
 <td>5</td>
 <td>it asks you</td>
 </tr>
+<tr>
+<td>turns in a row that failed</td>
+<td>3</td>
+<td>it asks you; before that it tries again after 5 and after 30 minutes, or at once when you write</td>
+</tr>
 </tbody>
 </table>
-<p>A step that already runs is not cut off, so a day can end somewhat over its limit.
+<p>A step that already runs is not cut off at the token limit, so a day can end somewhat over it. At
+the project's cost cap the agent stops before the next call of the model, and an unfinished step fails.
 Use a model with a context of at least 40,000 tokens.</p>
 <h2 id="who-approves-what-it-does">Who approves what it does<a class="headerlink" href="#who-approves-what-it-does" title="Permanent link">&para;</a></h2>
 <p>A turn of a mission only reads. Everything that changes something goes through a task,
@@ -4362,10 +4381,15 @@ included. With two families, each held change waits for you.</p>
 <h2 id="when-something-is-wrong">When something is wrong<a class="headerlink" href="#when-something-is-wrong" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>It does nothing.</strong> Its page and <code>show</code> say why: it waits for your answer, sleeps until a time,
-  or has reached a limit.</li>
+  has reached a limit, or its last step failed.</li>
+<li><strong>"Its model does not answer."</strong> Its page has the error under <strong>Its last notice</strong>. The mission tries again at the
+  time shown. When you have mended the model, write anything to the mission: it tries at once. If that fails
+  too, your message is kept. A message does not end a sleep at a limit; a higher limit does.</li>
 <li><strong>A job waits for the project's dependencies.</strong> They changed and are not installed on Vornik's host.
-  The job waits half an hour and then starts by itself when they are there. After that the mission
-  tells you the command to run, and starts the work again later. To have it done without you, turn on
+  The job waits up to half an hour and starts by itself when they are there. After that it fails, and Vornik sends
+  you the command to run, once, when <strong>Needs you</strong> is on; the failed job in <strong>Needs you</strong> names it too. The mission starts the work
+  again by itself after about an hour, or at once when you write to it. The failed job then goes from the list, when
+  the new one is for the same issue or, without an issue, uses the same workflow; otherwise dismiss it. To have it done without you, turn on
   the <a href="../../features/zero-egress/#install-by-itself-after-every-change">timer</a>.</li>
 <li><strong>It works on the wrong thing.</strong> Write to it with <code>say</code>; change the charter with
   <code>edit</code> when the correction must hold for good.</li>

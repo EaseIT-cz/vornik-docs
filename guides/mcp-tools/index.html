@@ -3800,7 +3800,7 @@
 <h1 id="connect-your-tools-mcp">Connect Your Tools (MCP)<a class="headerlink" href="#connect-your-tools-mcp" title="Permanent link">&para;</a></h1>
 <p>vornik gives a project its capabilities through <strong>MCP servers</strong> — external
 processes (or HTTP endpoints) that expose <strong>tools</strong> a model can call: fetch a
-web page, place a broker order, query a database, and so on. This guide covers
+web page, open a ticket, query a database, and so on. This guide covers
 the three things you do to wire tools into a project safely:</p>
 <ol>
 <li><strong>Declare</strong> the MCP servers a project may use.</li>
@@ -3825,7 +3825,7 @@ MCP server:</p>
 <span class="w">      </span><span class="nt">args</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"--feeds"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"/etc/acme/news-feeds.yaml"</span><span class="p p-Indicator">]</span>
 <span class="w">      </span><span class="nt">env</span><span class="p">:</span>
 <span class="w">        </span><span class="nt">SCRAPER_TOKEN</span><span class="p">:</span><span class="w"> </span><span class="s">"${ACME_SCRAPER_TOKEN}"</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"broker"</span><span class="w">            </span><span class="c1"># an HTTP/SSE server already running</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"tracker"</span><span class="w">           </span><span class="c1"># an HTTP/SSE server already running</span>
 <span class="w">      </span><span class="nt">transport</span><span class="p">:</span><span class="w"> </span><span class="s">"sse"</span>
 <span class="w">      </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="s">"http://127.0.0.1:7081/sse"</span>
 </code></pre></div>
@@ -3884,6 +3884,10 @@ scraper whose <code>web_fetch</code> hits slow or anti-bot sites, raise the limi
 <code>context deadline exceeded</code>. A call that hits the limit fails with an error
 naming the server. One slow or stuck server does not hold up calls to any
 other server.</p>
+<p>The error of a failed connection or call names the server's scheme and host, never
+the path or query of its <code>url</code>, because some servers carry their token there. Before
+2027.1.0 the error of a failed call held the whole address, and the agent and the
+daemon log received it.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">mcp</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">servers</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"scraper"</span>
@@ -4115,14 +4119,14 @@ you want to narrow that to the tools the project actually needs. Add
 <code>allowed_tools</code> to a server:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">mcp</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">servers</span><span class="p">:</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"broker"</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"tracker"</span>
 <span class="w">      </span><span class="nt">transport</span><span class="p">:</span><span class="w"> </span><span class="s">"sse"</span>
 <span class="w">      </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="s">"http://127.0.0.1:7081/sse"</span>
 <span class="w">      </span><span class="nt">allowed_tools</span><span class="p">:</span>
-<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"get_quote"</span>
-<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"get_position"</span>
-<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"place_order"</span>
-<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"cancel_order"</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"get_issue"</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"list_issues"</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"create_issue"</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"add_comment"</span>
 </code></pre></div>
 <p>An empty or omitted <code>allowed_tools</code> means "expose all tools." When it's set,
 vornik enforces it in two places:</p>
@@ -4185,7 +4189,7 @@ once the task has read text from outside, or once only a subtask has, when
 <code>include_subtasks</code> is on (default off). Set to <code>judge</code>, a second model that you name
 in <code>taint_lineage.judge_model</code> decides each such call; what it can and cannot do is in
 the <a href="../../security-model/">security model</a>. In both modes, if the server approves or limits each write
-itself, such as a broker with order limits, say so and its writes go ahead:</p>
+itself, such as a shop with a spending limit, say so and its writes go ahead:</p>
 <div class="highlight"><pre><span></span><code><span class="w">      </span><span class="nt">guarded_writes</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
 <p>Vornik cannot check that statement. A server declared <code>broker_read_only</code> is never
@@ -4260,25 +4264,25 @@ agent administers, a mission's own turns get no MCP tool.)</p>
 is what lets a broker workflow skip the injection scan on its output. Leave it off for mail, web pages, tickets or
 anything else a stranger can write into.</p>
 <h2 id="throttling-tools-with-toolratelimits">Throttling tools with <code>toolRateLimits</code><a class="headerlink" href="#throttling-tools-with-toolratelimits" title="Permanent link">&para;</a></h2>
-<p>Some tools are expensive or sensitive — placing orders, scraping the web. Give
+<p>Some tools are expensive or sensitive — opening tickets, scraping the web. Give
 them an in-daemon ceiling so vornik degrades gracefully instead of leaning on
 the upstream server to push back. Add a <code>toolRateLimits</code> map to the <code>mcp</code>
 block:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">mcp</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">servers</span><span class="p">:</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"broker"</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"tracker"</span>
 <span class="w">      </span><span class="nt">transport</span><span class="p">:</span><span class="w"> </span><span class="s">"sse"</span>
 <span class="w">      </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="s">"http://127.0.0.1:7081/sse"</span>
-<span class="w">      </span><span class="nt">allowed_tools</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"get_quote"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"place_order"</span><span class="p p-Indicator">]</span>
+<span class="w">      </span><span class="nt">allowed_tools</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"get_issue"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"create_issue"</span><span class="p p-Indicator">]</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"scraper"</span>
 <span class="w">      </span><span class="nt">transport</span><span class="p">:</span><span class="w"> </span><span class="s">"stdio"</span>
 <span class="w">      </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="s">"/usr/local/bin/acme-scraper"</span>
 <span class="w">      </span><span class="nt">allowed_tools</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"web_fetch"</span><span class="p p-Indicator">]</span>
 <span class="w">  </span><span class="nt">toolRateLimits</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">broker.place_order</span><span class="p">:</span><span class="w">        </span><span class="c1"># most specific: this server's tool</span>
+<span class="w">    </span><span class="nt">tracker.create_issue</span><span class="p">:</span><span class="w">      </span><span class="c1"># most specific: this server's tool</span>
 <span class="w">      </span><span class="nt">rps</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
 <span class="w">      </span><span class="nt">burst</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
-<span class="w">    </span><span class="nt">broker.get_quote</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">tracker.get_issue</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">rps</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span>
 <span class="w">      </span><span class="nt">burst</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">40</span>
 <span class="w">    </span><span class="nt">web_fetch</span><span class="p">:</span><span class="w">                 </span><span class="c1"># server-agnostic: any tool named web_fetch</span>
@@ -4288,10 +4292,11 @@ block:</p>
 <p>Each entry is a token bucket with two integer fields, <strong><code>rps</code></strong> (steady
 sustained rate) and <strong><code>burst</code></strong> (the bucket size — how many calls can fire
 back-to-back before throttling kicks in). Both must be greater than zero for an
-entry to take effect; a zero or negative value disables it.</p>
+entry to take effect. Zero in either one disables the entry; a negative value is
+refused when the project loads.</p>
 <p>Keys are matched most-specific first:</p>
 <ol>
-<li><strong><code>server.tool</code></strong> (e.g. <code>broker.place_order</code>) — applies to that one tool on
+<li><strong><code>server.tool</code></strong> (e.g. <code>tracker.create_issue</code>) — applies to that one tool on
    that one server, with its own isolated bucket.</li>
 <li><strong><code>tool</code></strong> (e.g. <code>web_fetch</code>) — a server-agnostic ceiling for any tool of
    that name; entries that match this way share one bucket.</li>
@@ -4348,6 +4353,11 @@ fault:</p>
 <p>The same four states appear on the Control Plane → MCP tab, where <code>checking</code>
 renders as a neutral "checking…" badge. In <code>--json</code> output, a server that has
 never been probed simply has no <code>last_checked_at</code> field.</p>
+<p>For an <code>oauth</code> server the tab also shows the sign-in. <strong>sign-in cannot be read</strong> means
+that one is stored and Vornik cannot open it, usually because the installation's key
+(<code>store.key</code>) is missing or is a different one. Restore the key from a backup. Without a
+backup, choose <strong>Disconnect</strong> and connect the server again. The daemon log has the exact
+cause, and <code>vornikctl doctor</code> counts these sign-ins under <code>secret_store_key</code>.</p>
 <p><code>checking</code> covers the <em>first</em> probe only. Once a server has a verdict, a
 re-probe does not change what you see: the row keeps showing the previous result
 and the time it was taken, until the new probe lands and replaces it. So a

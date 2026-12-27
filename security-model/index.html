@@ -4084,7 +4084,7 @@
 
 
 <h1 id="security-model">Security model<a class="headerlink" href="#security-model" title="Permanent link">&para;</a></h1>
-<p><strong>Last reviewed:</strong> 24 December 2026, against <code>main</code>.</p>
+<p><strong>Last reviewed:</strong> 26 December 2026, against <code>main</code>.</p>
 <p><strong>In short:</strong> models run in locked-down containers and only propose. The
 daemon decides what takes effect, holds the credentials, and scans
 everything that leaves a container. Each control below says what it does
@@ -4244,6 +4244,12 @@ operator decided it needs, and a model sees only what reaches its container.</p>
   grants it to every project. A role's static environment, also operator
   configuration, reaches its containers the same way. See
   <a href="../guides/secrets/">Secrets</a>.</li>
+<li><strong>A record of who acted never holds the key.</strong> The audit trail and every
+  other record name a caller's key by its id, or by the first 16 digits of its
+  hash. Versions before 2027.1.0 stored some administrators' keys, or a few of
+  their characters; the upgrade replaces them in the database. <strong>Does not
+  cover:</strong> backups made before the upgrade, and the file of a project archived
+  through the API before 2026.5.8. Replace such a key.</li>
 <li><strong>On the way out,</strong> everything a container produces passes the secret scan
   before it is stored or shown (see <a href="#secrets">Secrets</a> below).</li>
 </ul>
@@ -4344,7 +4350,7 @@ operator decided it needs, and a model sees only what reaches its container.</p>
   instructions have the line <code>Questions a day: N</code> (1 to 3). Vornik then keeps the limit and shows the model its earlier questions with your answers at every turn. Likely secrets are removed from both. After
   the mission has read an outside source, both say that they may repeat its text, and
   addresses, mentions and commands in them are written so that a chat does not make them live. Its tasks
-stay in the project too, unless the project lists others in <code>missions.call_projects</code> (none
+  stay in the project too, unless the project lists others in <code>missions.call_projects</code> (none
 by default) and those accept its calls. A called task runs with its own project's rights
 and budget, counts toward the mission's tokens and stops with it, and what it read from
 outside counts for the caller. An MCP tool counts as a read only when
@@ -4376,6 +4382,9 @@ outside counts for the caller. An MCP tool counts as a read only when
   already written the answer: the mission gets your own paragraph, never the
   model's words, at most three times before you are asked again. A question
   to you says when it may repeat outside text. An administrator chooses for each mission which messages leave the console; no model can.
+  On Telegram a mission's messages, and the alerts about its jobs, go to the linked administrators among the people whom <code>telegram.allowed_users</code>
+  lets into the project. When none of them is a linked administrator, everybody that list lets in gets them, also people who may not
+  open the mission's page. When Vornik cannot read who is an administrator, it sends to nobody and tries a mission's message again; an alert about a job is not repeated, the job waits in the console. On Slack and by e-mail everybody who reads the configured channel or mailbox reads them.
   With "Needs you" switched off, a held write still waits, but only the console says so. <code>vornikctl mission show</code> and the mission's page list the
   sources; <code>vornikctl mission untaint</code> clears them and writes an admin-audit row.
   What it does not cover: taint review is off or advisory unless you set it to
@@ -4405,7 +4414,35 @@ outside counts for the caller. An MCP tool counts as a read only when
   working links, mentions, pictures, HTML or issue references.</li>
 <li><strong>Per-project scoping</strong> on every project resource. A project-scoped key
   that asks for another project's object gets "not found", not "forbidden",
-  so existence does not leak.</li>
+  so existence does not leak. Two kinds of address differ
+  on purpose and show no data. A webhook address says whether the
+  address or the signature is wrong. What a running step or a broker reports
+  (cost, tool calls, findings, trades) is accepted or refused differently when it names a task or
+  an order of another project than when it names one that does not exist.</li>
+<li><strong>A caller limited to projects cannot have a reminder sent to just any chat.</strong>
+  When a key or a session limited to projects creates a reminder through the
+  API, it must name one of its projects, and a person and a chat that
+  belong together: a chat linked to the caller's own account, or one in which
+  that person has talked with Vornik in that project. Chat turns prove this for as long as
+  they are kept (90 days by default). An administrator, and a key without a project
+  limit, can still name any chat.</li>
+<li><strong>A result goes only to a person who still has access.</strong> A finished task's notice, a
+  reminder and the result of a scheduled update ask again when they are sent: in a private
+  Telegram chat and a Slack direct message whether the person may use the project, in e-mail
+  whether the mailbox still admits the address. The allowlist of a Slack app or a
+  mailbox counts for its own project only. Without access nothing is sent, and a scheduled
+  update starts no task. A group or a shared channel has no one person to ask about, so it
+  still gets its messages. An administrator can
+  set a reminder under a name that is not a person of the channel. In a private Telegram chat
+  it still arrives only while the person of the chat has the project. Slack and e-mail cannot
+  tell whom the name means, so there it is sent.</li>
+<li><strong>A project-scoped key opens only the console pages that keep to its
+  projects.</strong> The pages that serve the whole installation (swarms, workflows,
+  the audit page, setup, project creation, the assistant's drafts and the MCP
+  server list) refuse it with "forbidden", for reading and for changes, in both
+  editions. A console page that nobody has listed for such keys is refused
+  too.
+  What it does not cover: a key without a project limit opens these pages.</li>
 <li><strong>A project user edits text through a project copy.</strong> A console user
   who is not an administrator reads the swarm and workflows their projects
   use, and nothing else: another project's definition answers "not found".
@@ -4420,6 +4457,26 @@ outside counts for the caller. An MCP tool counts as a read only when
   What it does not cover: a prompt can ask an agent to do anything its
   tools allow, so a project user who edits prompts directs their project's
   agents as fully as one who submits tasks.</li>
+<li><strong>A project's member does not decide whether the project exists or what it
+  is for.</strong> Archiving, restoring and deleting a project, on the console and
+  over REST, and saving its brief or starting its setup wizard on the
+  console need an administrator, or a managed instance's owner. A project's
+  own key is refused. Entering a missing secret on the project's setup page needs the
+  same people, because every project uses the value; a member sees which
+  secrets are missing and who enters them. Without sign-in, everybody who
+  reaches the installation is an administrator.</li>
+<li><strong>The repair chat ("Help me fix this") changes the installation only for an
+  administrator.</strong> The server decides by the action, whatever the chat is about.
+  Changing a setting, turning a feature on and undoing either need an
+  administrator; a managed instance's owner is refused, as on every other page
+  for the daemon's configuration. Entering a secret needs an administrator or
+  that owner, because every project uses the value. Whoever has the project may
+  retry its task and check its own integrations. A refused person still sees what
+  was proposed, and who can do it. A chat belongs to the person who opened it.
+  The card shows the setting and its new value before the click, and a setting
+  is changed only after the person ticks that it changes the whole installation.
+  What it does not cover: the chat's text goes to the configured model, and an
+  administrator can apply a bad proposal.</li>
 <li><strong>A companion call ticket is one tool call.</strong> A companion key can mint a
   ticket (<code>call_ticket</code>) that stands for it for one <code>delegate</code> call, once,
   within 5 minutes; a key holds at most 10 unused. A ticket reaches only the
@@ -4525,7 +4582,9 @@ outside counts for the caller. An MCP tool counts as a read only when
       cannot reach the instance's private network. The key is sealed in the
       credential store and never shown again. Each change is audited with
       the provider's host, never the key, and takes effect at the restart
-      the hosting service performs.</p>
+      the hosting service performs;
+    - archiving, restoring and deleting the instance's projects, saving a
+      project's brief and starting its setup wizard.</p>
 <div class="highlight"><pre><span></span><code>The console pages that show the daemon's configuration, its MCP server
 catalog, admin keys or accounts stay closed to the owner, even for
 reading.
@@ -4620,7 +4679,11 @@ reading.
   renewed, and each hold and release writes an admin-audit row.</li>
 <li><strong>Rollback.</strong> A failed start rolls back by itself. Once the new
   version has started, the upgrade is final, because it may already
-  have accepted writes.</li>
+  have accepted writes. What a rollback restores is in
+  <code>/var/lib/vornik-upgrade</code> (since 2027.1.0), which only root can change.
+  The upgrade refuses the folder when a link or another user's rights
+  make that untrue, and uses nothing from the folder of earlier versions,
+  which was inside the service user's.</li>
 <li><strong>A newer database is refused.</strong> A daemon refuses to start on a
   database a newer release migrated, so an older binary never runs
   against a schema it does not know.</li>
@@ -4632,7 +4695,20 @@ reading.
     is restorable, so <code>retention.backup_dir</code> holds that key in each of the
     newest <code>retention.backup_keep</code> archives (7 by default); keep the
     directory as private as the secret store. A restore writes secrets only into the
-    directory provisioning created and never through a link inside it.</li>
+    directory provisioning created and never through a link inside it.
+    <strong>Links left by an agent.</strong> An agent can write in its workspace, so
+    neither <code>vornikctl backup</code> nor <code>vornikctl restore</code> follows a link below the
+    workspaces folder or the folder with the results. A backup leaves links
+    out, also when a file is swapped for a link while it runs. A restore
+    replaces a link that stands where the archive has a folder or a file, and
+    does not touch what the link points to.
+    <strong>An archive that somebody changed.</strong> A restore runs <code>psql</code> in its
+    restricted mode, so a dump cannot run commands on the machine; its SQL still
+    has the rights of the daemon's database user. A <code>psql</code> without that mode
+    (before 13.22, 14.19, 15.14, 16.10 or 17.6) is refused.
+    <strong>Run as root</strong>, both commands do not trust the service user: they use a
+    data folder only when that user cannot point it at another place, and give
+    nothing from the env files beside the config to the programs they start.</li>
 <li><strong>The owner export:</strong><ul>
 <li><strong>Contents.</strong> It leaves out the secrets, redacts the configuration,
   and drops the rows of every table holding keys, tokens or sessions.
@@ -4664,6 +4740,11 @@ reading.
   Outlook published calendar, an iCloud public calendar) anywhere in a
   project's files is refused until it moves into a secret; other providers'
   feed URLs are not recognised.</li>
+<li><code>config_assistant.paused: true</code> takes effect on a configuration reload, without a
+  restart: new requests are refused before any model call. A request already running is
+  not applied automatically and asks no consultant any more. <strong>Does not cover:</strong> its own
+  model calls, which end as usual, and its proposal, which is still filed for a person;
+  and an automatic apply that has already begun, which finishes.</li>
 <li><strong>One daemon writes configuration.</strong> Interactive writers (setup, key
   rotation, the console's edit pages, workflow proposals) change files only
   on the daemon that holds the config-writer lease; another daemon answers
@@ -4696,14 +4777,49 @@ reading.
   name of the API key, which their keys page already lists. The name is looked up
   when the page is read, never stored in the task, and a closed account reads "a
   removed person". An issue's or webhook's author is not shown.</li>
+<li><strong>What one key or account used and spent is shown to administrators only</strong>
+  (since 2027.1.0): the rows of the Adoption and Spend pages, and what a
+  companion key spent on the project's Keys page, in <code>GET /api/v1/companion/keys</code>
+  and in the answer to a change of its cap. A managed instance's owner counts as
+  an administrator here; an agent's key never does. Any other member of the
+  project sees the project's totals and the rows of their own keys and account.
+  When the accounts cannot be read, rows are left out, not shown.
+  <strong>Does not cover:</strong> where sign-in is off, everyone sees every row; the list of
+  a project's keys still shows each key's name, who made it and when it was last
+  used to every member; and in a project of two a total tells one what the other
+  used.</li>
 <li>Chat channels have sender allowlists that fail closed when empty (a Slack
-  direct message is gated by the sender list, not the channel list).</li>
+  direct message is gated by the sender list, not the channel list).
+  A linked account that was given no project, or lost its access, is refused
+  there too, unless the allowlist names the person. <code>identity.channel_compat:
+  strict</code> closes that way in (since 2027.1.0): only a linked account with access is
+  admitted, on Telegram and Slack, also while the accounts cannot be read. It is not
+  the default; <code>vornikctl doctor</code> counts the people whom an allowlist admits although
+  their account has no access. A code that links a chat to an account works once and
+  lives ten minutes by default, never longer than an hour, whatever
+  <code>identity.link_code_ttl</code> says. In Slack, where each app
+  serves one project, the account must have that project.</li>
 <li><strong>Non-operators see scrubbed task text.</strong> Task errors, status text, input
   prompts and output excerpts reaching a chat user who is not an
   admin-linked operator in a private chat are passed through a scrubber that
   withholds secret-bearing lines and replaces e-mail addresses, home paths,
   IP addresses and the host name. The same rule applies to the chat model's
   status tools.</li>
+<li><strong>In chat, access to every project must be written down.</strong> A person's list
+  names projects or has <code>*</code>; an empty or missing list opens none, and the bot
+  says so. When the assistant writes by itself after a task, it has the access
+  of the person in a private chat, and in a group only the project of that task.</li>
+<li><strong>The project of a Telegram chat is checked before anything uses it</strong>: a message, a file or a
+  command, also after a restart. In a group, a person without that project is refused without its name,
+  and nothing changes for the others. A stored conversation of Slack, e-mail or GitHub is
+  given only to the project it was held in. Not covered: a conversation saved with <code>/save</code> can be loaded
+  by anybody who may use the chat's present project.</li>
+<li><strong>Telegram alerts about a project go only to people who reach it</strong> (since 2027.1.0):
+  a web write that waits, with a picture of the filled form, a proposed write that waits,
+  and a site that blocked the scraper. The entry in <code>telegram.allowed_users</code> must name the
+  project or have <code>*</code>; with <code>channel_compat: strict</code> the linked account must have the
+  project. <strong>Does not cover:</strong> a mission's messages and the alerts about its jobs, which
+  have their own rule (see Missions above), and the pictures in chats that got them earlier.</li>
 <li><strong>Files and the health check in Telegram.</strong> <code>/files</code> sends a task's result files to whoever may
   access the project, in their private chat only; the right is checked at the list and again at
   the tap. The file goes through Telegram's servers and stays in the chat, also after the right ends.
@@ -4713,9 +4829,13 @@ reading.
 <li>Every AI-generated chat reply carries the EU AI Act Art 50(1) disclosure
   for its channel; a turn whose disclosure cannot be delivered is refused.</li>
 <li><strong>The web chat shows exchanges, never tool results.</strong> A reply runs in the
-  background, bound to the browser session that asked (its chat cookie and
-  whether it is an operator view) and to the project: another browser, view
-  or project asking for that reply gets "not found". The page renders model
+  background, bound to the one who asked (the chat cookie, the signed-in person
+  and whether it is an operator view) and to the project: another browser,
+  person, view or project asking for that reply gets "not found". A chat belongs
+  to the person too: the next person on the same browser does not see it, and
+  signing out ends it. It also belongs to one project: no other project's page
+  shows it and no other project's model reads it. It is deleted 30 days after its
+  last message or task update, and with its project. The page renders model
   text only through the server's escaping and a markdown renderer that
   drops raw HTML; the deploy gate waits for a running reply.</li>
 </ul>
@@ -4733,6 +4853,21 @@ reading.
 <li>An approval binds to the hash of the exact arguments shown, computed over
   a canonical form that refuses duplicate keys, so the approver cannot be
   shown one thing and approve another. Choice cards accept only a choice.</li>
+<li><strong>Resuming a paused task approves nothing.</strong> A task that waited for an approval
+  step or for a review of outside sources waits for it again. An approval step has no
+  separate approver: whoever may work on the project can approve it, in the task's live
+  view or with <code>POST /api/v1/executions/&lt;execution&gt;/resume</code>. An agent's key cannot.
+  The call can name the step the person saw in <code>step_id</code>; it is refused with 409 when
+  another step waits. The live view always names it. A client that does not can approve
+  the next step with a repeated call. The approval is recorded with the step and the
+  account or key that gave it; with a Telegram button, the Telegram user.</li>
+<li>An approval in the console or over REST is recorded under the account that
+  signed in or the key that was used, never under a name the request gives. The
+  same holds for who proposed a change over REST, and nobody approves a proposal
+  recorded under their own name. With sign-in, a proposal whose author
+  is not known cannot be approved, only rejected. What this does not cover: a person who has both
+  an account and a key counts as two. Without sign-in everybody has one shared
+  name, and records from before 2027.1.0 keep the shared name they were given.</li>
 <li>An approved change that fails to apply for a reason that may pass (a busy
   project, for example) is retried at most 60 times, about an hour. It is then
   recorded as failed, and the requester is told, so a request never waits
@@ -4779,9 +4914,13 @@ reading.
     <code>skill_fetch</code>, <code>current_time</code>, <code>tool_result_read</code> and <code>tool_search</code>. They
     only read.</li>
 <li>The lists do not restrict the chat assistant or missions, which are not
-    roles. Narrow those with <code>allowed_tools</code> on the server.</li>
+    roles. Narrow those with <code>allowed_tools</code> on the server. An empty
+    <code>allowed_tools</code> allows every tool of the server. Since 2027.1.0 the console's
+    project form keeps the list while the server cannot be reached, and refuses
+    "selected only" with no tool selected; before, both saved an empty list.</li>
 <li><code>vornikctl doctor</code> (<code>project_tool_list</code>) and the daemon's log name the
-    projects whose list takes tools from their roles. Before 2027.1.0 the
+    projects whose list takes tools from their roles, and every list that names
+    something that is no built-in tool. Before 2027.1.0 the
     project's list was recorded and not enforced.</li>
 <li><strong>Per-task credentials.</strong> Each task step gets its own short-lived,
   project-bound key. If minting it fails, the step is refused; it never falls
@@ -4800,7 +4939,7 @@ reading.
   runs it only after it listed that user's containers and none was live. A
   container that starts right after the list can still be stopped.</li>
 <li>Inputs are staged only from the task's own project (the <code>files</code> of a
-<code>call_project</code> step are copied into the called project first); outputs are harvested
+  <code>call_project</code> step are copied into the called project first); outputs are harvested
   through one pinned directory handle, so a running agent cannot swap files
   under the daemon. Symlinks that leave the workspace are refused. The read
   tools (<code>file_read</code>, <code>read_many_files</code>) open through the workspace root and
@@ -4884,8 +5023,12 @@ reading.
 </ul>
 <p><code>judge</code> holds the same writes, and a second model decides each one instead of
   you. It reads what you wrote (the charter and your messages, the project and its
-  workflow, a task you started yourself), the outside text the task has read, and
-  the whole write. It allows the write, or refuses it, or cannot tell; then
+  workflow, the prompt of a task you started), the outside text the task has read, and
+  the whole write. "You" is somebody who may approve a held write: an administrator's
+  session or key, or anybody while sign-in is off. Three things are shown to the judge
+  as outside text and cannot justify a write: the prompt of a task that a project's key
+  or a project's member started, the description of a project's own workflow copy, which
+  its members may edit, and the descriptions an assistant wrote. It allows the write, or refuses it, or cannot tell; then
   <code>enforce</code> applies. Anything that breaks counts as "cannot tell". The agent hears
   one of four fixed reasons, never the judge's own words. You see every decision
   with <code>vornikctl mission show</code>, on the mission's page and on the task page. What to know before you use it:
@@ -4942,8 +5085,14 @@ reading.
 <li>A secret detector (known token shapes plus an entropy heuristic) runs at
   every persistence and display boundary: task results, tool audit,
   container logs, artifacts, transcripts, chat notices and memory.
+  The known shapes include Telegram bot tokens and Vornik's own API keys. A private key
+  is removed from its first line to its last, and two findings that overlap are
+  removed as one, so no part of a credential inside another stays.
+  An unlabelled AWS secret key glued into 200 or more characters of base64, such as an
+  embedded picture, is not recognised as one.
   Credential-shaped findings are redacted; inbound webhooks with a secret are
-  blocked. Heuristic findings are counted but no longer rewrite stored
+  blocked. The signed AI mark that Vornik puts on what it posts is no secret,
+  so it may come back in a webhook. Heuristic findings are counted but no longer rewrite stored
   artifacts, because they produced no true positives in production.</li>
 <li>Results are validated before redaction, so redaction cannot corrupt a
   result into a schema failure; everything stored or forwarded is the
@@ -4954,14 +5103,22 @@ reading.
 <li><strong>Memory recall queries are scanned before they are stored.</strong> The recall
   audit keeps the query text in its redacted form.</li>
 <li><code>vornikctl secrets scan-history</code> rescans stored history (tool audit, step
-  prompts, transcripts, task messages) and redacts what it finds.</li>
+  prompts, transcripts, task messages). With <code>--apply</code> it redacts what it finds.
+  Such a run is recorded in the audit trail, also when it is stopped early or fails;
+  the record then says that it is incomplete. <strong>Does not cover:</strong> a run that is
+  killed at once (<code>kill -9</code>, or a second Ctrl-C).</li>
 <li>Credentials an assistant provides are sealed at rest with a key file the
   operator must back up; the doctor checks that the key opens them.</li>
 <li><strong>One kind of password is delivered on purpose.</strong> When the operator maps a
   tool in <code>secrets.tool_credentials</code>, the viewing password that tool issues is
-  sealed at rest and sent to the private chats that watch the task. A group
-  gets a link to the task page instead. A value shaped like a known API key is
-  never carried. A mapped name covers whole name parts only, so a look-alike
+  sealed at rest and sent to the private Telegram chats that watch the task,
+  or to the Slack direct message that asked for it. When the notice is sent,
+  Vornik checks again that this person may read the project; somebody who lost
+  access meanwhile gets no notice. A group or channel
+  gets a link to the task page instead. A person who asks for it later in a
+  private Telegram chat gets it when they may access the task's project. The
+  chat model never sees it: the daemon puts it in when it sends the answer, and
+  never inside a link. A value shaped like a known API key is never carried. A mapped name covers whole name parts only, so a look-alike
   tool is not covered.</li>
 <li>Operator credentials (values the configuration references as
   <code>secret://NAME</code>, Enterprise Edition only) are sealed the same way. They are written from the
@@ -5306,7 +5463,7 @@ reading.
   refused. A key never receives another namespace's events. Each POST
   carries ids and closed states, has a 10-second timeout, refuses
   redirects and dials through the same address guard as other pushes.
-  With the retention sweeper on, events are kept 7 days, and a stored push
+  Whether the retention sweeper is on or off, events are kept 7 days, and a stored push
   target and its bearer token are deleted 7 days after no push can still
   use them.
 - <strong>A person can preview a workflow before approving it.</strong> The preview is one
@@ -5350,28 +5507,67 @@ reading.
 <li><strong>Data-subject rights</strong>: a register of whom a record concerns,
   identity-verified access and portability reports, erasure with a preview,
   and a breach ledger with the 72-hour clock.</li>
+<li><strong>What is found without a link.</strong> The access report, the erasure and the restriction find the person's own
+    chat messages and messages in tasks, the stored conversations their chats belong to, and the assistant's notes about them, by
+    the accounts, keys and chat identities recorded for the person. <strong>Does not cover:</strong> an identity
+    nobody recorded, a message written without a sign-in, calls of programs to the model endpoint, and what
+    other people wrote about the person. Those need a search and a link; the reports say so.</li>
 <li><strong>Erasure.</strong> Exclusive records are deleted. Records that also concern
     other people are redacted, not destroyed, and re-embedded.</li>
+<li><strong>Files.</strong> Erasure, retention and project deletion delete a stored file on
+    the disk or in the S3 bucket. If that fails, an erasure fails and says so,
+    retention keeps the record and tries again, and a project deletion names
+    what is left. They delete only inside the artifact folders and the e-mail
+    attachment folder a project names. <strong>Does not cover:</strong> old versions in a
+    bucket with versioning, backups, and files that versions before 2027.1.0
+    left in a bucket (<a href="../guides/storage-and-retention/">how to find them</a>).</li>
+<li><strong>Restriction.</strong> While a person's data is restricted (Art 18), retention keeps
+    the records linked to them, and a project that has such records is deleted
+    only after an administrator, or a managed instance's owner, confirms; the audit log
+    names who. The memory clean-up commands that choose records by a rule keep them too.
+    The assistant does not use an earlier conversation with the person; in a group chat in
+    which they wrote, for nobody in it.
+    <strong>Does not cover:</strong> copies without a link, for example in the prompts of a task,
+    and memory that an operator deletes by name, scope or project.</li>
 <li><strong>The person's account.</strong> Its name is replaced with "Erased account" once
     no sign-in is left. The account row stays, because tasks and audit records
     refer to it. While a sign-in is left the name stays, and the plan and the
     report say so.</li>
 <li><strong>Shared transcripts.</strong> In a multi-person conversation, the messages the
     person wrote are replaced by a dated removal note under a pseudonym.
-    Their known identifiers are masked in everyone else's messages and in
+    Their recorded name and identifiers are masked in everyone else's messages and in
     the instructions of tasks those messages started. No model rewrites
     anyone's words. What remains of the person in others' messages is kept
     only on a ground the operator assesses and records for each request.</li>
 <li><strong>Chat channels.</strong> A channel's stored conversation is deleted or masked
     the same way, and deleted in full where the channel does not record who
-    wrote each message. Every daemon node checks a version on the stored row
-    before serving its cached copy, and saves only over the version it read,
+    wrote each message. One exception: in a chat that the records show to be
+    another person's private one, the person is masked and no message is
+    deleted. Every daemon node checks a version on the stored row before serving its cached copy, and saves only over the version it read,
     so an erased conversation is neither served from memory nor written
     back.</li>
 <li><strong>Deferred, not claimed.</strong> A record a running task still uses, a
-    conversation that keeps changing during the erasure, and a session held
-    only in memory (single-process installs) are deferred. The request is
+    conversation that keeps changing during the erasure, an active mission,
+    and a session held only in memory (single-process installs) are deferred. The request is
     then reported as not fully actioned, not marked done.</li>
+<li><strong>What the person started.</strong> Their reminders, sign-in sessions, link codes
+    and personal access group are deleted. In the tasks and missions they
+    started, results and prompts included, their recorded name and identifiers
+    are masked: the record stays, because other people work with it. A web chat
+    is erased only when it is the person's own; in another person's they are
+    masked and no message is removed. The sign-ins of assistants and services
+    that belong to their account go once the account has no sign-in left. Vornik does not
+    withdraw the access at the service: do that there.</li>
+<li><strong>What names the person and belongs to nobody.</strong> Setup conversations, texts
+    held back from memory, labels of paired devices and the author of a skill
+    are masked wherever they name them.</li>
+<li><strong>Does not cover:</strong> tasks and missions of other people that name the
+    person, which are not searched; account, key and chat ids in task, mission
+    and usage records; the texts of skills and learned rules; the names of code
+    repositories; the daemon's log; and the list of allowed users in the
+    configuration. A setup conversation in use during the erasure can store the old text
+    again: run the erasure when nobody uses one. An API key is not revoked: revoke it. The erasure report
+    names every kind of record that stays, with its reason.</li>
 <li><strong>AI Act Art 5</strong>: the vision agent refuses identification, emotion
   inference and inference of sensitive characteristics.</li>
 </ul>

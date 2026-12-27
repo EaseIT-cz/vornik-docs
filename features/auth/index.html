@@ -3623,6 +3623,12 @@ vornikctl<span class="w"> </span>key<span class="w"> </span>revoke<span class="w
 <p>A per-project key can't be repointed at another project by a request header — its
 project is fixed at creation, which is what makes it safe to hand to an external
 caller.</p>
+<p><strong>A key that is assigned to an account is also that person's console login.</strong>
+"Sign in with an API key" opens a session with the account's role and projects,
+not the key's. So a key limited to one project that is assigned to an
+administrator opens an administrator's session. A request sent with the key
+itself keeps to the key's project. Never hand out a key that is assigned to an
+account.</p>
 <h2 id="roles-groups-and-project-scope">Roles, groups, and project scope<a class="headerlink" href="#roles-groups-and-project-scope" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart LR
     subgraph creds["A credential"]
@@ -3637,7 +3643,7 @@ caller.</p>
     creds --&gt; chain["Identity resolver&lt;br/&gt;HTTP: ordered backend chain,&lt;br/&gt;first match wins, fails closed"]
     chain --&gt; principal["Principal&lt;br/&gt;a role and a set of projects"]
     groups["Groups&lt;br/&gt;each a role and projects"] --&gt; principal
-    owner["A key's owner&lt;br/&gt;narrows, never widens"] --&gt; principal
+    owner["A key's owner, on a request sent with the key&lt;br/&gt;narrows, never widens"] --&gt; principal
     principal --&gt; guard{"Project scope guard"}
     guard --&gt;|"allowed project"| ok["Request served"]
     guard --&gt;|"anything else"| no["403, or 404 for a hidden admin surface"]</code></pre>

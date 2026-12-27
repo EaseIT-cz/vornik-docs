@@ -3546,12 +3546,24 @@
 There are three distinct gates: one inside a workflow, one at the point an
 autonomous task is created, and one, off by default, before a task that has read
 text from outside opens a pull or merge request. An agent can also stop and ask you a
-question mid-run. All of them surface in one place: the operator <strong>Inbox</strong>.</p>
+question mid-run. All of them surface in the operator <strong>Inbox</strong>, except an approval step
+inside a workflow: you find that one in the task's live view.</p>
 <h2 id="approval-steps-in-a-workflow">Approval steps in a workflow<a class="headerlink" href="#approval-steps-in-a-workflow" title="Permanent link">&para;</a></h2>
 <p>A workflow can include an <code>approval</code> step. When an execution reaches it, the run
-<strong>pauses</strong> and the task enters an <em>awaiting-approval</em> state — no agent runs, and
+<strong>pauses</strong> and the task shows as <em>pending</em>: no agent runs, and
 the workflow will not advance until you approve. It also won't auto-resume on a
 daemon restart: an approval pause is deliberately a human decision.</p>
+<p>To approve, open the task's live view (<strong>Watch live</strong>) and press <strong>Resume</strong> there, or
+call <code>POST /api/v1/executions/&lt;execution&gt;/resume</code>. To reject, cancel the task.</p>
+<p>A workflow can have several approval steps. Send the one you decided on in the body of
+the call, <code>{"step_id": "review"}</code>. If the run waits at another step by then, the answer
+is 409 and nothing is approved. Without <code>step_id</code>, the call approves whichever step waits, so a
+repeated call can approve the next one. The live view always sends the step it shows.</p>
+<p>A workflow can also come back to the same approval step. Add <code>waiting_since</code>, the time that the
+live stream's <code>paused</code> event names: <code>{"step_id": "review", "waiting_since": "2027-01-01T08:00:00Z"}</code>.
+If the step waits again since another time, the answer is 409. The live view sends the time too. Without <code>step_id</code>, the answer is 400.</p>
+<p><strong>Resume</strong> on the task's own page and <code>vornikctl task resume</code> do something else: they
+end a pause. A task that you paused while it waited for an approval waits for it again.</p>
 <p>Declare it like any other step:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">steps</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">build</span><span class="p">:</span>
@@ -3605,10 +3617,30 @@ open question waits for your answer. Reply from the CLI:</p>
 vornikctl<span class="w"> </span>task<span class="w"> </span>answer<span class="w"> </span>&lt;taskId&gt;<span class="w"> </span>--project<span class="w"> </span>my-project<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--checkpoint<span class="w"> </span>&lt;checkpointId&gt;<span class="w"> </span>--content<span class="w"> </span><span class="s2">"Use the staging bucket, not prod."</span>
 </code></pre></div>
+<p>A task that has used up its own budget asks too. To raise it, give the new amount with
+the answer: in the field beside the question, or with <code>--choice increase --budget-usd 5</code>.
+It has to be higher than the budget now, and only an administrator can raise it. A task
+of a project that has reached its <a href="../cost-and-caching/#hard-spend-caps">hard spend cap</a>
+asks whether to resume, once there is money again, or to cancel. It does not go on by
+itself when the next day begins: somebody has to answer. This needs the agent image of
+the same release. With an older image, a step whose budget runs out just as the model
+answers counts as failed.</p>
+<p>When a step fails, the agent asks what to do next, and one of the options is
+<strong>abort</strong>. It ends the task as cancelled and nothing runs again. Text that you
+add is kept as the reason. In Telegram, Slack or a companion you can also type
+<code>abort</code>, or <code>abort: wrong month</code>. A task that waited for the aborted one is
+cancelled too, unless its other subtasks all completed or its workflow accepts
+partial results. A question has no time limit: the task waits until somebody answers.</p>
 <p>You can also steer a running task with <code>vornikctl task directive</code>, pause/resume
-it, or amend its brief — see the <a href="../../reference/vornikctl/">vornikctl reference</a>.</p>
-<p>Every answer, directive, amendment and closure is recorded under the account
-or API key that sent it. The <code>--author</code> flag adds a display label only. It is
+it, or amend its brief — see the <a href="../../reference/vornikctl/">vornikctl reference</a>.
+A paused run goes on at the step it stopped in; finished steps do not run again. A
+task that waited for your answer or for its subtasks goes back to waiting. A new
+brief starts the task over.</p>
+<p>Every answer, directive, amendment and closure, and every approval, rejection, pause
+and resume in the console or over the API, is recorded under the account or API key
+that sent it. The approval of a workflow step names the step.
+An approval or a rejection with a Telegram button is recorded under the
+Telegram user. The <code>--author</code> flag adds a display label only. It is
 stored as client-supplied and never replaces the recorded author.</p>
 <h2 id="how-youre-notified">How you're notified<a class="headerlink" href="#how-youre-notified" title="Permanent link">&para;</a></h2>
 <p>When a task needs you (approval or input), vornik pushes a steering

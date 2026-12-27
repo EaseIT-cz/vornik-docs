@@ -3564,8 +3564,7 @@ confidence-scored <strong>instincts</strong> — "in situation T, action A held 
 makes those instincts available as <em>evidence</em> to the parts of vornik that
 decide how the next task runs.</p>
 <p>The defining rule: <strong>instincts are advisory. Nothing mutates silently.</strong> An
-instinct can raise the confidence of a workflow proposal an operator is already
-reviewing, or surface a remediation hint on a failed task — but it never edits a
+instinct can surface a remediation hint on a failed task — but it never edits a
 prompt, swaps a model, deletes a memory, or promotes a workflow on its own.
 Every behaviour-affecting decision still passes through the same operator and
 review gates it always did. With the layer disabled (the default), behaviour is
@@ -3611,18 +3610,13 @@ states as the evidence accumulates:</p>
 </table>
 <p>These thresholds are tunable (see <a href="#configuration">Configuration</a>).</p>
 <h2 id="what-consumes-instincts">What consumes instincts<a class="headerlink" href="#what-consumes-instincts" title="Permanent link">&para;</a></h2>
-<p>Four consumers read instincts, each independently switchable and each strictly
+<p>These consumers read instincts, each independently switchable and each strictly
 advisory:</p>
 <ul>
 <li><strong>Failure-class playbooks</strong> — when a task fails, high-confidence remediation
   instincts for that failure class are surfaced on the task's detail page and
   offered to the lead as recovery <em>context</em>. The operator's recovery-approval
   gate is unchanged.</li>
-<li><strong>Architect evidence priors</strong> — when the workflow architect proposes a change,
-  matching instincts act as priors. They can only nudge the proposal's
-  confidence <em>up</em> toward the strongest supporting evidence (never above what the
-  model itself reported, never widening the edit's scope); a rejected proposal is
-  written back as contrary evidence.</li>
 <li><strong>Memory hygiene</strong> — instincts suggest which memory scopes to boost and which
   chunks are prune candidates. The consolidation sweeper <em>surfaces</em> these; it
   never deletes on their say-so, and firewall-sensitive chunks are screened out.</li>
@@ -3710,9 +3704,10 @@ on the task detail page. All admin surfaces require an admin-scoped key.</p>
 </tr>
 </tbody>
 </table>
-<p>The four consumers are toggled under <code>instinct.consumers</code>:
-<code>failure_playbooks</code>, <code>architect_priors</code>, <code>memory_hygiene</code>,
-<code>application_feedback</code>, and <code>tool_budget</code>. The optional auto-apply mode lives
+<p>The consumers are toggled under <code>instinct.consumers</code>:
+<code>failure_playbooks</code>, <code>memory_hygiene</code>, <code>application_feedback</code> and <code>tool_budget</code>.
+The key <code>architect_priors</code> has no effect today: the workflow architect does not read
+instincts. The optional auto-apply mode lives
 under <code>instinct.consumers.auto_apply</code> (<code>enabled</code>, <code>min_confidence</code>,
 <code>allowed_error_classes</code>).</p>
 
