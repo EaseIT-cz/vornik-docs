@@ -4691,6 +4691,11 @@ reading.
   against a schema it does not know.</li>
 </ul>
 </li>
+<li><strong>The data folder.</strong> Since 2027.1.0 a new install keeps the machine's other
+    accounts out of it: <code>/var/lib/vornik</code> and <code>~/.local/share/vornik</code> are created
+    0750, a new SQLite database 0600. The files below the folder are 0644, so the
+    folder is what protects them. An existing <code>~/.local/share/vornik</code> or database
+    keeps its mode; close it with <code>chmod 750 ~/.local/share/vornik</code>.</li>
 <li><strong>Backups.</strong> Every backup archive is readable by its owner only. A
     <em>restorable</em> backup also carries the secret store's key; it is as
     sensitive as the secrets. The daily scheduled backup (since 2026.12.7)
@@ -4895,6 +4900,12 @@ reading.
   <code>no-new-privileges</code>, a non-root user, and labels for discovery and reaping.
   Only the pinned agent image may be started. The scripts that drive the
   container are owned by root, so an agent cannot rewrite them.</li>
+<li><strong>A worker in a container</strong> (a cluster from the compose file or the Helm
+  chart) must be privileged, because it runs Podman inside. Agents keep the
+  limits above: an agent's user is not root in its own container and has no
+  capabilities. But the worker's container does not protect its host: on
+  Kubernetes, give workers their own nodes. On a single machine, the install
+  on the host needs no privileged container.</li>
 <li><strong>Read-only root and a PID limit</strong> (<code>runtime.agent_read_only_root</code>,
   <code>runtime.agent_pids_limit</code>; off by default, always on in managed hosting).
   With the read-only root, an agent writes only its mounts, <code>/tmp</code>, <code>/var/tmp</code>

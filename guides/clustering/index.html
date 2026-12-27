@@ -1664,6 +1664,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Reference topology">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#one-address-for-the-console" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One address for the console
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-an-agent-reaches-the-model-and-its-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How an agent reaches the model and its tools
+      
+    </span>
+  </a>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3583,6 +3611,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Reference topology">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#one-address-for-the-console" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One address for the console
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-an-agent-reaches-the-model-and-its-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How an agent reaches the model and its tools
+      
+    </span>
+  </a>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3732,7 +3788,7 @@
 <h1 id="clustering-and-the-dmz-webhook-relay">Clustering and the DMZ Webhook Relay<a class="headerlink" href="#clustering-and-the-dmz-webhook-relay" title="Permanent link">&para;</a></h1>
 <div class="admonition abstract">
 <p class="admonition-title">Enterprise Edition</p>
-<p>Clustering is part of the <strong>Enterprise Edition</strong> — a proprietary overlay on the open-source core. The <code>vornikctl cluster</code> verbs ship in the Enterprise binary only; the Community build has no cluster subcommand. See <a href="../../editions/">Editions</a> for the full Community vs Enterprise matrix.</p>
+<p>Clustering is part of the <strong>Enterprise Edition</strong> — a proprietary overlay on the open-source core. <code>vornikctl cluster status</code> answers only against an Enterprise daemon. See <a href="../../editions/">Editions</a> for the full Community vs Enterprise matrix.</p>
 </div>
 <p>vornik runs as a single all-in-one daemon by default, and that is the right
 shape for almost every deployment. When you need to scale execution
@@ -3826,11 +3882,13 @@ its only route inward is the mutual-TLS relay.</p>
 
     subgraph trusted["Trusted network"]
         ui["ui node(s)&lt;br/&gt;profile: ui"]
-        wk["worker node(s)&lt;br/&gt;profile: worker&lt;br/&gt;relay ingress listener"]
+        wk["worker node(s)&lt;br/&gt;profile: worker, serve_ui: true&lt;br/&gt;relay ingress listener"]
         pg[(Database&lt;br/&gt;+ object store)]
     end
 
-    users[Operators / browsers] --&gt; ui
+    users[Operators / browsers] --&gt; lb[Load balancer]
+    lb --&gt;|"/"| ui
+    lb --&gt;|"/api, /ui/tasks, /ui/executions"| wk
     prov --&gt;|"POST /api/v1/webhooks/…"| wh
     wh --&gt;|"verified event over mTLS"| wk
     wh -.-&gt;|"by-proxy heartbeat over mTLS"| wk
@@ -3840,6 +3898,64 @@ its only route inward is the mutual-TLS relay.</p>
 forwards the verified payload over mutual-TLS to the job tier, which re-creates
 the task. Because the DMZ node holds no database, it reports its liveness
 <strong>by proxy</strong> over the same secured channel.</p>
+<h3 id="one-address-for-the-console">One address for the console<a class="headerlink" href="#one-address-for-the-console" title="Permanent link">&para;</a></h3>
+<p>A <code>ui</code> node has no API and runs no task. The live pages, set-up, the project
+wizard and assistant keys call <code>/api/</code>, and only a worker can pause, resume or
+retry a task. So give the browser one address and route by path:</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Node</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/api</code>, <code>/v1</code>, <code>/a2a</code>, <code>/.well-known/agent.json</code></td>
+<td>worker</td>
+</tr>
+<tr>
+<td><code>/ui/tasks</code>, <code>/ui/executions</code></td>
+<td>worker, with <code>node.serve_ui: true</code></td>
+</tr>
+<tr>
+<td>everything else (<code>/ui</code>, <code>/auth</code>)</td>
+<td>ui</td>
+</tr>
+</tbody>
+</table>
+<p>A sign-in is valid on every node, because sessions are in the database. The
+ingress of the Helm chart has these routes. With the compose file, put a reverse
+proxy in front, or open the console of the worker.</p>
+<hr />
+<h2 id="how-an-agent-reaches-the-model-and-its-tools">How an agent reaches the model and its tools<a class="headerlink" href="#how-an-agent-reaches-the-model-and-its-tools" title="Permanent link">&para;</a></h2>
+<p>Agents run in containers that the worker starts with its own Podman. On Kubernetes too: they live inside the worker's
+pod, which is privileged for that reason, and are not pods of their own.</p>
+<p>An agent talks only to the daemon of its worker, with a key made for its task. The daemon passes model calls, MCP
+tool calls and calls to your APIs on and adds the real credentials, which the agent never gets.</p>
+<table>
+<thead>
+<tr>
+<th><code>network</code> of the role</th>
+<th>The way to the daemon</th>
+<th>Internet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>daemon-only</code></td>
+<td>A Unix socket (<code>server.unix_socket</code>), mounted into the agent's container</td>
+<td>None</td>
+</tr>
+<tr>
+<td><code>egress</code></td>
+<td>TCP, <code>host.containers.internal:8080</code>, which is the worker</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>The Helm chart and the compose file set both up. A Kubernetes network policy sees the worker's pod, not a single
+agent: a rule on it applies to the daemon and all its agents.</p>
 <hr />
 <h2 id="what-the-nodes-must-share">What the nodes must share<a class="headerlink" href="#what-the-nodes-must-share" title="Permanent link">&para;</a></h2>
 <p>Two nodes with <code>run_workers</code> are one installation only when they see the same things. Vornik does not
@@ -3939,10 +4055,12 @@ sent or a record created, can then happen twice, as after a crash of a single no
 <ul>
 <li><strong>No second copy of the database.</strong> When PostgreSQL is away, every node waits. Its availability is
   yours to provide.</li>
-<li><strong>Approve, resume and retry need a worker.</strong> A <code>ui</code> node runs no tasks. Send <code>/api/</code> and the task pages to a node that runs workers and
-  serves the UI (<code>profile: all</code>, or <code>serve_ui: true</code> on a worker).</li>
+<li><strong>Approving a step, pausing, resuming and retrying need a worker.</strong> A <code>ui</code> node runs no tasks and refuses to
+  pause or resume one that a worker started. See <a href="#one-address-for-the-console">One address for the console</a>.</li>
 <li><strong>Change the configuration on one node.</strong> Only the node that holds the <code>config_writer</code> lease saves
   changes; the others refuse and say so. <code>vornikctl cluster status</code> names it.</li>
+<li><strong>A <code>webhook</code> node relays project webhooks only</strong> (<code>/api/v1/webhooks/…</code>). It answers 404 to GitHub App and
+  Slack events. Point those at a node that runs workers. A Community build does not start as a <code>webhook</code> node.</li>
 <li><strong>Slack and GitHub can get two answers.</strong> They send an event again when the first answer is slow. Each node remembers only
   the events that it saw, so send each provider's webhooks to one node.</li>
 </ul>
