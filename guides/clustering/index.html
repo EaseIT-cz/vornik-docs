@@ -3888,7 +3888,7 @@ its only route inward is the mutual-TLS relay.</p>
 
     users[Operators / browsers] --&gt; lb[Load balancer]
     lb --&gt;|"/"| ui
-    lb --&gt;|"/api, /ui/tasks, /ui/executions"| wk
+    lb --&gt;|"/api, task, project and admin pages"| wk
     prov --&gt;|"POST /api/v1/webhooks/…"| wh
     wh --&gt;|"verified event over mTLS"| wk
     wh -.-&gt;|"by-proxy heartbeat over mTLS"| wk
@@ -3901,7 +3901,9 @@ the task. Because the DMZ node holds no database, it reports its liveness
 <h3 id="one-address-for-the-console">One address for the console<a class="headerlink" href="#one-address-for-the-console" title="Permanent link">&para;</a></h3>
 <p>A <code>ui</code> node has no API and runs no task. The live pages, set-up, the project
 wizard and assistant keys call <code>/api/</code>, and only a worker can pause, resume or
-retry a task. So give the browser one address and route by path:</p>
+retry a task. A task's files and a project's folder are on the worker's disk, and the MCP and
+administration pages show the connections and checks of the node that serves them. So give the browser
+one address and route by path:</p>
 <table>
 <thead>
 <tr>
@@ -3915,7 +3917,7 @@ retry a task. So give the browser one address and route by path:</p>
 <td>worker</td>
 </tr>
 <tr>
-<td><code>/ui/tasks</code>, <code>/ui/executions</code></td>
+<td><code>/ui/tasks</code>, <code>/ui/executions</code>, <code>/ui/artifacts</code>, <code>/ui/projects</code>, <code>/ui/mcp</code>, <code>/ui/admin</code></td>
 <td>worker, with <code>node.serve_ui: true</code></td>
 </tr>
 <tr>
