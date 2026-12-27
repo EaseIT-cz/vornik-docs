@@ -3555,7 +3555,7 @@ task's live view.</p>
 the workflow will not advance until you approve. It also won't auto-resume on a
 daemon restart: an approval pause is deliberately a human decision.</p>
 <p>To approve, open the task's live view (<strong>Watch live</strong>) and press <strong>Resume</strong> there, or
-call <code>POST /api/v1/executions/&lt;execution&gt;/resume</code>. To reject, cancel the task.</p>
+call <code>POST /api/v1/executions/&lt;execution&gt;/resume</code>. To reject, cancel the task. An approval step has no time limit: it waits until you decide.</p>
 <p>A workflow can have several approval steps. Send the one you decided on in the body of
 the call, <code>{"step_id": "review"}</code>. If the run waits at another step by then, the answer
 is 409 and nothing is approved. Without <code>step_id</code>, the call approves whichever step waits, so a

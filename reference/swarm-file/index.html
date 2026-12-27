@@ -3640,7 +3640,7 @@
 <tr>
 <td><code>roles[].permissions.delegationAllowed</code></td>
 <td>bool</td>
-<td>Whether this role's model may create tasks through delegatedTasks in its result. Only an explicit false denies it: the answer is refused, the model is told why and answers once more, and no task is created. Left out means allowed. A step that names delegated_workflow may start that workflow whatever this says; parallel steps, call_project and the adaptive route step are not affected.</td>
+<td>Whether this role's model may create tasks through delegatedTasks in its result. Only an explicit false denies it: the answer is refused, the model is told why and answers once more, and no task is created. Left out means allowed; from 2027.2 it will mean not allowed. A step that names delegated_workflow may start that workflow whatever this says; parallel steps, call_project and the adaptive route step are not affected.</td>
 </tr>
 <tr>
 <td><code>roles[].permissions.autonomousTaskCreation</code></td>
