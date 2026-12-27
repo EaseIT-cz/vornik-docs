@@ -3848,6 +3848,15 @@ copies.</p>
 <li><strong>Circuit breaker.</strong> A daemon-level breaker
   (<code>autonomy.circuit_breaker.*</code>) automatically disables a project's autonomy if
   it sees sustained failures, and alerts you.</li>
+<li><strong>Failure pause.</strong> When most of a project's last 12 autonomous tasks failed
+  (at least 6, and more than twice as many as completed), no new one starts.
+  After 6 hours, or two poll intervals when that is longer, one trial task may
+  start. If it completes, autonomy goes on; if it fails, the next trial comes
+  after the same wait. A task that is still open, also one that waits for your
+  approval, holds the trial back. The project page and the outcome
+  <code>CIRCUIT_OPEN</code> in <code>vornikctl autonomy evaluations -p &lt;project&gt;</code> say when the
+  next trial may start. No message is sent. <a href="../missions/">Missions</a> follow the
+  same rule.</li>
 <li><strong>Outage alert.</strong> <code>autonomy.preCheck</code> names a check that runs before each
   tick and can skip it. When the check finds a service the project needs
   unreachable on 2 ticks in a row, you get one alert, and one more message

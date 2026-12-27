@@ -2186,6 +2186,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#more-than-one-worker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        More than one worker
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#dmz-webhook-relay" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3448,6 +3459,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#more-than-one-worker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        More than one worker
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#dmz-webhook-relay" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3508,14 +3530,13 @@ let you scale the worker tier independently of the UI/API tier and
 isolate public webhook ingress in a DMZ.</p>
 <h2 id="node-profiles">Node profiles<a class="headerlink" href="#node-profiles" title="Permanent link">&para;</a></h2>
 <p>A node's role is set with the <code>node.profile</code> config key. Each profile
-is a preset over two capabilities — whether the node serves public
-webhook ingress, and whether it runs the scheduler/executor and
-leader-elected background workers:</p>
+is a preset over four capabilities:</p>
 <table>
 <thead>
 <tr>
 <th><code>node.profile</code></th>
-<th>Serves UI/API</th>
+<th>Serves UI</th>
+<th>Serves API</th>
 <th>Serves webhooks</th>
 <th>Runs workers</th>
 <th>Typical use</th>
@@ -3527,6 +3548,7 @@ leader-elected background workers:</p>
 <td>yes</td>
 <td>yes</td>
 <td>yes</td>
+<td>yes</td>
 <td>single-node deployment</td>
 </tr>
 <tr>
@@ -3534,17 +3556,20 @@ leader-elected background workers:</p>
 <td>yes</td>
 <td>no</td>
 <td>no</td>
-<td>front-end / API tier</td>
+<td>no</td>
+<td>console tier</td>
 </tr>
 <tr>
 <td><code>worker</code></td>
 <td>no</td>
+<td>yes</td>
 <td>no</td>
 <td>yes</td>
-<td>job tier (scheduler + executor)</td>
+<td>job tier (runs the tasks)</td>
 </tr>
 <tr>
 <td><code>webhook</code></td>
+<td>no</td>
 <td>no</td>
 <td>yes</td>
 <td>no</td>
@@ -3554,8 +3579,17 @@ leader-elected background workers:</p>
 </table>
 <p>Leave <code>node.profile</code> unset (or <code>all</code>) for a single-node install — that
 is exactly today's behaviour. You can override an individual capability
-on top of a profile with <code>node.serve_webhooks</code> and <code>node.run_workers</code>
+on top of a profile with <code>node.serve_ui</code>, <code>node.serve_api</code>,
+<code>node.serve_webhooks</code> and <code>node.run_workers</code>
 when you need a combination the presets don't cover.</p>
+<h2 id="more-than-one-worker">More than one worker<a class="headerlink" href="#more-than-one-worker" title="Permanent link">&para;</a></h2>
+<p>When a node dies, hangs or loses the database, another worker takes over its
+tasks and its background jobs. The nodes must share the database, the task
+files, the configuration and the project folders; Vornik does not copy files
+between them, and two workers on one shared project folder are not tested yet.
+The guide has <a href="../../guides/clustering/#what-the-nodes-must-share">what to share</a>,
+<a href="../../guides/clustering/#when-a-node-fails">how long a takeover takes</a> and
+<a href="../../guides/clustering/#what-a-cluster-does-not-do">what a cluster does not do</a>.</p>
 <h2 id="dmz-webhook-relay">DMZ webhook relay<a class="headerlink" href="#dmz-webhook-relay" title="Permanent link">&para;</a></h2>
 <p>A <code>webhook</code> node is meant to live in an isolated DMZ network. It
 verifies the provider signature on each inbound webhook and then

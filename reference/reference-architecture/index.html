@@ -4252,7 +4252,8 @@ the <em>victim</em>, not the culprit.</p>
 regardless of which one you consider primary.</p>
 <h3 id="multi-node">Multi-node<a class="headerlink" href="#multi-node" title="Permanent link">&para;</a></h3>
 <p>Node roles let one deployment span hosts. Background workers are leader-elected, so
-adding a node does not duplicate their work.</p>
+adding a node does not duplicate their work. More than one worker also needs shared
+folders: see <a href="../../guides/clustering/#what-the-nodes-must-share">what the nodes must share</a>.</p>
 <p><strong>Reference:</strong> a single-node install reporting its cluster feature as <em>degraded</em> is
 <strong>expected</strong>, not a finding — the feature is describing an absent capability, not a
 fault.</p>

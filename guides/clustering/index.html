@@ -1667,6 +1667,39 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#what-the-nodes-must-share" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the nodes must share
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-a-node-fails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When a node fails
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-a-cluster-does-not-do" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a cluster does not do
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#walkthrough-set-up-a-dmz-webhook-relay" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3553,6 +3586,39 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#what-the-nodes-must-share" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the nodes must share
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-a-node-fails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When a node fails
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-a-cluster-does-not-do" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a cluster does not do
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#walkthrough-set-up-a-dmz-webhook-relay" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3683,15 +3749,16 @@ see the <a href="../../reference/configuration/">Configuration reference</a>.</p
 <ul>
 <li><strong>Scale the worker tier.</strong> Run several <code>worker</code> nodes behind a shared
   PostgreSQL and object store so heavy task execution doesn't compete with
-  UI/API traffic. Background singletons (schedulers, pruners) stay single-owner
-  automatically via database leases.</li>
+  UI/API traffic. Read <a href="#what-the-nodes-must-share">what the nodes must share</a>
+  first: more than one worker needs more than the database. Jobs that must run
+  once, such as reminders and clean-up, are done by one node at a time.</li>
 <li><strong>Isolate webhook ingress.</strong> Put a <code>webhook</code> node in an untrusted network
   segment. The box exposed to the public internet holds no database handle and
   no model or broker credentials — it verifies each webhook signature and
   forwards the verified event inward over mutual-TLS.</li>
 </ul>
-<p>Everything behind the public edge still shares <strong>one</strong> database and <strong>one</strong>
-object store. Clustering scales compute and shrinks the blast radius; it is not
+<p>Everything behind the public edge still shares <strong>one</strong> database, <strong>one</strong>
+object store and <strong>one</strong> set of project folders. Clustering scales compute and shrinks the blast radius; it is not
 a multi-region or sharding feature.</p>
 <hr />
 <h2 id="node-profiles">Node profiles<a class="headerlink" href="#node-profiles" title="Permanent link">&para;</a></h2>
@@ -3773,6 +3840,112 @@ its only route inward is the mutual-TLS relay.</p>
 forwards the verified payload over mutual-TLS to the job tier, which re-creates
 the task. Because the DMZ node holds no database, it reports its liveness
 <strong>by proxy</strong> over the same secured channel.</p>
+<hr />
+<h2 id="what-the-nodes-must-share">What the nodes must share<a class="headerlink" href="#what-the-nodes-must-share" title="Permanent link">&para;</a></h2>
+<p>Two nodes with <code>run_workers</code> are one installation only when they see the same things. Vornik does not
+copy files between nodes.</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>How</th>
+<th>Without it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Database</td>
+<td>One PostgreSQL. Connect to it directly, or through a pooler in session mode: a pooler in transaction mode breaks the messages between nodes</td>
+<td>The nodes do not know of each other</td>
+</tr>
+<tr>
+<td>Task files (artifacts)</td>
+<td><code>storage.backend: s3</code> on every node, or one shared directory as <code>storage.artifacts_path</code></td>
+<td>A file that one node stored is missing on the other</td>
+</tr>
+<tr>
+<td>Configuration: projects, swarms, workflows and the files with secrets</td>
+<td>The same directory on every node, or the same files installed on each</td>
+<td>A node runs a project as its own files say, or does not know it</td>
+</tr>
+<tr>
+<td>Project folders (<code>runtime.project_workspace_path</code>)</td>
+<td>A shared directory, at the same path on every worker</td>
+<td>Each worker keeps its own copy of a project's folder. A task does not see what an earlier task wrote on the other node</td>
+</tr>
+<tr>
+<td>Rate limits</td>
+<td><code>api.rate_limit.backend: postgres</code></td>
+<td>Each node counts for itself, so the limit is multiplied by the number of nodes</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Project folders are the hard one.</strong> Two workers on one shared project folder are not tested yet. Until they are,
+run one worker, or use several only for projects that keep nothing in their folder. Several <code>ui</code> and
+<code>webhook</code> nodes need no project folder. <code>vornikctl doctor</code> warns when more than one node runs tasks
+(<code>project_folders_shared</code>). When all workers mount the same folder, set
+<code>runtime.project_workspace_shared: true</code> to say so. The Helm chart starts one worker.</p>
+<p><code>scheduler.max_concurrent_tasks</code> counts per node: two workers with 4 run up to 8 tasks. The limit of
+a project counts over all nodes.</p>
+<hr />
+<h2 id="when-a-node-fails">When a node fails<a class="headerlink" href="#when-a-node-fails" title="Permanent link">&para;</a></h2>
+<p>Each running task belongs to one node for a limited time, its lease (<code>scheduler.lease_timeout</code>, 5
+minutes by default), which the node renews while it works.</p>
+<table>
+<thead>
+<tr>
+<th>What happens</th>
+<th>What the cluster does</th>
+<th>How long</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A node dies, hangs or loses the database</td>
+<td>Another worker starts its tasks again. This uses one of a task's attempts</td>
+<td>The rest of the lease, then up to 2.5 minutes. Measured with a lease of 30 seconds: 2.5 to 3 minutes. With the default lease, count on up to 7.5 minutes</td>
+</tr>
+<tr>
+<td>The node comes back or wakes up</td>
+<td>It sees that its tasks have a new owner, stops its agents and writes nothing</td>
+<td>At its next renewal, or before its next step</td>
+</tr>
+<tr>
+<td>A node is stopped and started again</td>
+<td>It goes on with its tasks where they stopped</td>
+<td>At its start</td>
+</tr>
+<tr>
+<td>A node is stopped and does not come back</td>
+<td>Another worker goes on with its tasks</td>
+<td>One lease after the stop, at least 2 minutes</td>
+</tr>
+<tr>
+<td>The node that does the single jobs dies: Telegram, e-mail, reminders, missions, schedules, clean-up</td>
+<td>Another worker takes each job over</td>
+<td>About a minute</td>
+</tr>
+<tr>
+<td>Someone cancels a task that another node runs</td>
+<td>That node stops the agent</td>
+<td>Up to 10 seconds</td>
+</tr>
+</tbody>
+</table>
+<p>A step that was interrupted runs again. What it had already done outside Vornik, such as a message
+sent or a record created, can then happen twice, as after a crash of a single node.</p>
+<hr />
+<h2 id="what-a-cluster-does-not-do">What a cluster does not do<a class="headerlink" href="#what-a-cluster-does-not-do" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>No second copy of the database.</strong> When PostgreSQL is away, every node waits. Its availability is
+  yours to provide.</li>
+<li><strong>Approve, resume and retry need a worker.</strong> A <code>ui</code> node runs no tasks. Send <code>/api/</code> and the task pages to a node that runs workers and
+  serves the UI (<code>profile: all</code>, or <code>serve_ui: true</code> on a worker).</li>
+<li><strong>Change the configuration on one node.</strong> Only the node that holds the <code>config_writer</code> lease saves
+  changes; the others refuse and say so. <code>vornikctl cluster status</code> names it.</li>
+<li><strong>Slack and GitHub can get two answers.</strong> They send an event again when the first answer is slow. Each node remembers only
+  the events that it saw, so send each provider's webhooks to one node.</li>
+</ul>
 <hr />
 <h2 id="walkthrough-set-up-a-dmz-webhook-relay">Walkthrough: set up a DMZ webhook relay<a class="headerlink" href="#walkthrough-set-up-a-dmz-webhook-relay" title="Permanent link">&para;</a></h2>
 <p>You configure two sides — the <strong>job tier</strong> (server side of the mTLS seam) and
@@ -3886,7 +4059,7 @@ cluster feature doctor confirms <code>node.profile</code> is a recognised preset
 relay settings are coherent with the resolved role:</p>
 <div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>doctor<span class="w"> </span>feature<span class="w"> </span>cluster
 </code></pre></div>
-<p>Once nodes are running, inspect the fleet from any node with API access:</p>
+<p>Once nodes are running, inspect the fleet from any node with an operator's key (one in <code>admin.allowed_keys</code>; a project's key is refused):</p>
 <div class="highlight"><pre><span></span><code>vornikctl<span class="w"> </span>cluster<span class="w"> </span>status<span class="w">          </span><span class="c1"># live nodes, singleton ownership, version skew</span>
 vornikctl<span class="w"> </span>cluster<span class="w"> </span>status<span class="w"> </span>--json<span class="w">   </span><span class="c1"># raw response</span>
 </code></pre></div>

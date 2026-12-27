@@ -4321,7 +4321,8 @@ operator decided it needs, and a model sees only what reaches its container.</p>
   on a managed instance that is the operations listener alone. Releasing
   writes an admin-audit row.</li>
 <li><strong>Admin class is decided once per request.</strong> One decision function governs
-  the operator surface (configuration, reloads, daemon-wide repairs); a
+  the operator surface (configuration, reloads, daemon-wide repairs, the
+  cluster's nodes and their addresses); a
   second decides who may read error text and logs (operator, scrubbed, or
   denied, with denied as the default).</li>
 <li><strong>A reply shows the assistant what it replies to, as data.</strong> In Telegram and in a Slack
@@ -4590,8 +4591,9 @@ catalog, admin keys or accounts stay closed to the owner, even for
 reading.
 </code></pre></div>
 <ul>
-<li><strong>Owner actions are recorded.</strong> Each key action is audited, and the key
-    list shows who made each key. A key the owner makes is a full key for
+<li><strong>Owner actions are recorded.</strong> Each key action is audited, over REST and
+    with <code>vornikctl</code> as in the console, and the key list shows who made each
+    key. A key the owner makes is a full key for
     its project, which cannot manage keys, until revoked. A tool grant is
     recorded as an applied proposal naming the owner, which the operator can
     roll back.</li>
@@ -4730,6 +4732,9 @@ reading.
   root by one path helper; separators, <code>.</code>, <code>..</code> and empty names are refused.</li>
 <li>Every read-modify-write of the daemon configuration file goes through one
   file lock, so two subsystems cannot overwrite each other's changes.</li>
+<li>An edit page of the console refuses to save when its file changed after the
+  page was opened, and shows the current file. <strong>Does not cover:</strong> a file
+  edited by hand on the host while a save is running.</li>
 <li>Applying a configuration change records the deployed file it replaces
   first, so every apply can be rolled back; an apply that cannot record it is
   refused. No request commits to git on the host.</li>

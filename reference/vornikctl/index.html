@@ -11431,8 +11431,24 @@ since it was read and the line's value is the stored one.</p>
 </code></pre></div>
 <h2 id="vornikctl-credential-remove">vornikctl credential remove<a class="headerlink" href="#vornikctl-credential-remove" title="Permanent link">&para;</a></h2>
 <p>Remove an operator credential from the store</p>
-<div class="highlight"><pre><span></span><code>vornikctl credential remove NAME
+<div class="highlight"><pre><span></span><code>vornikctl credential remove NAME [flags]
 </code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--yes</code></td>
+<td><code>false</code></td>
+<td>Do not ask for confirmation at a terminal</td>
+</tr>
+</tbody>
+</table>
 <h2 id="vornikctl-credential-set">vornikctl credential set<a class="headerlink" href="#vornikctl-credential-set" title="Permanent link">&para;</a></h2>
 <p>Store or replace an operator credential, the value read from standard input</p>
 <p>Reads the value from standard input (one trailing newline is stripped):</p>
@@ -11631,6 +11647,8 @@ skopeo or systemctl, and no daemon request may run a program):
   image_freshness       Deployment images vs the daemon's build (release record); --fix installs the release's agent image
   agent_image_release   What the daemon's own check of the agent image found and did (packaged installs)</p>
 <p>Runtime:
+  project_folders_shared  Several live worker nodes, and nobody said that they share the project folders
+                        (runtime.project_workspace_shared)
   agent_daemon_reach    Agent containers can reach the daemon: a loopback server.address
                         refuses every role that is not daemon-only. Warns when
                         runtime.default_network shares this host's network with the agents
@@ -12478,6 +12496,11 @@ refused: revoke it first. The removal is audited (key.remove).</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>--yes</code></td>
+<td><code>false</code></td>
+<td>Do not ask for confirmation at a terminal</td>
+</tr>
 <tr>
 <td><code>-p</code>, <code>--project</code></td>
 <td></td>
@@ -14963,6 +14986,11 @@ archive' if it isn't). Cannot be undone.</p>
 <td><code>false</code></td>
 <td>Output JSON instead of human-readable</td>
 </tr>
+<tr>
+<td><code>--yes</code></td>
+<td><code>false</code></td>
+<td>Do not ask for confirmation at a terminal</td>
+</tr>
 </tbody>
 </table>
 <h2 id="vornikctl-project-list">vornikctl project list<a class="headerlink" href="#vornikctl-project-list" title="Permanent link">&para;</a></h2>
@@ -15090,9 +15118,9 @@ The heartbeat will skip it on subsequent ticks.</p>
 'cancel' which preserves the row for audit. Intended for operator
 cleanup of stale rows — e.g. reminders that survived a project
 deletion (B-12), recurring rules gone awry, test data lingering.</p>
-<p>The row is gone after this — no recovery, no audit trail of the
-content (only an admin_audit_log entry naming the deletion). Use
-'cancel' instead if you want the row preserved.</p>
+<p>The row is gone after this and cannot be restored; the audit log keeps
+a copy of what it said. Use 'cancel' instead if you want the row
+preserved.</p>
 <p>Returns 404 if the id doesn't exist; idempotent for scripts that
 need to ignore "already gone".</p>
 <div class="highlight"><pre><span></span><code>vornikctl reminders delete &lt;id&gt; [flags]
@@ -15155,7 +15183,7 @@ need to ignore "already gone".</p>
 <tr>
 <td><code>--status</code></td>
 <td></td>
-<td>Filter by status (pending|firing|fired|cancelled|expired)</td>
+<td>Filter by status (pending|paused|firing|awaiting_task|fired|cancelled|expired)</td>
 </tr>
 <tr>
 <td><code>-n</code>, <code>--limit</code></td>
@@ -15192,8 +15220,8 @@ terminal) — the daemon returns a 409 in that case.</p>
 <p>Re-arm a paused reminder</p>
 <p>Flip a paused dispatcher_reminders row back to status=pending,
 recomputing fire_at from the row's cron expression relative to now.</p>
-<p>Only recurring reminders (cron_expr set) can be resumed; one-shot
-reminders have no schedule to re-derive fire_at from.</p>
+<p>A one-shot reminder keeps its own time. It cannot be resumed after that
+time has passed.</p>
 <div class="highlight"><pre><span></span><code>vornikctl reminders resume &lt;id&gt; [flags]
 </code></pre></div>
 <table>
