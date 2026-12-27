@@ -3722,7 +3722,9 @@ chat proxy attributes to it. Both resolve the key the same way; they differ only
 in which rows they count.</p>
 <p>A key at its cap is refused new work: a <code>delegate</code>, an agent-to-agent request
 and, since 2027.1.0, a task made with <code>POST /projects/{project}/tasks</code> (402
-<code>BUDGET_EXCEEDED</code>). Several requests at the same moment near the cap can all be
+<code>BUDGET_EXCEEDED</code>). It is also refused a retry of its finished work and a fork of a
+run. Work that waits (paused, or for an approval or an answer) can still go on.
+Several requests at the same moment near the cap can all be
 accepted.</p>
 <div class="admonition warning">
 <p class="admonition-title">Upgrade note: caps may start binding where they didn't</p>

@@ -4059,6 +4059,10 @@ separate soft and hard limits on daily and monthly spend:</p>
   after a retry or an approval. It <strong>waits for you</strong> in the Inbox: raise the cap,
   or wait for the next day or month, and choose Resume; it then runs again from its first
   step. "Abandon" cancels it.</li>
+<li><strong>Not stopped by a hard cap:</strong> your conversation with the assistant, and programs that
+  call a model through Vornik's OpenAI-compatible address with a project's key. Their
+  cost counts towards the cap, so it stops new tasks, but the calls go on. To stop
+  such a program, revoke its key.</li>
 <li>An agent that sees the cap coming in the middle of a step stops there. The step
   counts as failed, not as done.</li>
 </ul>
