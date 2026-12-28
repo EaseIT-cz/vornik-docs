@@ -3666,8 +3666,8 @@ a result, because two systems whose intervals overlap have not been separated.</
 </tr>
 <tr>
 <td>Memory retrieval, LongMemEval, 120 items, cold corpus</td>
-<td>2026.11.7</td>
-<td>recall 0.9851, precision 0.9854, MRR 0.9958, sd 0.0000 (unchanged since 2026.9.4)</td>
+<td>2027.1.0</td>
+<td>recall 0.9803 (0.9851 in 2026.11.7; Vornik's code is not the cause), precision 0.9854, MRR 0.9958, sd 0.0000</td>
 <td><a href="#longmemeval-retrieval-all-six-abilities-tier-2-cold-corpus">cold axis</a></td>
 </tr>
 <tr>
@@ -4368,24 +4368,77 @@ National Bank rate of 30 October 2026. Hardware cost is not included.</p>
   tariff changes the cost in proportion.</li>
 </ul>
 <h2 id="longmemeval-retrieval-all-six-abilities-tier-2-cold-corpus">LongMemEval — retrieval, all six abilities (tier 2, cold corpus)<a class="headerlink" href="#longmemeval-retrieval-all-six-abilities-tier-2-cold-corpus" title="Permanent link">&para;</a></h2>
-<p><strong>Latest: unchanged since 2026.9.4.</strong> The cold axis has given recall 0.9851,
-precision 0.9854 and MRR 0.9958 (sd 0.0000, three deterministic runs) on
-fourteen releases from 2026.9.4 to 2026.11.7: fifteen rows, each with a
-fresh key. The per-release table, what each row was measured for and what it
+<p><strong>What it measures.</strong> Vornik stores the documents of 120 questions, 20 of
+each of the six kinds in the LongMemEval set, in an empty memory ("cold"),
+and searches for each question. <em>Recall</em> is the share of the needed documents
+that the search returns, <em>precision</em> how few others come with them, and <em>MRR</em>
+how high the first needed one ranks. 1.0 is perfect. No model judges
+anything ("tier 2").</p>
+<p><strong>Latest, 2027.1.0: recall 0.9803, precision 0.9854, MRR 0.9958</strong> (sd 0.0000
+over three runs, measured 2026-12-28). Recall is 0.0048 lower than the 0.9851
+of every release measured from 2026.9.4 to 2026.11.7: two more questions, both
+of the kind <code>multi-session</code>, now miss one of their documents.</p>
+<p><strong>The loss does not come from a change in Vornik's code.</strong> We ran the code of
+2026.11.7 once more, on the same machine and against today's embedding server,
+the program that turns texts into numbers for the search. It misses the same
+documents of the same questions and also gives 0.9803. The likely cause is the
+embedding server, Ollama 0.40.26 on 2026-12-28: for the same text it now gives
+slightly other numbers than in August. We compared all 17 texts whose numbers
+from August were still stored; every one differs, by more than any of 113 texts
+stored in the last two days. We did not run the older server again, so that
+this costs exactly these two documents is a conclusion, not a measurement.</p>
+<p>The per-release table, what each row was measured for and what it
 does not show, is in the <a href="../results-history/#longmemeval-retrieval-all-six-abilities-tier-2-cold-corpus">results history</a>;
 the run command is in the <a href="../methodology/#reproduce-the-memory-retrieval-run">methodology</a>.</p>
 <pre class="mermaid"><code>xychart-beta
-    title "Context recall on the cold axis, major releases (n=3 each, sd 0.0000 from 2026.9.4)"
-    x-axis ["2026.8.8", "2026.9.4", "2026.10.7", "2026.11.7"]
+    title "Context recall on the cold axis, some of the releases (n=3 each, sd 0.0000 from 2026.9.4)"
+    x-axis ["2026.8.8", "2026.9.4", "2026.10.7", "2026.11.7", "2027.1.0"]
     y-axis "context recall" 0.95 --&gt; 1.0
-    line [0.9900, 0.9851, 0.9851, 0.9851]</code></pre>
-<p><strong>Not measured since 2026.11.7.</strong> No LongMemEval run was taken for
-2026.11.8, 2026.12.0 or 2026.12.1; the history's
+    line [0.9900, 0.9851, 0.9851, 0.9851, 0.9803]</code></pre>
+<p><strong>Looking at more candidates did not help.</strong> The new setting
+<code>memory.search_candidates_per_arm</code> lets a search look at more candidates before
+it picks its answers. We tried it on a harder set, 60 questions of
+LongMemEval's small set, which hides the needed documents among many others. Do not compare these figures with the ones above:</p>
+<table>
+<thead>
+<tr>
+<th>Candidates</th>
+<th>Runs</th>
+<th>Context recall</th>
+<th><code>multi-session</code> recall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20 (default)</td>
+<td>2, equal recall</td>
+<td>0.889</td>
+<td>0.733</td>
+</tr>
+<tr>
+<td>50</td>
+<td>1</td>
+<td>0.900</td>
+<td>0.800</td>
+</tr>
+<tr>
+<td>200</td>
+<td>1</td>
+<td>0.886</td>
+<td>0.717</td>
+</tr>
+</tbody>
+</table>
+<p>The differences add up to less than one question of the ten in
+<code>multi-session</code>, so they show no gain, and the default stays. The reranker
+was off, and no answers were judged.</p>
+<p><strong>Not measured from 2026.11.8 to 2026.12.7.</strong> The history's
 <a href="../results-history/#releases-with-no-row-and-why">releases with no row</a> says
-why for each. The figures above are 2026.11.7's.</p>
-<p><strong>Where it loses.</strong> <code>multi-session</code> is the only ability that misses recall,
-and which items it misses changes from run to run; <code>temporal-reasoning</code> has
-the lowest precision. The per-ability table is in the
+why for each.</p>
+<p><strong>Where it loses.</strong> Seven of the 120 questions miss a document, the same seven
+in each run: six of the 20 <code>multi-session</code> questions, whose answer is spread
+over several conversations, and one of the 20 <code>temporal-reasoning</code> questions.
+<code>temporal-reasoning</code> also has the lowest precision. An older per-ability table is in the
 <a href="../results-history/#longmemeval-retrieval-all-six-abilities-tier-2-cold-corpus">results history</a>.</p>
 <p><strong>Dataset:</strong> LongMemEval v1-cleaned (<code>xiaowu0162/longmemeval-cleaned</code>,
 September 2025), <code>longmemeval_oracle.json</code>, <code>sha256

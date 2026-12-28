@@ -4961,7 +4961,9 @@ reading.
 <li>Inputs are staged only from the task's own project (the <code>files</code> of a
   <code>call_project</code> step are copied into the called project first); outputs are harvested
   through one pinned directory handle, so a running agent cannot swap files
-  under the daemon. Symlinks that leave the workspace are refused. A step's
+  under the daemon. Symlinks that leave the workspace are refused, and so is one
+  that leads from a project's backlog, <code>uploads/</code>, <code>artifacts/</code> or project
+  context to another project's files. A step's
   result file is read by the same rule, up to 64 MiB: a link out of its folder,
   a pipe or a larger file fails the step. The read
   tools (<code>file_read</code>, <code>read_many_files</code>) open through the workspace root and

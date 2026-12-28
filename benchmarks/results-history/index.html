@@ -3690,11 +3690,21 @@ the dataset's gold documents). The store is cleared before every run.</p>
 <td>n=3</td>
 <td><code>b52c1aa13579</code></td>
 </tr>
+<tr>
+<td><code>2026.12.7-1394-g842a42178</code> (2027.1.0)</td>
+<td>120</td>
+<td>all 6</td>
+<td>0.9803 ±0.0000</td>
+<td>0.9854 ±0.0000</td>
+<td>0.9958 ±0.0000</td>
+<td>n=3</td>
+<td><code>d679697151af</code></td>
+</tr>
 </tbody>
 </table>
 <p>Figures from <code>bench memory aggregate</code> over three run directories; standard
 deviations are sample (n−1).</p>
-<p><strong>What each row adds.</strong> Every row from the fifth on is identical to the one
+<p><strong>What each row adds.</strong> Rows 5 to 17 are each identical to the one
 before to four decimal places across three deterministic runs. Its key is new
 only because <code>daemon_revision</code> moved (plus <code>harness_revision</code> for 2026.10.7
 and 2026.11.1).
@@ -3794,6 +3804,11 @@ store of 1,897 chunks.</p>
 <td>17. 2026.11.7</td>
 <td>The embedding paths changed: a knowledge-graph entity stored without a vector during an embedder outage is re-embedded, a provider outage never quarantines a knowledge-graph chunk, and a managed instance's owner can enable memory with their own key. Measured 2026-11-19 on <code>e071d5996</code>; the commits after it are release documents, a settings-form entry, a test and the quickstart's HTTPS front door</td>
 <td>The benchmark builds no knowledge graph (0 entities cleared) and its embedder never fails, so the re-embed and the quarantine rule are covered by the daemon's tests only</td>
+</tr>
+<tr>
+<td>18. 2027.1.0</td>
+<td>Recall is 0.0048 lower than in row 17; precision and MRR are the same. Two more of the 20 <code>multi-session</code> questions miss one document each (0.9442 to 0.9150). <strong>The cause is not a change in Vornik's code:</strong> the 2026.11.7 code, run once more on the same machine against today's embedding server, misses the same documents and also gives 0.9150. The likely cause is the embedding server (Ollama 0.40.26 on 2026-12-28): its numbers for the same text differ slightly from those stored in August (17 of 17 texts). The older server was not run again. Measured 2026-12-28 on <code>842a42178</code>; no memory code changed after it</td>
+<td>The key does not record the embedding server's version, so rows 17 and 18 differ in something the key does not show. The new setting <code>memory.search_candidates_per_arm</code> was tested on its own (<a href="../results/#longmemeval-retrieval-all-six-abilities-tier-2-cold-corpus">results</a>); the reranker was off in this row</td>
 </tr>
 </tbody>
 </table>
@@ -4207,6 +4222,36 @@ each is stated:</p>
 <td><code>2026.12.2</code></td>
 <td>none</td>
 <td>No run was taken. The cycle's memory-adjacent changes widen what a data-subject restriction withholds and what the subject search reads (chat turns, task messages, extracted documents); neither touches ingestion, embedding, retrieval ranking or scoring, and no agent prompt changed. The gemma4 learning study is published as measured; the qwen4 study's arms are running at release.</td>
+</tr>
+<tr>
+<td><code>2026.12.3</code></td>
+<td>none</td>
+<td>No run was taken, and no row was written at release; stated late, with 2027.1.0's, as are the four below. The memory code changed only in comments and by the removal of unused code.</td>
+</tr>
+<tr>
+<td><code>2026.12.4</code></td>
+<td>none</td>
+<td>No run was taken. The memory code did not change. A companion key can carry a default expiry for its notes, which this benchmark does not set.</td>
+</tr>
+<tr>
+<td><code>2026.12.5</code></td>
+<td>none</td>
+<td>No run was taken. A stored chunk records which key wrote it, and a search can filter on that. Ranking, embedding and scoring did not change.</td>
+</tr>
+<tr>
+<td><code>2026.12.6</code></td>
+<td>none</td>
+<td>No run was taken. The memory code did not change.</td>
+</tr>
+<tr>
+<td><code>2026.12.7</code></td>
+<td>none: <strong>a gap, not a waiver</strong></td>
+<td>No run was taken, and the search filter changed: a chunk whose corpus record is missing is found again. Ranking and embedding did not change, and this benchmark has no such chunk. 2027.1.0's row measures the tree that includes it.</td>
+</tr>
+<tr>
+<td><code>2027.1.0</code></td>
+<td><strong>memory row only</strong></td>
+<td>The memory open axis above, measured on <code>2026.12.7-1394-g842a42178</code> (n=3). Recall is lower than 2026.11.7's, and this release's code is not the cause (row 18). <strong>No agent row, and this is a gap, not a waiver:</strong> the release changes what agents are told and which tools they get, and no agent arm was run on it.</td>
 </tr>
 </tbody>
 </table>
