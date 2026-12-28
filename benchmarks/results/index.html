@@ -4432,6 +4432,43 @@ LongMemEval's small set, which hides the needed documents among many others. Do 
 <p>The differences add up to less than one question of the ten in
 <code>multi-session</code>, so they show no gain, and the default stays. The reranker
 was off, and no answers were judged.</p>
+<p><strong>A larger embedding model did not help either.</strong> On the same 60 questions,
+<code>qwen3-embedding:4b</code>, its vectors shortened to 1024 with
+<code>memory.embedding_shorten</code>, against <code>qwen3-embedding:0.6b</code>, the model of the
+rows above:</p>
+<table>
+<thead>
+<tr>
+<th>Embedding model</th>
+<th>Runs</th>
+<th>Context recall</th>
+<th><code>multi-session</code> recall</th>
+<th>Precision</th>
+<th>Run time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.6b</td>
+<td>2, equal recall</td>
+<td>0.889</td>
+<td>0.733</td>
+<td>0.399</td>
+<td>2 h 01 min (first run)</td>
+</tr>
+<tr>
+<td>4b, shortened</td>
+<td>1</td>
+<td>0.878</td>
+<td>0.617</td>
+<td>0.328</td>
+<td>6 h 03 min</td>
+</tr>
+</tbody>
+</table>
+<p>It found more for <code>knowledge-update</code> and <code>temporal-reasoning</code>, and less for
+<code>multi-session</code> and <code>single-session-preference</code>. We did not measure the 4B model
+with vectors of its full width, or in languages other than English.</p>
 <p><strong>Not measured from 2026.11.8 to 2026.12.7.</strong> The history's
 <a href="../results-history/#releases-with-no-row-and-why">releases with no row</a> says
 why for each.</p>
