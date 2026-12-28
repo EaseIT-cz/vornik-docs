@@ -3900,6 +3900,9 @@ changes a <code>config reload</code> picks up depends on the setting:</p>
 </ul>
 <h2 id="things-every-channel-has-in-common">Things every channel has in common<a class="headerlink" href="#things-every-channel-has-in-common" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>A channel with a fault is off; everything else runs.</strong> When a secret is missing or
+  a value is wrong, vornik starts without that project's channel. <code>vornikctl doctor</code>
+  names the project and the setting (check <code>project_channels</code>). Correct it and restart.</li>
 <li><strong>Secrets never live in YAML.</strong> Tokens, passwords, and signing secrets are
   supplied through environment variables. The YAML only names the environment
   variable to read (for example <code>bot_token_env</code>), so your config files stay
