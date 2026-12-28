@@ -3937,8 +3937,8 @@ markers:</p>
 </tr>
 <tr>
 <td><code>- [~]</code></td>
-<td>In flight — a task was created for it</td>
-<td>The tick that dispatched it</td>
+<td>In flight: the line names its task</td>
+<td>The tick, just before it creates the task</td>
 <td>No</td>
 </tr>
 <tr>
@@ -3964,7 +3964,10 @@ auto-retried into a storm: you flip <code>- [!]</code> → <code>- [ ]</code> by
 you've addressed the cause (granted a permission, fixed a flaky test, split a
 too-big item), or delete the line if it's not worth retrying. (A task closed
 <em>after</em> a clean completion keeps its <code>- [x]</code> — only a failure indication flips
-it.) A task that can't <strong>publish</strong> its change — e.g. the forge rejected the
+it.) If the daemon is killed while it starts an item, before the task exists, the next
+tick sets the item to <code>- [!]</code> too: open it again by hand. An item whose line
+cannot be written (a full disk) is not started.</p>
+<p>A task that can't <strong>publish</strong> its change — e.g. the forge rejected the
 push — is a separate case: it parks in <code>AWAITING_INPUT</code> with a mail-in patch
 attached and keeps its <code>- [~]</code>, so it waits on you rather than looping.</p>
 <p>Agent-authored deposits always land as <code>- [?]</code>, never <code>- [ ]</code>, and there's no

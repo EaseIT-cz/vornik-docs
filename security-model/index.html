@@ -4084,7 +4084,7 @@
 
 
 <h1 id="security-model">Security model<a class="headerlink" href="#security-model" title="Permanent link">&para;</a></h1>
-<p><strong>Last reviewed:</strong> 26 December 2026, against <code>main</code>.</p>
+<p><strong>Last reviewed:</strong> 27 December 2026, against <code>main</code>.</p>
 <p><strong>In short:</strong> models run in locked-down containers and only propose. The
 daemon decides what takes effect, holds the credentials, and scans
 everything that leaves a container. Each control below says what it does
@@ -4098,7 +4098,8 @@ outcome, the page says so. To report a vulnerability, see
 <a href="../security/">Security policy</a>.</p>
 <hr />
 <h2 id="what-vornik-is-for-this-purpose">What Vornik is, for this purpose<a class="headerlink" href="#what-vornik-is-for-this-purpose" title="Permanent link">&para;</a></h2>
-<p>Vornik is a daemon on a single host, with a control CLI (<code>vornikctl</code>). It:</p>
+<p>Vornik is a daemon with a control CLI (<code>vornikctl</code>). It runs on one host, or in the
+Enterprise Edition on <a href="../features/cluster/">several nodes</a> that share one database. It:</p>
 <ol>
 <li>serves an HTTP API and a web console;</li>
 <li>runs AI agents in Podman containers, one container per task step;</li>
@@ -5407,7 +5408,7 @@ reading.
   temp path, and refuse a state directory that is a symlink or that another
   user owns. A hint's text comes only from the catalogue; nothing from a
   tool's input or output is put into it.
-- <strong>The Hermes plugin (0.23.1) reads only the files the model names</strong> for a
+- <strong>The Hermes plugin (0.23.8) reads only the files the model names</strong> for a
   review or an ingest:
   - regular files under Hermes's task workspace, never through a symlink or
     a hard link, checked again on the opened file;
@@ -5670,8 +5671,10 @@ reading.
    ledger keyed by the exact bytes; there is no embedded text or audio
    watermark, so synthetic voice replies are off by default. Details:
    <a href="../ai-transparency/#how-ai-generated-output-is-marked">AI transparency</a>.</li>
-<li><strong>Image signatures are not verified.</strong> Pin images by digest or use a
-   private registry with content trust.</li>
+<li><strong>Only the agent image is checked against a signature,</strong> by its signed digest
+   and only on a packaged install (see <a href="#supply-chain-and-releases">Supply chain and releases</a>).
+   The database image of the shipped compose files is pinned by digest. The gateway's is
+   pulled by its tag: pin it by digest, or use a private registry with content trust.</li>
 <li><strong>An unpinned listed name reaches the whole of its private range.</strong> A
    <code>private_api_hosts</code> entry without <code>addresses</code> vouches for a name, not an
    address: the name may resolve to any RFC 1918, ULA or CGNAT
@@ -5690,7 +5693,7 @@ reading.
 <h2 id="reporting">Reporting<a class="headerlink" href="#reporting" title="Permanent link">&para;</a></h2>
 <p>See <a href="../security/">Security policy</a> for how to report a vulnerability and
 which versions are supported.</p>
-<!-- summary-reviewed-through: 2026.12.7 -->
+<!-- summary-reviewed-through: 2027.1.0 -->
 
 
 
