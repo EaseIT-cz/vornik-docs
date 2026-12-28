@@ -3876,7 +3876,8 @@ under <code>refused_damaged</code> in its index step's result. Re-send the file 
 by a tool.</p>
 <p><code>vornikctl doctor</code> reports <code>memory_text_damage</code>: how many stored chunks were
 examined and how many of them hold damaged text, with the ids of any that are
-still recallable so you can forget them.</p>
+still recallable so you can forget them. On a large memory the first check after
+a start can say "no verdict yet": run the doctor again a minute later.</p>
 <h2 id="minimum-length-of-a-note">Minimum length of a note<a class="headerlink" href="#minimum-length-of-a-note" title="Permanent link">&para;</a></h2>
 <p>Memory also refuses content too short to carry a fact. A note you or an
 agent deposit deliberately, through the companion <code>remember</code> tool or by
