@@ -4475,10 +4475,11 @@ outside counts for the caller. An MCP tool counts as a read only when
   that owner, because every project uses the value. Whoever has the project may
   retry its task and check its own integrations. A refused person still sees what
   was proposed, and who can do it. A chat belongs to the person who opened it.
-  The card shows the setting and its new value before the click, and a setting
-  is changed only after the person ticks that it changes the whole installation.
-  What it does not cover: the chat's text goes to the configured model, and an
-  administrator can apply a bad proposal.</li>
+  The card shows the setting and its new value. The chat cannot change a
+  setting: the click files a draft in Control plane, where an administrator
+  confirms how far it reaches, approves it and applies it. Turning a feature on
+  still happens in the chat. What it does not cover: the chat's text goes to the
+  configured model, and an administrator can apply a bad proposal.</li>
 <li><strong>A companion call ticket is one tool call.</strong> A companion key can mint a
   ticket (<code>call_ticket</code>) that stands for it for one <code>delegate</code> call, once,
   within 5 minutes; a key holds at most 10 unused. A ticket reaches only the
