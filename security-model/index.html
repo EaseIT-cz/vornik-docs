@@ -5110,8 +5110,8 @@ reading.
 <li>A secret detector (known token shapes plus an entropy heuristic) runs at
   every persistence and display boundary: task results, tool audit,
   container logs, artifacts, transcripts, chat notices and memory.
-  The known shapes include Telegram bot tokens and Vornik's own API keys. A private key
-  is removed from its first line to its last, and two findings that overlap are
+  The known shapes include Telegram bot tokens, Vornik's own API keys and the sign-in
+  tokens of a connected assistant. A private key is removed from its first line to its last, and two findings that overlap are
   removed as one, so no part of a credential inside another stays.
   An unlabelled AWS secret key glued into 200 or more characters of base64, such as an
   embedded picture, is not recognised as one.
