@@ -3540,7 +3540,7 @@
 <tr>
 <td><code>steps[].require_review_actions</code></td>
 <td>bool</td>
-<td>Requires the review file matched by require_output_glob to open with a Verdict: line and a numbered ## Actions list, or No action: ship., within its first 150 words. A violation receives one corrective retry, then follows on_fail.</td>
+<td>Requires the review file matched by require_output_glob to open with a Verdict: line and a numbered ## Actions list, or No action: ship., within its first 150 words. A violation receives one corrective retry, then follows on_fail; a list that is complete and in its place but too long is accepted after that retry.</td>
 </tr>
 <tr>
 <td><code>steps[].require_csv</code></td>
