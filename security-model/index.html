@@ -5015,7 +5015,9 @@ reading.
   daemon's own user id, whatever user the image names, so it can read only
   what the daemon itself can. Inputs over the limit are refused before
   a container starts. Output is bounded by a per-file size limit plus a
-  once-a-second sample, not a disk quota.</li>
+  once-a-second sample, not a disk quota. A result that holds a link, or
+  anything else that is not a file or a folder, is refused, so a file that
+  takes over a tool cannot lead Vornik to other files of the host.</li>
 <li>Renderers cannot read local files, fetch, or run script. <code>ffmpeg</code> reads
   only the uploaded file, through a file-only protocol list and a short list
   of permitted formats.</li>
@@ -5329,7 +5331,8 @@ reading.
 <li><strong>OAuth 2.1</strong> for remote MCP servers: discovery, dynamic client
   registration, PKCE, resource indicators, refresh. A stored grant is bound to
   its resource audience, so a token minted for one path is not presented to a
-  sibling path. Token requests do not follow redirects. Write scopes for
+  sibling path, nor to the new address when a server's address is changed.
+  Token requests do not follow redirects. Write scopes for
   daemon-wide servers must be named in configuration, and the CLI says what
   it withheld.</li>
 <li>Every stored OAuth token is sealed at rest with the secret store key file,

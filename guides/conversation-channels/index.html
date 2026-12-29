@@ -4168,6 +4168,9 @@ valid if you only want it to act on incoming mail.</p>
   to a folder for the project under vornik's own artifact storage.</li>
 <li>The channel polls on <code>poll_interval</code> (60 seconds by default). Very short
   intervals are accepted but discouraged.</li>
+<li>When the mail server cannot be reached, the channel tries again at each poll.
+  If the server refuses the password at the start, the channel stays off:
+  correct the password and restart vornik.</li>
 <li>Optional inbound authentication checking (<code>verify_inbound_auth</code>) relies on
   your mail server stamping SPF/DKIM results. If you turn it on, start with the
   <code>relaxed</code> policy and confirm legitimate mail passes before moving to
