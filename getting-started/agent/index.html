@@ -3923,7 +3923,8 @@ curl<span class="w"> </span>-fsS<span class="w"> </span>-H<span class="w"> </spa
 <p>This writes the key to <code>~/.config/vornik/secrets/chat.env</code> (the daemon
 sources that directory itself on start) and patches
 <code>~/.config/vornik/config.yaml</code>. Manual fallback: set <code>VORNIK_CHAT_API_KEY</code>,
-<code>CHAT_ENDPOINT</code>, <code>CHAT_MODEL</code> in <code>~/.config/vornik/vornik.env</code>.</p>
+<code>CHAT_ENDPOINT</code>, <code>CHAT_MODEL</code> in <code>~/.config/vornik/vornik.env</code>, and
+<code>enabled: true</code> under <code>chat:</code> in <code>config.yaml</code>.</p>
 <h3 id="a3-first-project-dispatcher">A3. First project + dispatcher<a class="headerlink" href="#a3-first-project-dispatcher" title="Permanent link">&para;</a></h3>
 <p>The installer ships a personal assistant, <code>assistant-project</code>. Create it
 only if <code>vornikctl project list</code> does not show it:</p>
