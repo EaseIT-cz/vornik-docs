@@ -5148,8 +5148,12 @@ reading.
   refusal names the field, never the value.</li>
 <li><strong>Memory recall queries are scanned before they are stored.</strong> The recall
   audit keeps the query text in its redacted form.</li>
+<li><strong>The safety check of a chat tool call is scanned before it is stored</strong> (since
+  2027.1.0). It keeps the call's arguments in redacted form, and the model that
+  reviews the check gets only that form. <strong>Does not cover:</strong> an installation with
+  secret scanning switched off; the doctor check <code>redaction_seams</code> says so.</li>
 <li><code>vornikctl secrets scan-history</code> rescans stored history (tool audit, step
-  prompts, transcripts, task messages). With <code>--apply</code> it redacts what it finds.
+  prompts, transcripts, task messages, safety checks of tool calls). With <code>--apply</code> it redacts what it finds.
   Such a run is recorded in the audit trail, also when it is stopped early or fails;
   the record then says that it is incomplete. <strong>Does not cover:</strong> a run that is
   killed at once (<code>kill -9</code>, or a second Ctrl-C).</li>

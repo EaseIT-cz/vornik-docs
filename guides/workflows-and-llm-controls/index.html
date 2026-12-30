@@ -3735,14 +3735,15 @@ edit so the change always gets a human's eye.</p>
 <p>Every model call in vornik is wrapped by a few controls. Most need no
 configuration, but it helps to know what they do and what you will see.</p>
 <h3 id="intent-judge">Intent judge<a class="headerlink" href="#intent-judge" title="Permanent link">&para;</a></h3>
-<p>Before a tool runs, vornik assesses how risky the call is and records a verdict
+<p>Before the chat assistant runs a tool, vornik assesses how risky the call is and records a verdict
 — a risk level (<code>critical</code>, <code>high</code>, <code>medium</code>, or <code>low</code>), a recommendation, and a
 short reason. A fast rule-based check runs instantly inline, and a model-based
 refiner runs in the background to add a second opinion.</p>
-<p>Today these verdicts are <strong>informational</strong>: they appear in the audit trail so
-you can see what vornik thought of each action, and they do not yet block
-anything. This gives you visibility before any enforcement is switched on in a
-later release.</p>
+<p>These verdicts are <strong>informational</strong>: they block nothing. Vornik stores them with
+the call's arguments in the database table <code>intent_verdicts</code>; no page or command
+shows them. Passwords and keys in the arguments are replaced before they are
+stored or sent to the refiner (since 2027.1.0). With retention on, a verdict is
+deleted at the age of the tool-call audit.</p>
 <p>You can choose which model performs the background refinement. A small,
 inexpensive open-weight classifier is plenty — it does not need a heavyweight
 reasoning model.</p>
