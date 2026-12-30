@@ -4102,7 +4102,9 @@ has its own age threshold in days.</p>
   The record of a connected assistant's refused calls (shown on its page
   under <strong>Manage → Coding agents</strong>) is kept for the same time, and so is the
   memory recall audit: the text of each memory search and which records it
-  returned. Before 2026.11.3 the recall audit was never pruned.</p>
+  returned. Before 2026.11.3 the recall audit was never pruned. Since 2027.1.0 the
+  safety checks of tool calls, with the arguments of each checked call, go at the same age.
+  Before, only deleting the project removed them. Erasing a person hides that person in them.</p>
 </li>
 <li>
 <p><code>memory_chunks_days: 0</code> sets no age limit across all long-term memory, which is

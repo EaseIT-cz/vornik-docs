@@ -3719,7 +3719,7 @@
 </tr>
 <tr>
 <td><code>VORNIK_RETRY_SUPPRESS_PRESSURE_RATIO</code></td>
-<td>Share of the model's context, between 0 and 1, above which a failed step is not retried because a retry would not fit. Unset means 0.85 for format retries and 0.95 for infrastructure retries.</td>
+<td>Share of the model's input window, between 0 and 1. When a refused answer came from a prompt that filled this share or more, the same model is not asked again. Unset means 0.85. A step that failed by itself, such as a timeout, is retried whatever its prompt size.</td>
 </tr>
 <tr>
 <td><code>VORNIK_SCHEMAS_DIR</code></td>

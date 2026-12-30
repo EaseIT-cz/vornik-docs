@@ -3819,9 +3819,10 @@ such a deployment.</p>
   asked separately. PostgreSQL only; SQLite: not yet.</li>
 <li><strong>Purpose limitation.</strong> Memory chunks carry a sensitivity and purpose
   policy, evaluated on every retrieval; with retention on, block decisions
-  are kept for a year by default. Autonomy's proposals, whose prompts can
-  name a person, expire with the tool-audit window (<code>tool_audit_days</code>) and
-  are listed in the record of processing.</li>
+  are kept for a year by default. Autonomy's proposals expire with the
+  tool-audit window (<code>tool_audit_days</code>), and since 2027.1.0 the safety checks of
+  tool calls do too. Both hold texts that can name a person, and both are listed in
+  the record of processing.</li>
 <li><strong>Accountability.</strong> Audit trails for tool calls, chat, retrieval and
   ingest.</li>
 <li><strong>Access control.</strong> User accounts, per-project scoping, API keys; OIDC
