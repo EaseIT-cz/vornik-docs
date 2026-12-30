@@ -4174,7 +4174,11 @@ valid if you only want it to act on incoming mail.</p>
 <li>Optional inbound authentication checking (<code>verify_inbound_auth</code>) relies on
   your mail server stamping SPF/DKIM results. If you turn it on, start with the
   <code>relaxed</code> policy and confirm legitimate mail passes before moving to
-  <code>strict</code>.</li>
+  <code>strict</code>. <code>strict</code> needs <code>trusted_auth_servers</code> naming the terminating relay
+  (its authserv-id): without it, every <code>Authentication-Results</code> header counts,
+  including one the sender added, so a forged <code>dkim=pass</code> satisfies <code>strict</code>.
+  Vornik warns at start and in <code>vornikctl doctor</code> when <code>strict</code> has no
+  <code>trusted_auth_servers</code>; it still runs.</li>
 </ul>
 <hr />
 <h2 id="voice-messages">Voice messages<a class="headerlink" href="#voice-messages" title="Permanent link">&para;</a></h2>

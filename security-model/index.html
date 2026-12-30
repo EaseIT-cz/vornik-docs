@@ -4084,7 +4084,7 @@
 
 
 <h1 id="security-model">Security model<a class="headerlink" href="#security-model" title="Permanent link">&para;</a></h1>
-<p><strong>Last reviewed:</strong> 27 December 2026, against <code>main</code>.</p>
+<p><strong>Last reviewed:</strong> 30 December 2026, against <code>main</code>.</p>
 <p><strong>In short:</strong> models run in locked-down containers and only propose. The
 daemon decides what takes effect, holds the credentials, and scans
 everything that leaves a container. Each control below says what it does
@@ -4555,6 +4555,11 @@ outside counts for the caller. An MCP tool counts as a read only when
   when the immediate peer is in the configured trusted-proxy list; otherwise
   the peer address is used. A trusted-proxy entry wider than one address logs
   a warning at startup. Rate limits and login lockouts key on this value.
+- <strong>Failed sign-ins lock an address out.</strong> With sign-in on, 15 failed keys
+  from one address within 5 minutes refuse it for 15 minutes. <strong>Does not
+  cover:</strong> each daemon counts for itself, in memory, so a restart forgets
+  the count. It remembers at most 10,000 addresses and drops locked ones
+  last, so somebody who controls more addresses than that can push a lockout out.
 - <strong>Managed hosting</strong> (<code>hosting.mode: managed</code>, for hosted instances; off by
   default) splits the daemon into a public listener and an operations
   listener. Administrator access exists only on the operations listener,
@@ -4748,10 +4753,15 @@ reading.
 <li>The configuration assistant sees a redacted snapshot: secret-named values
   and lists are withheld, and a file it cannot screen fully (a secret reached
   through a YAML alias, more than one YAML document) is refused rather than
-  shown. A tokenised calendar URL (a Google Calendar secret address, an
-  Outlook published calendar, an iCloud public calendar) anywhere in a
-  project's files is refused until it moves into a secret; other providers'
-  feed URLs are not recognised.</li>
+  shown. A file that is not valid YAML is screened line by line, and refused
+  when a secret found in it cannot be hidden that way, for example one on the
+  line below its name. Only a value that is wholly a reference to an
+  environment variable stays readable. <strong>Does not cover:</strong> in a file that is
+  not valid YAML, a secret written in a form the line check does not know.
+  A tokenised calendar URL (a Google Calendar secret address, an Outlook
+  published calendar, an iCloud public calendar) anywhere in a project's
+  files is refused until it moves into a secret; other providers' feed URLs
+  are not recognised.</li>
 <li><code>config_assistant.paused: true</code> takes effect on a configuration reload, without a
   restart: new requests are refused before any model call. A request already running is
   not applied automatically and asks no consultant any more. <strong>Does not cover:</strong> its own
@@ -4811,6 +4821,13 @@ reading.
   lives ten minutes by default, never longer than an hour, whatever
   <code>identity.link_code_ttl</code> says. In Slack, where each app
   serves one project, the account must have that project.</li>
+<li><strong>An e-mail sender is only as sure as the mail server's check.</strong> The sender
+  allowlist compares the From address, which anybody can forge. Checking the
+  SPF and DKIM results that the receiving mail server wrote into the message
+  is off by default (<code>verify_inbound_auth</code>). <code>strict</code> needs
+  <code>trusted_auth_servers</code>, the names of the servers whose results count:
+  without it a sender can write a passing result into the message. Vornik
+  then warns at startup and in <code>vornikctl doctor</code>, but the channel still runs.</li>
 <li><strong>Non-operators see scrubbed task text.</strong> Task errors, status text, input
   prompts and output excerpts reaching a chat user who is not an
   admin-linked operator in a private chat are passed through a scrubber that
@@ -5116,7 +5133,9 @@ reading.
   tokens of a connected assistant. A private key is removed from its first line to its last, and two findings that overlap are
   removed as one, so no part of a credential inside another stays.
   An unlabelled AWS secret key glued into 200 or more characters of base64, such as an
-  embedded picture, is not recognised as one.
+  embedded picture, is not recognised as one. A long name that starts like a Go test (<code>Test…</code>) and
+  reads as words is not taken for a random secret; the known shapes are still found in it.
+  A random secret of no known shape, written directly behind such a name, can therefore pass: about 3 in 1,000 for 40 random letters and digits, 3 in 100 for 20, and 13 in 100 for 40 letters without digits.
   Credential-shaped findings are redacted; inbound webhooks with a secret are
   blocked. The signed AI mark that Vornik puts on what it posts is no secret,
   so it may come back in a webhook. Heuristic findings are counted but no longer rewrite stored
@@ -5174,7 +5193,9 @@ reading.
   must find nothing; otherwise, or without a detector, the content is
   withheld. A SARIF file is shown only as its level, rule, file, line and
   message, never its code snippets or fingerprints. The text reaches a model
-  marked as untrusted data.</li>
+  marked as untrusted data. The names of workflows and jobs, which the author
+  of a pull request can choose, reach it as quoted labels: one line, no control
+  characters, at most 100 characters.</li>
 <li><strong>What it does not do.</strong> It cannot take back a credential already
   committed to a public repository; rotate any exposed credential. Detection
   matches known shapes, so a credential in a shape it does not know can still
