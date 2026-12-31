@@ -3528,8 +3528,15 @@ translator in between:</p>
 </tbody>
 </table>
 <p>Each call goes through the same path as Vornik's own agents' calls: your
-key's project scope, model routing, the budget, the usage and audit records,
-and the EU AI Act output mark. Each path also answers under <code>/api/v1/</code>.</p>
+key's project scope, model routing, the usage and audit records, and the EU AI
+Act output mark. Each path also answers under <code>/api/v1/</code>. A project's budget is
+<strong>not</strong> enforced on these calls: they are recorded, not stopped.</p>
+<p><strong>Who may call.</strong> Being signed in is not enough. A key or account with one
+project may call, and that project pays. With several, name the one that pays in
+the <code>X-Vornik-Project-ID</code> header; without it the answer is 400
+<code>PROJECT_REQUIRED</code>. An account that has no project yet gets 403
+<code>PROJECT_ACCESS_REQUIRED</code>. The same holds for the Ollama-shaped <code>/api/chat</code> and
+<code>/api/generate</code>.</p>
 <p><strong>What is measured.</strong> On 2026-12-02 the official <code>anthropic</code> Python SDK
 2.16.0 and <code>openai</code> Python SDK 3.62.2 parsed Vornik's buffered replies and
 streams, with text and a tool call, from these handlers. On 2026-12-25

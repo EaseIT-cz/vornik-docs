@@ -3895,6 +3895,9 @@ daemon log received it.</p>
 <span class="w">      </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="s">"http://127.0.0.1:8787"</span>
 <span class="w">      </span><span class="nt">timeout_seconds</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">90</span><span class="w">      </span><span class="c1"># 0 or omitted = the default (30s; 120s for stdio)</span>
 </code></pre></div>
+<p>The scraper that a new Enterprise install sets up asks for a token, which only the
+daemon's own <code>scraper</code> entry sends. To use that one, list it by name
+(<code>- name: scraper</code>) without a <code>url</code>.</p>
 <h2 id="authenticating-to-a-server">Authenticating to a server<a class="headerlink" href="#authenticating-to-a-server" title="Permanent link">&para;</a></h2>
 <p>Most hosted MCP servers require credentials. Add an <code>auth:</code> block to the server
 entry. Omitting it (the default) means "no authentication", which is how every
@@ -4069,7 +4072,10 @@ call is retried <strong>once</strong> after a forced refresh, and no more than o
 legacy SSE transport reports the rejection without this retry. If the
 vendor revokes the grant outright, the server is flagged <code>needs_reconnect</code>: its
 calls fail rather than retrying forever, <code>mcp oauth-status</code> says so, and
-<code>mcp connect</code> fixes it. Disconnecting in Vornik does <strong>not</strong> revoke the
+<code>mcp connect</code> fixes it. The same happens when the server starts to name a sign-in
+service on another host than the one you signed in at: Vornik sends nothing
+there. Connect again only if you expect that change. Disconnecting in Vornik
+does <strong>not</strong> revoke the
 authorization at the vendor — do that in their console too if you want it
 withdrawn there.</p>
 <blockquote>
@@ -4258,7 +4264,9 @@ the daemon runs with <code>broker.writes: on</code>.</p>
 <p>Vornik cannot check either claim. <code>broker_read_only</code> is your statement that the
 listed tools do not change anything; a <a href="../../security-model/">mission</a> of the
 project may then call them too, with nobody watching, and it may run on a
-remote model, whose provider then receives what they return. (In a project an
+remote model, whose provider then receives what they return. Once the mission has
+read text from outside, it calls them only with values that stand word for word in
+its instructions, until you clear its sources. (In a project an
 agent administers, a mission's own turns get no MCP tool.)</p>
 <p><code>operator_authored: true</code> says the server serves only content you wrote, and it
 is what lets a broker workflow skip the injection scan on its output. Leave it off for mail, web pages, tickets or

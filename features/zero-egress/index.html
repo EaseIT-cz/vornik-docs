@@ -3672,6 +3672,12 @@ project then gets them read-only, and the roles stay on <code>daemon-only</code>
 </code></pre></div>
 <p>The install runs inside the project's agent image, which must already be on the
 host. The daemon itself never downloads or installs anything.</p>
+<p>An install runs no package's build code. A pip lockfile may therefore hold only
+pinned requirements with hashes and the options <code>--index-url</code>,
+<code>--extra-index-url</code>, <code>--find-links</code>, <code>--trusted-host</code>, <code>--no-index</code>,
+<code>--prefer-binary</code>, <code>--pre</code>, <code>--require-hashes</code> and <code>--only-binary :all:</code>, each on
+its own line. Any other option, such as <code>--no-binary</code>, is refused with its line
+number.</p>
 <table>
 <thead>
 <tr>
@@ -3805,10 +3811,13 @@ each project whether its declared dependencies are installed.</p>
   <code>daemon-only</code> instead.</li>
 </ul>
 <blockquote>
-<p>The daemon does not force zero-egress on you: with <code>runtime.default_network</code>
-unset, containers fall back to the historical rootless-egress behaviour. The
-zero-egress posture is enabled by setting <code>runtime.default_network:
-daemon-only</code> (which the shipped configuration template does).</p>
+<p><strong>Zero egress is a setting, not a given.</strong> The shipped example configuration
+(<code>configs/vornik.yaml.example</code>, used by the Enterprise packages) sets
+<code>runtime.default_network: daemon-only</code>. The quickstart, the compose files and
+the Helm chart do not set the key. Without it, a role that sets no network of
+its own gets <code>egress</code>, so it can reach the internet. The daemon then warns at
+its start, and <code>vornikctl doctor</code> shows a warning (<code>agent_daemon_reach</code>) with
+the line to add.</p>
 </blockquote>
 <h2 id="local-first-open-weight-models">Local-first / open-weight models<a class="headerlink" href="#local-first-open-weight-models" title="Permanent link">&para;</a></h2>
 <p>In a <code>daemon-only</code> deployment the daemon makes the model calls, so you point the

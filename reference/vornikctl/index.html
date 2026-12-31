@@ -11041,6 +11041,11 @@ reaches the server only through its own mcp.servers subscription.</p>
 </thead>
 <tbody>
 <tr>
+<td><code>--bearer-secret</code></td>
+<td></td>
+<td>name of the secret the daemon sends as the bearer token, for example SCRAPER_AUTH_TOKEN (the name, never the value)</td>
+</tr>
+<tr>
 <td><code>--config</code></td>
 <td></td>
 <td>config.yaml to edit (default: the one the daemon reads)</td>
@@ -11651,7 +11656,8 @@ skopeo or systemctl, and no daemon request may run a program):
                         (runtime.project_workspace_shared)
   agent_daemon_reach    Agent containers can reach the daemon: a loopback server.address
                         refuses every role that is not daemon-only. Warns when
-                        runtime.default_network shares this host's network with the agents
+                        runtime.default_network shares this host's network with the agents,
+                        or is not set, which gives them the internet
   env_file_freshness    Flag EnvironmentFile= entries modified after daemon
                         start (systemd reads them only at ExecStart, so
                         post-edit secrets are invisible until restart)</p>
@@ -11674,6 +11680,7 @@ skopeo or systemctl, and no daemon request may run a program):
   agent_model_catalogue Agent role models: agent_admin.models entries not offered to agent roles (no route, a command-line provider, or remote without an exact price)
   agent_connections_cgnat Approved agent API and MCP servers resolving to CGNAT 100.64.0.0/10 (a Tailscale peer); ERROR for each not on private_api_hosts, which the dial refuses; states how many it examined
   agent_private_hosts_unused agent_admin.private_api_hosts entries no approved agent connection uses (reach an agent could still ask for); states how many it examined
+  push_credential_not_sent Approved schedules and event subscriptions that push without their stored credential, because the address is http; names the host and the project or namespace; states how many it examined
   memory_provenance_clone Daemon-only provenance clones (memory.provenance_clone): usable or refused, and the sweep's last fetch of the trusted branch
   agent_refusal_burst   Agent namespaces with 20 or more refused agent-admin calls in the last hour (a loop or a probe); states how many it examined
   memory_sensitivity_cap Roles with memorySearch.maxSensitivity: how many of their project's chunks carry each tier and how many the cap admits; warns when a cap admits none
@@ -15344,7 +15351,11 @@ run unless --force is set.</p>
 older psql would run shell commands that somebody put into the archive, so it
 is refused and nothing changes.</p>
 <p>An archive that is damaged or comes from a newer version is refused, and
-nothing changes. Two safety gates run before the restore proceeds:
+nothing changes. So is one whose dump runs a program on the database server or
+adds an extension that vornik does not use and the database does not have. The
+archive's SQL runs with the rights of the daemon's database role: when that is a
+superuser, restore warns, and you should trust the archive's maker.</p>
+<p>Two safety gates run before the restore proceeds:
   1. Schema-presence gate (B-8): if the target already carries a
      vornik-owned schema (migrations rows OR canonical PG types like
      artifact_class), the restore is refused. Override with --clean

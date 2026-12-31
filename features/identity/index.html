@@ -3622,7 +3622,8 @@ binding ends access through that channel.</p>
 never becomes an account binding.</p>
 <h2 id="telling-who-a-waiting-account-belongs-to">Telling who a waiting account belongs to<a class="headerlink" href="#telling-who-a-waiting-account-belongs-to" title="Permanent link">&para;</a></h2>
 <p>Someone who signs in for the first time through an identity provider
-(Enterprise) gets an account with no access. The accounts page
+(Enterprise) gets an account with no access. Until an administrator gives it a
+project it cannot use the models either. The accounts page
 (<code>/ui/operator/accounts</code>) lists it first, marked <em>awaiting access</em>. <code>vornikctl
 account list</code> and <code>vornikctl account show &lt;id&gt;</code> print the same details.</p>
 <p>Beside the name you see the email address the provider sent:</p>

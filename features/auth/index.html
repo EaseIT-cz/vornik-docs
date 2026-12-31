@@ -3620,6 +3620,10 @@ vornikctl<span class="w"> </span>key<span class="w"> </span>list<span class="w">
 vornikctl<span class="w"> </span>key<span class="w"> </span>rotate<span class="w"> </span>&lt;keyID&gt;<span class="w"> </span>--project<span class="w"> </span>research-desk
 vornikctl<span class="w"> </span>key<span class="w"> </span>revoke<span class="w"> </span>&lt;keyID&gt;<span class="w"> </span>--project<span class="w"> </span>research-desk
 </code></pre></div>
+<p>Only an administrator creates or changes these keys: in the console, or with a
+key listed in <code>admin.allowed_keys</code>. Everyone with access to the project may see the
+list, without the secrets. The one exception is a companion key: whoever made it, or has it assigned to their account, may
+also revoke it and change its spend cap.</p>
 <p>A per-project key can't be repointed at another project by a request header — its
 project is fixed at creation, which is what makes it safe to hand to an external
 caller.</p>

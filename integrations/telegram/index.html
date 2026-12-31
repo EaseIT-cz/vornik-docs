@@ -3668,9 +3668,21 @@ in the chat. What was said in one is not carried into another:</p>
   else with their message, and the project stays for the others.</li>
 <li>That member can still use the commands for their own projects, such as <code>/tasks</code>. If they choose one
   of their projects with <code>/project &lt;id&gt;</code>, it becomes the project of the group.</li>
+<li>Vornik sees who wrote each message. It does what the person who writes now asks for. What
+  the others wrote before is shown to it with their names, as background.</li>
+<li>Only an administrator can use <code>/pin</code> in a group, because a pinned instruction applies
+  to everybody there. In a private chat everybody can use it.</li>
 </ul>
 <h2 id="good-to-know">Good to know<a class="headerlink" href="#good-to-know" title="Permanent link">&para;</a></h2>
 <ul>
+<li>A person whom the bot does not know gets "You are not authorized to use this bot", at
+  most once in 10 minutes. To let them in, find their Telegram id in Vornik's log: each
+  message leaves a line "telegram message received" with <code>user_id</code>, also a refused one.
+  Add the id to <code>telegram.allowed_users</code>, or let them <a href="../../features/identity/">link their account</a>.</li>
+<li><code>/autopilot</code> says whether the project's autonomous work is on. Only an
+  administrator may switch it with <code>/autopilot on</code> or <code>/autopilot off</code>: a person whose
+  linked account is an administrator's or, without a linked account, whose entry in
+  <code>telegram.allowed_users</code> is <code>true</code> or <code>*</code>.</li>
 <li>Only one Telegram bot can be connected at a time (daemon-scope means a
   single installation-wide setting).</li>
 <li>Once connected, who can talk to the bot and which project(s) they reach

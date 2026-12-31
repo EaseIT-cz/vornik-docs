@@ -3830,7 +3830,7 @@
 <tr>
 <td><code>budget.reservation_estimate_usd</code></td>
 <td>float</td>
-<td>Per-task headroom in USD claimed against the hard cap at admission, before actual spend lands. Zero uses the package default; it is only meaningful when a hard cap is set, and the reservation is settled when the task ends so its real cost is what counts.</td>
+<td>Per-task headroom in USD claimed against the hard cap at admission, before actual spend lands. Zero uses the package default, 1 dollar. An API key's spending cap counts each open task of the key with the same figure. For the project itself it is only meaningful when a hard cap is set, and the reservation is settled when the task ends so its real cost is what counts.</td>
 </tr>
 <tr>
 <td><code>budget.default_task_budget_usd</code></td>
@@ -4450,7 +4450,7 @@
 <tr>
 <td><code>email.auth_policy</code></td>
 <td>string</td>
-<td>Selects header-authentication strictness when inbound authentication verification is enabled: relaxed (the default) rejects only an explicit SPF or DKIM failure, while strict also requires at least one explicit pass.</td>
+<td>Selects header-authentication strictness when inbound authentication verification is enabled: relaxed (the default) rejects only an explicit SPF or DKIM failure, while strict also requires a DMARC pass, or an SPF or DKIM pass for the domain of the From address.</td>
 </tr>
 <tr>
 <td><code>email.trusted_auth_servers</code></td>
@@ -4580,7 +4580,7 @@
 <tr>
 <td><code>memory.write_channels</code></td>
 <td>list</td>
-<td>Lists channel names (slack, telegram, github, web) that may write durable project memory through the chat remember tool; empty allows none. Personal-scope writes are allowed on any listed channel, while email is not recommended because its sender authentication is not checked.</td>
+<td>Lists channel names (slack, telegram, github, web) that may change durable project memory from a chat, with the remember, memory_correct and memory_forget tools; empty allows none. Personal-scope writes are allowed on any listed channel, while email is not recommended because its sender authentication is not checked.</td>
 </tr>
 <tr>
 <td><code>memory.provenance_clone</code></td>

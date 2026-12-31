@@ -4521,8 +4521,15 @@ your S3 objects — back the bucket up with native S3 tooling (for example,
 </code></pre></div>
 </li>
 <li>
-<p>Start the daemon and run <code>vornikctl doctor</code>.</p>
+<p><em>(Enterprise, with the bundled web reader.)</em> An archive made with
+   <code>--restorable</code> brings the old machine's web reader token in
+   <code>secrets/scraper.env</code>. Put the same <code>SCRAPER_AUTH_TOKEN</code> line in the <code>.env</code>
+   beside <code>scraper.compose.yaml</code>, in place of the one there, and run
+   <code>podman compose -f scraper.compose.yaml up -d</code>. Otherwise the web reader
+   refuses every call.</p>
 </li>
+<li>Start the daemon and run <code>vornikctl doctor</code>. <code>scraper_token</code> warns when the
+   two tokens differ.</li>
 </ol>
 <p>The folders may have other paths than on the old machine: restore moves the
 files' recorded paths to the new artifacts folder. An archive from before
@@ -4550,11 +4557,19 @@ waits.</p>
   <code>config.yaml</code>;</li>
 <li>a <code>psql</code> that is too old, and a dump that holds a command for <code>psql</code>: Vornik
   writes none, so somebody changed that archive;</li>
+<li>a dump that runs a program on the database server (<code>COPY ... PROGRAM</code>), or that
+  adds a PostgreSQL extension that Vornik does not use and the database does not
+  have. The message names the line. If your old database had that extension on
+  purpose, create it in the new one first;</li>
 <li>run as root: an artifacts or workspaces folder that another user could point
   elsewhere. That is a link out of a folder of theirs or, when they own
   <code>config.yaml</code>, a folder that is not theirs;</li>
 <li>a missing <code>--force</code>.</li>
 </ul>
+<p>Restore only an archive you made or whose maker you trust. In the quickstart,
+compose and Helm set-ups the daemon's database role is a superuser, and SQL that
+hides what it does can still run programs on the database server. Restore warns
+about such a role.</p>
 <p>The files are copied after the database. If that step fails, for example on a
 full disk, the database is already restored: solve the cause and run the
 command again with <code>--clean</code>. Files that are already in the folders and not

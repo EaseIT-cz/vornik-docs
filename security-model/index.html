@@ -4230,7 +4230,12 @@ operator decided it needs, and a model sees only what reaches its container.</p>
   third-party API credentials, and the credentials an assistant provided.
   The agent calls models through the daemon with its per-task key. That key
   overwrites both key variables before the container starts. If it cannot be
-  minted, the step does not start. The daemon makes each MCP call, and the
+  minted, the step does not start. With that key an agent may use only the
+  model its step was started with and its role's <code>model</code> and <code>modelFallback</code>;
+  another one is refused (403), also when the agent has a shell (since
+  2027.1.0). When the daemon does not know the step, for example just after a
+  restart, only the models that the project's roles could run the task on are
+  served. The daemon makes each MCP call, and the
   gateway adds third-party credentials. An assistant's credentials are
   sealed, and the assistant never sees one either. A named secret cannot
   carry one: its value resolves only from the daemon's environment and the
@@ -4265,15 +4270,20 @@ operator decided it needs, and a model sees only what reaches its container.</p>
   addresses under <code>/.well-known/</code> (an address Vornik does not serve answers
   404, so a client probing for discovery is not told to log in), and, while
   <code>companion.oauth</code> is on, the companion OAuth endpoints. Of those, discovery, registration, token and
-  revocation take no credential and each has its own per-address limit; the
+  revocation take no credential and each has its own per-address limit, and one
+  address can register at most 50 of the 200 new apps allowed in an hour; the
   authorize and consent pages authenticate the person themselves (the
   console session in Enterprise, a companion key in Community), pin each
   sign-in to the browser that started it, and accept an approval only from
-  their own page (same origin and the double-submit token). A sign-in in
+  their own page (same origin and the CSRF token). A sign-in in
   progress lasts 30 minutes and is held in memory, so a restart ends it;
   the code it produces lasts 60 seconds and is used once. A finished
   sign-in asked again says it finished and issues nothing. An app's access
-  token works only at the companion endpoint; a request to the bare origin
+  token works at the companion endpoint and for the plugins' hints, and can end
+  that app's own access, not another app's. What a caller with no credential
+  can add to the admin audit is bounded: 200 rows an hour for each kind of
+  refusal, 20 from one address, the rest as a count, so a flood cannot fill the
+  table or hide a refusal of a code or token Vornik issued. A request to the bare origin
   (<code>/</code>) carrying one, or a <code>POST /</code> with no credential, is served as the
   companion endpoint before authentication, so every check runs as there
   (an app connected with the instance's bare address). A browser page load
@@ -4286,7 +4296,11 @@ operator decided it needs, and a model sees only what reaches its container.</p>
   and the attempt is audited), or from the project's keys page behind that
   page's existing admin gate and project check; the instance key inventory
   lists every connected app read-only. The quickstart configuration
-  requires an API key. Credentials are checked by one ordered chain
+  requires an API key. A state change that arrives with a browser session
+  needs a same-origin signal and a token derived from that session, so a page
+  on a sibling subdomain can neither forge nor plant it. Such a page can still
+  plant a cookie that makes a console action fail. Credentials are
+  checked by one ordered chain
   (session, signed webhook, companion OAuth access token, database keys,
   static keys) that stops at the first refusal. Key comparison is constant-time, and so are the other
   secret checks (the metrics scrape token, the broker's internal key, admin
@@ -4301,7 +4315,10 @@ operator decided it needs, and a model sees only what reaches its container.</p>
   closed error class. The chat proxy's OpenAI chat completions, Anthropic
   Messages and OpenAI Responses routes return an error without the
   provider's text. The provider's own message, which can quote the
-  request, stays in the daemon's log. The three chat-proxy dialects share
+  request, stays in the daemon's log. The list of models
+  (<code>GET /api/v1/models</code>) names a provider that failed to everybody, and says
+  why only to an administrator, as it does with the path of the price list
+  (since 2027.1.0). The three chat-proxy dialects share
   one request path: the same body cap, project and task checks and audit,
   and an image given by URL is refused, never fetched.</li>
 <li><strong>The detection routes are read-only and say little.</strong> Only three exact
@@ -4347,7 +4364,13 @@ operator decided it needs, and a model sees only what reaches its container.</p>
   voice messages are refused. Pasted text cannot be told from typed text. No model stands between the person and
   the mission. The answers go through Telegram's or Slack's servers. Its turn
   can start and cancel its own tasks, ask the project's operators, report to them and read; it
-  cannot send to anybody else, publish or reach another project. A report goes to the
+  has no tool that sends to anybody else, publishes or reaches another project. A read can also
+  send: a connected tool that fetches a page or searches passes the address or the search text on.
+  So once a mission has read outside text, its own turns call such a tool only with values
+  that stand word for word in the mission's instructions, in every taint mode, until you clear its sources.
+  A number of up to four characters, such as a page or a limit, passes; a longer one must stand there too.
+  This does not hold its tasks: a task reads any address its role's tools allow, and only
+  its writes are reviewed. A report goes to the
   channel a question goes to, at most 10 a day. Questions are limited only when the mission's
   instructions have the line <code>Questions a day: N</code> (1 to 3). Vornik then keeps the limit and shows the model its earlier questions with your answers at every turn. Likely secrets are removed from both. After
   the mission has read an outside source, both say that they may repeat its text, and
@@ -4493,12 +4516,21 @@ outside counts for the caller. An MCP tool counts as a read only when
   that one call.</li>
 <li><strong>Agent keys reach only the agent route set</strong>, on every listener (TCP and
   the unix socket), and cannot post as the operator.</li>
+<li><strong>A key keeps its limits however it is sent.</strong> Git over HTTPS reads its key
+  itself. It applies the same limits as every other route, also when the
+  request carries a browser session (since 2027.1.0): a companion key, an
+  agent's key, a key limited to workflows and a key whose owner is disabled or
+  lost the project are refused, and a key's own rate limit counts. A browser
+  session alone opens no repository.</li>
 <li><strong>A database key's flags bind it on every route.</strong> A key minted with
   <code>vornikctl key create</code> reaches its project's memory only with
   <code>memory_read</code> (reads) or <code>memory_write</code> (writes, including document
   extraction into memory). With a workflow list it reaches only the A2A
-  routes of those workflows. It cannot create, list or change keys: key
-  management is for static keys, admin keys and the console.</li>
+  routes of those workflows. It cannot create, list or change keys. Changing
+  a project's keys takes an administrator, in the console or with an admin key;
+  the exceptions, for a person's own companion key and a managed instance's
+  owner, are under
+  <a href="#assistants-the-companion-the-broker-and-agent-administration">Assistants</a>.</li>
 <li><strong>A published A2A expert can be limited to what it may say.</strong> A workflow's
   <code>a2a.answer</code> block sends the caller only the listed keys of one named JSON
   output, only from a run that completed, read under 64 KiB before it is
@@ -4522,20 +4554,32 @@ outside counts for the caller. An MCP tool counts as a read only when
   capped role can retrieve. What it does not cover: companion and console
   recall have no role policy and are not capped.</li>
 <li><strong>An A2A caller key is bounded.</strong> Each task it submits records the key.</li>
-<li>A submit is refused once the key's attributed spend reaches its
-    <code>budget_cap_usd</code> (402), or once it has created the workflow's
+<li>A submit is refused once the key's attributed spend, with what its open
+    tasks are estimated to cost, reaches its <code>budget_cap_usd</code> (402), or once it has created the workflow's
     <code>a2a.dailyQuotaPerKey</code> tasks since 00:00 UTC (429; 50 unless set).</li>
 <li>A key with a workflow list and no rate limit of its own gets 1 request
     per second, burst 10.</li>
 <li>A spend or count that cannot be read refuses the submit.</li>
-<li><code>vornikctl doctor</code> (<code>a2a_corpus_walk</code>) names a caller key whose A2A
+<li>
+<p><code>vornikctl doctor</code> (<code>a2a_corpus_walk</code>) names a caller key whose A2A
     tasks retrieved more than 500 distinct memory chunks in the last 24
     hours. That volume is a sign the caller is walking the expert's corpus. It reports
     after the fact and blocks nothing; the quota and the rate bound how fast
-    a walk can go.</li>
+    a walk can go.</p>
+</li>
+<li>
+<p>A key reads, streams and sets the push address of only the tasks it
+    created. Another key's task answers 404, as a task that does not exist.
+    <code>vornikctl key rotate</code> moves the old key's tasks to the new key; a key
+    created anew does not get them.</p>
+</li>
 </ul>
 <p>What it does not cover: concurrent submits can pass the quota by up to
-  10, and spend from before 2026.11.2 is not attributed.
+  10, and spend from before 2026.11.2 is not attributed. A task without a
+  recorded key (one an operator, the console or a schedule started, or one from
+  before 2026.11.2) is open to every key of its workflow that knows its id.
+  A key from <code>api.api_keys</code> in the configuration has no record of its own and is
+  not narrowed to its tasks.
 - Request bodies are size-capped and strictly decoded. The configuration dump
   redacts every credential-shaped field; a test plants a marker in every
   string field of the configuration and requires each credential-shaped one
@@ -4717,9 +4761,17 @@ reading.
     replaces a link that stands where the archive has a folder or a file, and
     does not touch what the link points to.
     <strong>An archive that somebody changed.</strong> A restore runs <code>psql</code> in its
-    restricted mode, so a dump cannot run commands on the machine; its SQL still
+    restricted mode, so a dump cannot give commands to <code>psql</code> itself; its SQL still
     has the rights of the daemon's database user. A <code>psql</code> without that mode
-    (before 13.22, 14.19, 15.14, 16.10 or 17.6) is refused.
+    (before 13.22, 14.19, 15.14, 16.10 or 17.6) is refused. On the Enterprise
+    package, <code>db-bootstrap</code> makes that user without superuser rights. In the
+    quickstart, the compose files and the Helm chart with its own PostgreSQL it
+    <strong>is a superuser</strong>, and such SQL can run programs on the database server.
+    Restore then prints a warning. It also refuses a dump that runs a program
+    (<code>COPY ... PROGRAM</code>) or adds an extension that Vornik does not use and the
+    database does not have. This finds plain statements, not ones that hide what
+    they do. So with a superuser, restore only an archive you made or whose maker
+    you trust.
     <strong>Run as root</strong>, both commands do not trust the service user: they use a
     data folder only when that user cannot point it at another place, and give
     nothing from the env files beside the config to the programs they start.</li>
@@ -4793,6 +4845,14 @@ reading.
 <li>A sign-in finds its account by the provider and the provider's own id for
   the person, never by email or name. The email shown to an administrator is
   marked verified only when the provider said so at the last sign-in.</li>
+<li><strong>Being signed in does not let an account use the models.</strong> A model call (chat
+  completions, Messages, Responses, the Ollama-shaped chat routes) needs a
+  project the caller holds, or an administrator. <strong>Does not cover:</strong> a project's
+  budget is recorded for these calls, not enforced; and any account may read the
+  list of model names.</li>
+<li><strong>Only an agent's own key leaves a model call out of the usage and audit
+  records</strong> of these routes, because the agent reports that call itself. A task
+  id in a header, which any client can send, does not.</li>
 <li><strong>A task names the person who started it only to someone who may read the
   accounts page</strong>: an administrator, or anyone when sign-in is off. Other members
   of the project read "another person", or "You" for their own tasks, and the
@@ -4827,7 +4887,12 @@ reading.
   is off by default (<code>verify_inbound_auth</code>). <code>strict</code> needs
   <code>trusted_auth_servers</code>, the names of the servers whose results count:
   without it a sender can write a passing result into the message. Vornik
-  then warns at startup and in <code>vornikctl doctor</code>, but the channel still runs.</li>
+  then warns at startup and in <code>vornikctl doctor</code>, but the channel still runs.
+  <code>strict</code> counts only a pass for the domain of the From address (since
+  2027.1.0): DMARC, or SPF or DKIM of the same organisation. A result
+  that a sender wrote under the server's name is ignored below the server's own
+  result for the same check. For a check the server does not report, the server
+  must remove it.</li>
 <li><strong>Non-operators see scrubbed task text.</strong> Task errors, status text, input
   prompts and output excerpts reaching a chat user who is not an
   admin-linked operator in a private chat are passed through a scrubber that
@@ -4843,12 +4908,27 @@ reading.
   and nothing changes for the others. A stored conversation of Slack, e-mail or GitHub is
   given only to the project it was held in. Not covered: a conversation saved with <code>/save</code> can be loaded
   by anybody who may use the chat's present project.</li>
+<li><strong>In a Telegram group, one member's words are not another member's instructions.</strong> Each
+  turn has the access of the person who writes. The model reads the earlier messages of the others
+  with their names, marked as background, and only an administrator can pin an instruction.
+  Not covered: the mark informs the model and is not an access check, and the assistant's earlier
+  answers and what it read for them stay in the group's conversation.</li>
+<li><strong>An e-mail thread is open to the people in it.</strong> A sender continues its conversation only
+  after they wrote in it, or when an earlier message had them in To or Cc. Anybody else on the sender
+  list gets a conversation of their own. Each answer goes to the sender of the message.</li>
+<li><strong>A person the Telegram bot does not know</strong> is refused once in 10 minutes in each chat, and
+  attempts with a link code are counted.</li>
 <li><strong>Telegram alerts about a project go only to people who reach it</strong> (since 2027.1.0):
   a web write that waits, with a picture of the filled form, a proposed write that waits,
   and a site that blocked the scraper. The entry in <code>telegram.allowed_users</code> must name the
   project or have <code>*</code>; with <code>channel_compat: strict</code> the linked account must have the
   project. <strong>Does not cover:</strong> a mission's messages and the alerts about its jobs, which
   have their own rule (see Missions above), and the pictures in chats that got them earlier.</li>
+<li><strong>Skill review and <code>/autopilot on</code> or <code>off</code> in Telegram are for administrators</strong> (since 2027.1.0): a linked administrator account or,
+  without a linked account, an entry in <code>telegram.allowed_users</code> with every project (<code>true</code> or <code>*</code>). Until
+  then everybody on that list got the drafts of every project and could approve them, and switched the
+  autonomous work of their projects. <strong>Note:</strong> an unlinked entry with every project counts as an administrator until
+  <code>identity.channel_compat</code> is <code>strict</code>, so give <code>true</code> to operators only.</li>
 <li><strong>Files and the health check in Telegram.</strong> <code>/files</code> sends a task's result files to whoever may
   access the project, in their private chat only; the right is checked at the list and again at
   the tap. The file goes through Telegram's servers and stays in the chat, also after the right ends.
@@ -4879,6 +4959,9 @@ reading.
 <li>A device's session cookie rotates on every decision; a copied cookie dies
   at the device's next approval, and a browser riding a device's approvals
   raises an alert. Restoring a device is an operator action and is alerted.</li>
+<li>The phone's pages and the console's approval buttons accept a change only
+  from Vornik's own origin. A page on a sibling subdomain or another port of
+  the same host is refused.</li>
 <li>An approval binds to the hash of the exact arguments shown, computed over
   a canonical form that refuses duplicate keys, so the approver cannot be
   shown one thing and approve another. Choice cards accept only a choice.</li>
@@ -4902,7 +4985,11 @@ reading.
   recorded as failed, and the requester is told, so a request never waits
   unseen for ever.</li>
 <li>An approval notice pushed to a channel says in one sentence what is asked
-  and links to the page. The exact change is shown only on the page.</li>
+  and links to the page. Vornik writes the sentence. It can name what the
+  assistant chose: a project, an address, an account. A text the
+  assistant wrote itself (why it asks, the inputs of a scheduled run) is shown
+  only on the page, marked as not checked by Vornik. The exact change is shown
+  only on the page too.</li>
 <li>A paired device can also receive browser notifications (Web Push). A
   notification names the event, never what is asked. It is encrypted to that
   device and signed with a key derived from the secret store.</li>
@@ -4933,10 +5020,17 @@ reading.
   periodic sweep removes containers, and their volumes, that a crash left
   behind, only once their task has finished. Without the settings, the PID
   limit is the host podman's own default.</li>
-<li><strong>Network policy per role.</strong> The default is <code>daemon-only</code>: no network
+<li><strong>Network policy per role.</strong> A role that sets no network gets
+  <code>runtime.default_network</code>. The shipped example configuration, which the
+  Enterprise packages use, sets it to <code>daemon-only</code>: no network
   device at all, with the daemon reachable over a unix socket for tools and
-  model calls. Roles that need the internet opt in to an isolated <code>egress</code>
-  namespace; <code>host</code> networking is available but discouraged. <code>egress</code> uses
+  model calls. <strong>Without the key such a role gets <code>egress</code></strong>: the internet, and
+  whatever else the host's network lets a container reach. That is so for the
+  quickstart, the compose files and the Helm chart, which do not set it, and for
+  a configuration written by hand. The daemon at its start and <code>vornikctl doctor</code>
+  (<code>agent_daemon_reach</code>) warn when the key is absent or empty, and give the line
+  to add. Under <code>daemon-only</code>, a role that needs the internet opts in to an
+  isolated <code>egress</code> namespace; <code>host</code> networking is available but discouraged. <code>egress</code> uses
   Podman's own default network: if <code>netns = "host"</code> is set in Podman's
   <code>containers.conf</code>, an <code>egress</code> role shares the host's network. <code>daemon-only</code>
   and <code>none</code> are not affected by that setting.</li>
@@ -4947,7 +5041,11 @@ reading.
 <li>For the tools of MCP servers and the <code>forge_*</code> tools, the daemon checks
     both lists at every call and refuses before anything is sent. For the
     built-in tools the container checks them, from the list the daemon gives
-    it at the start of the step.</li>
+    it at the start of the step. For the built-in tools the daemon itself
+    answers (<code>query_api</code>, <code>list_apis</code>, <code>backlog_deposit</code>, <code>forge_diff_part</code>,
+    <code>get_conversation_window</code> and <code>summarize_thread</code>), the daemon checks the
+    lists too, so a role with a shell cannot go around the container. Before
+    2027.1.0 only the container checked these six.</li>
 <li>Five tools stay with every role whatever the lists say: <code>memory_search</code>,
     <code>skill_fetch</code>, <code>current_time</code>, <code>tool_result_read</code> and <code>tool_search</code>. They
     only read.</li>
@@ -4966,8 +5064,9 @@ reading.
 <li><strong>Workspaces are git worktrees.</strong> Daemon git commands pin the git directory
   and work tree, read a global git config composed by the daemon (hooks,
   filter drivers and <code>core.hooksPath</code> dropped), and never read state an agent
-  can write. A task the daemon cannot give a worktree fails before any
-  container starts.</li>
+  can write. A git repository that an agent leaves inside its workspace is not
+  opened by the daemon and not committed; the daemon's log names it. A task the
+  daemon cannot give a worktree fails before any container starts.</li>
 <li><strong>One container, one task.</strong> Every task step starts its own container, and it
   is removed when the step ends, so files, processes and credentials of one task
   do not reach the next. <code>runtimePolicy: warm</code>, which reused containers before
@@ -4991,7 +5090,8 @@ reading.
   agent.</strong> <code>vornikctl deps install</code> runs pip or Go in the project's local agent
   image and never pulls one. The container gets private copies of the lockfiles
   and no other project file. pip needs a hash for every package and runs no
-  build code. Go downloads only from <code>proxy.golang.org</code>, checks every module
+  build code: a lockfile that holds an option which could turn a build on, or a
+  package named by address, is refused. Go downloads only from <code>proxy.golang.org</code>, checks every module
   against <code>go.sum</code> or the public checksum database, and never runs git. With
   <code>--from &lt;directory&gt;</code> the container has no network, and a package or module
   whose hash is not in the lockfile is refused. Agents get the result as a
@@ -5050,7 +5150,19 @@ reading.
   counted; the model is told it was withheld.</li>
 <li>Content from outside is wrapped in an untrusted-content envelope whose
   close tag the model can see; the wrapper fails closed on malformed or
-  over-encoded input.</li>
+  over-encoded input. A finished task's error, status and file names reach the
+  Telegram assistant in it, and so do the notes that a coding assistant's
+  session starts with. When a connected assistant calls <code>recall</code>,
+  <code>recent_memory</code> or <code>memory_list</code> itself, the answer is not wrapped.</li>
+<li><strong>The assistant can store a preference of yours only within limits.</strong> A
+  value that is too long or looks like a key is refused. After a tool ran in the
+  same conversation, you confirm the change with a phrase, because what the
+  assistant read may have asked for it. The profile is part of the prompt of
+  your later chats; read and change it on the console's operator page.</li>
+<li><strong>A chat changes memory only on a channel you allow</strong>
+  (<code>memory.write_channels</code>; none by default): to remember, to correct and to
+  forget. A correction from a chat is a note a model wrote. It is scanned for
+  secrets, not marked as verified, and expires after about 90 days.</li>
 <li><strong>Taint lineage.</strong> Each autonomous step records whether it consumed
   untrusted content. The default mode, <code>advisory</code>, records and holds nothing. In
   <code>enforce</code> mode, once a task has read text from outside:</li>
@@ -5140,6 +5252,12 @@ reading.
   blocked. The signed AI mark that Vornik puts on what it posts is no secret,
   so it may come back in a webhook. Heuristic findings are counted but no longer rewrite stored
   artifacts, because they produced no true positives in production.</li>
+<li><strong>A knowledge skill that holds a secret is refused</strong> (since 2027.1.0), whether an
+  assistant proposes it or Vornik drafts it from a finished task. The check covers every
+  text of the skill, and the refusal names the field and the kind of secret, never the
+  value. <strong>Does not cover:</strong> skills stored before; a labelled password that starts with
+  <code>$</code> or <code>//</code>, or is written like a call, such as <code>name(value)</code>; an installation with
+  secret scanning switched off.</li>
 <li>Results are validated before redaction, so redaction cannot corrupt a
   result into a schema failure; everything stored or forwarded is the
   redacted form.</li>
@@ -5303,13 +5421,22 @@ reading.
   name, refuses plain <code>http://</code> and any host with a refused address, and
   connects to the address it checked, so a second DNS answer cannot redirect
   it. The browser sends no DNS query and no WebRTC or WebTransport traffic
-  around it. Limits:
+  around it. The scraper's requests outside the browser (images to embed,
+  calendars, short links, pages sent as files) connect to the checked address
+  too, on every redirect. Before 2027.1.0 only pages sent as files did. Limits:
   - <code>allowed_hosts</code> covers the page itself and its redirects. Images,
     scripts, frames and popups may come from any public host.
   - The proxy listens on loopback in the scraper's container, without a
     password. It gives another process there only public addresses, which
     that process can reach already.
   - The interactive login browser, which a person drives, does not use it.
+- <strong>The scraper asks its callers for a token</strong> on an install made with
+  2027.1.0 or later. The quickstart generates it and the daemon sends it. An
+  older install has none, and an update does not add one: any user of that
+  machine can then browse with a project's signed-in sessions. The doctor check
+  <code>scraper_token</code> reports it and names the steps. It also reports a token that
+  the scraper refuses, which it learns by sending the daemon's token to the
+  scraper, only at a loopback address.
 - <strong>Operator vouches.</strong> An operator-listed allowed host bypasses the list,
   metadata addresses included. Operator-listed private ranges
   (<code>agent_admin.private_api_hosts</code>, <code>companion_push.allowed_cidrs</code>) apply
@@ -5357,7 +5484,10 @@ reading.
   registration, PKCE, resource indicators, refresh. A stored grant is bound to
   its resource audience, so a token minted for one path is not presented to a
   sibling path, nor to the new address when a server's address is changed.
-  Token requests do not follow redirects. Write scopes for
+  Token requests do not follow redirects. A refresh goes only to the origin
+  that issued the grant: when the server names another one, nothing is sent and
+  a person must sign in again. A connection made before 2027.1.0 has no recorded
+  origin, so its first refresh trusts the server once and records it. Write scopes for
   daemon-wide servers must be named in configuration, and the CLI says what
   it withheld.</li>
 <li>Every stored OAuth token is sealed at rest with the secret store key file,
@@ -5382,6 +5512,10 @@ reading.
 <p>A self-hosted daemon checks the issuer where the provider supports it,
   and logs instead of refusing the last two cases, so working connectors
   to non-conforming providers keep working.</p>
+<ul>
+<li>Only an administrator connects a channel that serves the whole installation, such as the
+  Telegram bot. A person with access to every project is not one (since 2027.1.0).</li>
+</ul>
 <h3 id="assistants-the-companion-the-broker-and-agent-administration">Assistants: the companion, the broker and agent administration<a class="headerlink" href="#assistants-the-companion-the-broker-and-agent-administration" title="Permanent link">&para;</a></h3>
 <ul>
 <li>A companion key is bound to one project, optionally to a list of
@@ -5399,10 +5533,23 @@ reading.
 </ul>
 <p>The hint report, which shows each hint's follow rate, is an operator route
   and refuses companion keys.</p>
+<p>The workflow list bounds what the key may start and what it may see. It lists,
+  reads, watches and cancels tasks of its listed workflows only; a task of
+  another workflow is answered like one that does not exist (since 2027.1.0;
+  before, only starting a task and reading its files were bounded). A key
+  without a list covers every task of its project, whoever started it. The list
+  does not narrow what the key's memory permission reads.</p>
 <p>A memory key can be minted without any task tools.</p>
 <p>A key is offered only the tools its scopes allow: memory read and write,
   skill read, write and approval, and delegation. A call outside them is
   refused before its handler runs, and each handler checks the scope again.
+  A person with access to the project may make one for themselves, and revoke it, cap it,
+  disconnect its apps or let a GitHub Actions workflow use it, but not somebody else's; it stops when their account is disabled or loses the project (for keys
+  made since 2027.1.0). Every other change to a project's keys needs an administrator, or the
+  owner of a managed instance.
+  Only an administrator can give a key the right to approve skills: an
+  approved skill is text that agents follow, and a global one reaches every
+  project (since 2027.1.0).
   The operator can narrow a key to named tools (<code>vornikctl companion grant
   --tools</code>, or <code>tools:</code> on an OAuth member entry); any other call answers
   <code>TOOL_NOT_ALLOWED</code>. An OAuth member entry that lists no <code>workflows</code> mints
@@ -5425,6 +5572,7 @@ reading.
     the issuer, expiry, <code>nbf</code> and <code>iat</code>, exactly one audience equal to the
     trust's, and every bound claim exactly. There are no wildcards.
   - The key must still be a live companion key whose owner is not disabled.
+  - The token works at the companion endpoint and nowhere else.
   - Any failure is a 401 that counts toward the per-address lockout, never
     a fall-through to another credential.
   - <code>pull_request</code> is refused as an event (its ref never names a branch).
@@ -5441,7 +5589,7 @@ reading.
   temp path, and refuse a state directory that is a symlink or that another
   user owns. A hint's text comes only from the catalogue; nothing from a
   tool's input or output is put into it.
-- <strong>The Hermes plugin (0.23.8) reads only the files the model names</strong> for a
+- <strong>The Hermes plugin (0.23.9) reads only the files the model names</strong> for a
   review or an ingest:
   - regular files under Hermes's task workspace, never through a symlink or
     a hard link, checked again on the opened file;
@@ -5513,7 +5661,14 @@ reading.
   inbox items, credentials and connections. A new URL or credential is
   approved on the phone, and nothing is sent to a URL before that. The
   bearer is named as a credential of the namespace; a token value is
-  refused. A key never receives another namespace's events. Each POST
+  refused. A credential that a connection uses cannot be the bearer of a
+  subscription or of a schedule's push, the URL must be <code>https</code> when one is
+  sent, and the approval says that the credential is sent and to which host.
+  An <code>http</code> target approved before 2027.1.0 still gets its pushes, but the
+  credential goes with them only to an address written as a private IP address
+  that the operator allowed. <code>vornikctl doctor</code> (<code>push_credential_not_sent</code>)
+  names each schedule and subscription this affects. A key never receives
+  another namespace's events. Each POST
   carries ids and closed states, has a 10-second timeout, refuses
   redirects and dials through the same address guard as other pushes.
   Whether the retention sweeper is on or off, events are kept 7 days, and a stored push

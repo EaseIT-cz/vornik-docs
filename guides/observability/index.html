@@ -3724,8 +3724,11 @@ in which rows they count.</p>
 and, since 2027.1.0, a task made with <code>POST /projects/{project}/tasks</code> (402
 <code>BUDGET_EXCEEDED</code>). It is also refused a retry of its finished work and a fork of a
 run. Work that waits (paused, or for an approval or an answer) can still go on.
-Several requests at the same moment near the cap can all be
-accepted.</p>
+Since 2027.1.0 each task of the key that has not ended counts towards the cap too,
+with the project's <code>budget.reservation_estimate_usd</code> (1 dollar when not set). So
+requests at the same moment cannot all pass near the cap, and a key with 10
+dollars left can have 10 such tasks open at once. The refusal says how many are
+open. A key below its cap with no open task always gets one more.</p>
 <div class="admonition warning">
 <p class="admonition-title">Upgrade note: caps may start binding where they didn't</p>
 <p>Before per-key attribution existed, the cap could only recognise a key

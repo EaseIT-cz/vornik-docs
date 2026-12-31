@@ -4320,7 +4320,9 @@ still closes a fence, which is what the marker is there to catch.</p>
 </ul>
 <p><code>catalog</code> lists exactly which of these your key is allowed to run. A key
 minted with a <code>--workflows</code> list never gains a workflow added later: to use
-a new one, mint a key that lists it, or one without <code>--workflows</code>.</p>
+a new one, mint a key that lists it, or one without <code>--workflows</code>.
+A key with a list also lists, reads, watches and cancels only tasks of the
+listed workflows; for any other task it gets "not found" (since 2027.1.0).</p>
 <p><strong>Contract review</strong> answers what a doc review does not: is this the right
 instrument, or is it doing another contract's job; what is each party's
 regulatory role (GDPR controller, processor or sub-processor, sector
@@ -4469,7 +4471,10 @@ a push target, <code>notify: {url, credential}</code>, approved on the phone wit
 schedule. Each run it starts then pushes like a delegated task, and the
 body adds <code>schedule</code> (the workflow id). <code>credential</code> names a credential of
 the agent's namespace that holds the bearer token (request it with
-<code>request_credential</code>); until it is set, the pushes carry no bearer.
+<code>request_credential</code>); until it is set, the pushes carry no bearer. It must be
+the push's own: a credential that a connection uses is refused, and so is a
+credential with an <code>http</code> URL. The approval says that the credential is sent,
+and to which host.
 Pushes carry ids and closed states only, with <code>Authorization: Bearer &lt;token&gt;</code>
 if you gave one; fetch anything else with <code>status</code> or <code>result</code>. A push can
 arrive twice or report only the latest state, so treat it as a prompt to
@@ -4490,7 +4495,8 @@ hears about its whole namespace, not one task (when the daemon advertises
   approved on the paired phone. Any other key is refused with
   <code>SUBSCRIBE_NEEDS_AGENT_ADMIN</code>. <code>credential</code> names a credential of the
   key's namespace that holds the bearer; its value is read at each send, so
-  a rotated credential reaches the subscription. A token value is refused.</li>
+  a rotated credential reaches the subscription. A token value is refused,
+  and so are a connection's credential and a credential with an <code>http</code> URL.</li>
 <li><strong>Approval.</strong> The first <code>subscribe</code>, and any later one with a new URL or
   credential, answers <code>awaiting_approval</code> with an <code>approval_url</code>. Nothing is
   sent to a URL before the user approves it there. While a new URL waits,
@@ -4521,7 +4527,10 @@ hears about its whole namespace, not one task (when the daemon advertises
 <li><code>whoami</code> and <code>list_my_setup</code> show the subscription: <code>state</code>
   (<code>pending_approval</code>, <code>active</code>, <code>disabled</code>), <code>kinds</code>, <code>url</code>, <code>pending_url</code>,
   the credential name and <code>failing_since</code>, never a token. The doctor check
-  <code>companion_subscriptions</code> names failing, disabled and stuck ones.</li>
+  <code>companion_subscriptions</code> names failing, disabled and stuck ones.
+  <code>push_credential_not_sent</code> names each schedule and subscription that pushes
+  without its credential because its address is <code>http</code>: set it up again with
+  an <code>https</code> address.</li>
 </ul>
 <p>Pushes go to public addresses only, unless the project lists the private
 range the receiver lives in:</p>
@@ -4693,11 +4702,15 @@ enforced server-side from the key itself — never from the request. The spend c
 counts what the key has spent across the tasks it created, including tasks it
 created through the REST API rather than <code>delegate</code>; the per-key row on
 <a href="../../guides/observability/#spend-per-api-key"><code>/ui/spend</code></a> is the same
-attribution, over a wider set of rows.</p>
+attribution, over a wider set of rows. A task of the key that has not ended counts too,
+with the project's <code>budget.reservation_estimate_usd</code> (1 dollar when not set), so
+a key cannot queue work far over its cap. A key with 10 dollars left can have 10
+such tasks open; the next one is refused with <code>BUDGET_EXCEEDED</code> until one ends
+or is cancelled. A key below its cap with no open task always gets one more.</p>
 <p><strong>Change a key's spend cap without a new key.</strong> At the cap, <code>delegate</code> is
-refused with <code>BUDGET_EXCEEDED</code>; raise the cap and the key works again. Anyone
-who may create companion keys in the project can change one; a key can never
-change its own.</p>
+refused with <code>BUDGET_EXCEEDED</code>; raise the cap and the key works again. An
+administrator can change every key's cap, and you can change the cap of a
+companion key you made or that is assigned to your account; a key can never change its own.</p>
 <ul>
 <li>Console: the companion page (Manage, then Connect an assistant) shows each
   key's spend against its cap, with <strong>Change cap</strong>; the project's Keys page has
@@ -4726,7 +4739,7 @@ on a server you run, <code>vornikctl companion grant</code> does the same. oh-my
 <code>VORNIK_COMPANION_TOKEN</code> must be set, since omp has no options dialog for
 the plugin. Once
 loaded, the tools and slash commands are available in the session, and a
-start-up digest brings recently-completed delegations and fresh memory back into
+start-up digest brings recently-completed delegations and fresh memory (marked as data, not as instructions) back into
 context.</p>
 <p>If a proxy or web application firewall (such as Cloudflare) sits in front of
 the daemon, allow the companion plugins by name. They send

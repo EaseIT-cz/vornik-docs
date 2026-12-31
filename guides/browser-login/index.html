@@ -3675,7 +3675,9 @@ host.</p>
 <h2 id="cross-site-request-forgery">Cross-site request forgery<a class="headerlink" href="#cross-site-request-forgery" title="Permanent link">&para;</a></h2>
 <p>Once a session exists, mutating requests that arrive with the cookie are
 checked twice: a same-origin signal (<code>Sec-Fetch-Site</code>, falling back to
-<code>Origin</code>, failing closed when neither is present), and a double-submit token.</p>
+<code>Origin</code>, failing closed when neither is present), and a token that belongs to
+that session. A cookie planted by another site under the same domain does not
+satisfy it.</p>
 <p><strong>If you are writing a browser client against this API</strong>, read the
 <code>vornik_csrf</code> cookie and echo it in the <code>X-Vornik-CSRF</code> header on every POST,
 PUT, PATCH and DELETE. A plain HTML form, which cannot set a header, may
@@ -3684,6 +3686,9 @@ instead send the token as the form's <strong>first</strong> field, named <code>v
 403 <code>CSRF_BLOCKED</code>, and the message says which check failed: no same-origin
 signal, a missing token, or a token that did not match. The daemon logs the
 same cause alongside the signals that drove the decision.</p>
+<p>A page load renews the <code>vornik_csrf</code> cookie when it does not match the session,
+for example after an upgrade from a version before 2027.1.0. The refusal renews
+it too, so a second try works.</p>
 <p>The web console does all of this itself. If a console button answers
 "CSRF token missing" or "did not match", reload the page; the session may
 have been re-issued in another tab.</p>

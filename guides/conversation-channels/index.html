@@ -4105,9 +4105,9 @@ is what lets vornik reply.</p>
 </ul>
 <h3 id="reporting-a-problem-with-vornik">Reporting a problem with vornik<a class="headerlink" href="#reporting-a-problem-with-vornik" title="Permanent link">&para;</a></h3>
 <p>Ask the bot to report a bug ("something is broken, please file a report") on any
-channel and it prepares an anonymised report: hostnames, file paths, IP
-addresses, email addresses and anything resembling a credential are stripped
-automatically.</p>
+channel and it prepares an anonymised report: hostnames, internal URLs, file
+paths, IP addresses, email addresses and anything resembling a credential are
+replaced automatically.</p>
 <p>It gives you back a <strong>link</strong>, and does not submit anything itself. The report
 would go to a public repository, and automatic redaction cannot know whether
 your own description mentions a customer or a system you would rather not name —
@@ -4160,6 +4160,11 @@ valid if you only want it to act on incoming mail.</p>
 <li><code>sender_allowlist</code> accepts full addresses (<code>alice@example.com</code>) and bare
   domains (<code>example.com</code>). An empty allowlist accepts everyone — tighten it in
   production.</li>
+<li>In a thread with several people, each answer goes to the person who wrote the message.
+  Somebody new joins the thread's conversation when an earlier message in it had them in
+  To or Cc. Anybody else who answers in the thread gets an answer too, in a
+  conversation of their own that does not contain what the others wrote. After a restart
+  Vornik knows the people who wrote in the thread, not those who were only in Cc.</li>
 <li>Set <code>attachment_size_cap_bytes</code> to a sensible limit. Leaving it unset means
   <em>unlimited</em>, so a single huge attachment could land in your artifact store.
   Matching your mail provider's per-message cap (Gmail's is 25 MiB) is a good
@@ -4178,7 +4183,16 @@ valid if you only want it to act on incoming mail.</p>
   (its authserv-id): without it, every <code>Authentication-Results</code> header counts,
   including one the sender added, so a forged <code>dkim=pass</code> satisfies <code>strict</code>.
   Vornik warns at start and in <code>vornikctl doctor</code> when <code>strict</code> has no
-  <code>trusted_auth_servers</code>; it still runs.</li>
+  <code>trusted_auth_servers</code>; it still runs.
+  <code>strict</code> admits a message only with a pass for the domain of its From address:
+  a DMARC pass, or an SPF or DKIM pass for the same organisation
+  (<code>mail.example.com</code> counts for <code>example.com</code>). Mail from a mailing list that
+  keeps the author's address but changes the text is refused. A result
+  that a sender wrote under your relay's name does not count below the relay's
+  own result for the same check. Your relay should still remove such results
+  from incoming mail: for a check it does not report itself, Vornik cannot tell
+  them apart. If several relays of yours check the mail, name only the one
+  that receives it from outside.</li>
 </ul>
 <hr />
 <h2 id="voice-messages">Voice messages<a class="headerlink" href="#voice-messages" title="Permanent link">&para;</a></h2>
