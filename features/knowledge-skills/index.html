@@ -3580,7 +3580,10 @@ skills</a>.</p>
 <p>Every proposal lands as a <strong>draft</strong> and has no effect on its own. A proposal
    that holds a password, key or token is refused and not stored (since
    2027.1.0); the answer names the field and the kind of secret. Write a
-   placeholder such as <code>&lt;token&gt;</code> or a variable such as <code>$TOKEN</code> instead.</p>
+   placeholder such as <code>&lt;token&gt;</code> or a variable such as <code>$TOKEN</code> instead.
+   <code>vornikctl secrets scan-history</code> reports skills stored earlier that hold one
+   (since 2027.1.1, PostgreSQL only). It does not change them: replace the secret
+   where it was issued, then retire the skill.</p>
 <ol>
 <li>
 <p><strong>Approve.</strong> An operator approves or rejects each draft. Approving

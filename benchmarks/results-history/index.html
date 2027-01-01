@@ -4253,6 +4253,11 @@ each is stated:</p>
 <td><strong>memory row only</strong></td>
 <td>The memory open axis above, measured on <code>2026.12.7-1394-g842a42178</code> (n=3). Recall is lower than 2026.11.7's, and this release's code is not the cause (row 18). <strong>No agent row, and this is a gap, not a waiver:</strong> the release changes what agents are told and which tools they get, and no agent arm was run on it.</td>
 </tr>
+<tr>
+<td><code>2027.1.1</code></td>
+<td>none</td>
+<td>No run was taken. The release has fixes only and changes no ingestion, embedding, retrieval or scoring code, and neither the agent image nor the shipped prompts and workflows. Two changes can reach an agent's run: a model answer that breaks off is asked for again, and a message from the chat reaches a running task. Neither was measured here.</td>
+</tr>
 </tbody>
 </table>
 <p>A missing row stated as missing is honest. An absent row is not — which is the whole

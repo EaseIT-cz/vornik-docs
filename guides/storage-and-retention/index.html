@@ -4499,6 +4499,11 @@ that runs during the backup may have newer files than its record.</p>
 your S3 objects — back the bucket up with native S3 tooling (for example,
 <code>aws s3 sync</code>). The database dump and workspaces are still captured.</p>
 </div>
+<p>Backup and restore reach the database with the encryption that <code>database.sslmode</code>
+asks for. Up to 2027.1.0 they did not: with a database on another machine, set
+<code>PGSSLMODE</code> to the same value before you run them there. For <code>verify-ca</code> and
+<code>verify-full</code>, also set <code>PGSSLROOTCERT</code> to the file with the certificates you trust.
+Later versions need that only when the system has no certificate file of its own.</p>
 <h3 id="restoring-on-a-new-machine">Restoring on a new machine<a class="headerlink" href="#restoring-on-a-new-machine" title="Permanent link">&para;</a></h3>
 <ol>
 <li>Install the same version of Vornik or a later one. From
